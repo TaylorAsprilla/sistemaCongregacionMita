@@ -6,6 +6,7 @@ import { EstadoCivilService } from 'src/app/services/estado-civil/estado-civil.s
 import Swal from 'sweetalert2';
 
 import { CargandoInformacionComponent } from '../../../components/cargando-informacion/cargando-informacion.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-estado-civil',
@@ -61,7 +62,11 @@ export class EstadoCivilComponent implements OnInit, OnDestroy {
         estado: true,
       };
       this.estadoCivilService.actualizarEstadoCivil(data).subscribe((estadoCivilActivo: EstadoCivilModel) => {
-        Swal.fire('Actualizado!', `El estado civil <b> ${estadoCivilNombre}</b> se actualizó correctamente`, 'success');
+        Swal.fire(
+          'Actualizado!',
+          `El estado civil <b> ${escaparHtml(estadoCivilNombre)}</b> se actualizó correctamente`,
+          'success',
+        );
         this.cargarEstadosCiviles();
       });
     }
@@ -82,7 +87,7 @@ export class EstadoCivilComponent implements OnInit, OnDestroy {
         this.estadoCivilService.eliminarEstadoCivil(estadoCivil).subscribe(() => {
           Swal.fire(
             '¡Deshabilitado!',
-            `El estado civil ${estadoCivil.estadoCivil} fue deshabilitado correctamente`,
+            `El estado civil ${escaparHtml(estadoCivil.estadoCivil)} fue deshabilitado correctamente`,
             'success'
           );
 
@@ -106,7 +111,11 @@ export class EstadoCivilComponent implements OnInit, OnDestroy {
       if (result.isConfirmed) {
         this.estadoCivilService.activarEstadoCivil(estadoCivil).subscribe(
           (estadoCivilActivo: EstadoCivilModel) => {
-            Swal.fire('¡Activado!', `El estado civil ${estadoCivil.estadoCivil} fue activado correctamente`, 'success');
+            Swal.fire(
+              '¡Activado!',
+              `El estado civil ${escaparHtml(estadoCivil.estadoCivil)} fue activado correctamente`,
+              'success',
+            );
 
             this.cargarEstadosCiviles();
           },
@@ -116,7 +125,7 @@ export class EstadoCivilComponent implements OnInit, OnDestroy {
             Swal.fire({
               title: 'Error al actualizar voluntariado',
               icon: 'error',
-              html: `${errores?.msg}`,
+              text: errores?.msg ?? 'Ocurrió un error. Por favor, intente nuevamente.',
             });
           }
         );
@@ -135,7 +144,11 @@ export class EstadoCivilComponent implements OnInit, OnDestroy {
 
     if (estadoCivil) {
       this.estadoCivilService.crearEstadoCivil(estadoCivil).subscribe((estadoCivilActivo: EstadoCivilModel) => {
-        Swal.fire('Creado!', `El Estado Civil ${estadoCivil.tipoTransporte} fue creado correctamente`, 'success');
+        Swal.fire(
+          'Creado!',
+          `El Estado Civil ${escaparHtml(estadoCivil.tipoTransporte)} fue creado correctamente`,
+          'success',
+        );
 
         this.cargarEstadosCiviles();
       });

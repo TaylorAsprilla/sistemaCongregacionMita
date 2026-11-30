@@ -9,6 +9,7 @@ import { InformeService } from 'src/app/services/informe/informe.service';
 import { MESES, MesItem, getNombreMes, obtenerMesesTrimestreActual } from 'src/app/core/constants/meses.constant';
 import Swal from 'sweetalert2';
 import { ContextoInformeComponent } from 'src/app/components/contexto-informe/contexto-informe.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-informe-visitas',
@@ -202,7 +203,7 @@ export class InformeVisitasComponent implements OnInit {
     }
 
     const listaErrores = Object.values(errores)
-      .map((value) => `° ${value.msg}`)
+      .map((value) => `° ${escaparHtml(value.msg)}`)
       .join('<br>');
 
     Swal.fire({

@@ -7,6 +7,7 @@ import { TipoEstudioService } from 'src/app/services/tipo-estudio/tipo-estudio.s
 import Swal from 'sweetalert2';
 
 import { CargandoInformacionComponent } from '../../../components/cargando-informacion/cargando-informacion.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-tipo-de-estudio',
@@ -60,13 +61,13 @@ export class TipoDeEstudioComponent implements OnInit, OnDestroy {
       this.tipoEstudioService.actualizarTipoEstudio(data).subscribe((tipoEstudio: TipoEstudioModel) => {
         Swal.fire(
           'Creada!',
-          `El tipo de estudio ${tipoEstudioNombre.estudio} fue actualizado correctamente`,
+          `El tipo de estudio ${escaparHtml(tipoEstudioNombre.estudio)} fue actualizado correctamente`,
           'success'
         );
 
         this.cargartipoEstudios();
       });
-      Swal.fire(`${tipoEstudioNombre} creada!`);
+      Swal.fire(`${escaparHtml(tipoEstudioNombre)} creada!`);
     }
   }
 
@@ -85,7 +86,7 @@ export class TipoDeEstudioComponent implements OnInit, OnDestroy {
         this.tipoEstudioService.eliminarTipoEstudio(tipoEstudio).subscribe((tipoEstudioEliminado: TipoEstudioModel) => {
           Swal.fire(
             '¡Deshabilitado!',
-            `El tipo estudio ${tipoEstudio.estudio} fue deshabilitado correctamente`,
+            `El tipo estudio ${escaparHtml(tipoEstudio.estudio)} fue deshabilitado correctamente`,
             'success'
           );
 
@@ -108,7 +109,11 @@ export class TipoDeEstudioComponent implements OnInit, OnDestroy {
     }).then((result) => {
       if (result.isConfirmed) {
         this.tipoEstudioService.activarTipoEstudio(tipoEstudio).subscribe((tipoEstudioActiva: TipoEstudioModel) => {
-          Swal.fire('¡Activado!', `El tipo de estudio ${tipoEstudio.estudio} fue activada correctamente`, 'success');
+          Swal.fire(
+            '¡Activado!',
+            `El tipo de estudio ${escaparHtml(tipoEstudio.estudio)} fue activada correctamente`,
+            'success',
+          );
 
           this.cargartipoEstudios();
         });
@@ -127,11 +132,15 @@ export class TipoDeEstudioComponent implements OnInit, OnDestroy {
 
     if (tipoEstudio) {
       this.tipoEstudioService.crearTipoEstudio(tipoEstudio).subscribe((tipoEstudioActivo: TipoEstudioModel) => {
-        Swal.fire('Creada!', `El tipo de estudio ${tipoEstudio.estudio} fue creada correctamente`, 'success');
+        Swal.fire(
+          'Creada!',
+          `El tipo de estudio ${escaparHtml(tipoEstudio.estudio)} fue creada correctamente`,
+          'success',
+        );
 
         this.cargartipoEstudios();
       });
-      Swal.fire(`${tipoEstudio} creada!`);
+      Swal.fire(`${escaparHtml(tipoEstudio)} creada!`);
     }
   }
 }

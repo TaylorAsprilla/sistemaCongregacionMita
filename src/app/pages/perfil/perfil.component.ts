@@ -22,6 +22,7 @@ import { CategoriaProfesionModel } from 'src/app/core/models/categoria-profesion
 import { InformacionUsuarioComponent } from '../../components/informacion-usuario/informacion-usuario.component';
 import { PerfilData } from 'src/app/resolvers/perfil-optimizado/perfil-optimizado.resolver';
 import { FotoPerfilEditorComponent } from '../../components/foto-perfil-editor/foto-perfil-editor.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-perfil',
@@ -139,7 +140,7 @@ export class PerfilComponent implements OnInit, OnDestroy {
 
             Object.entries(errores).forEach(([key, value]) => {
               if (value && typeof value === 'object' && 'msg' in value) {
-                listaErrores.push(`° ${value['msg']}<br>`);
+                listaErrores.push(`° ${escaparHtml(value['msg'])}<br>`);
               }
             });
 

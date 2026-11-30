@@ -9,6 +9,7 @@ import { RUTAS } from 'src/app/routes/menu-items';
 import { TipoDocumentoService } from 'src/app/services/tipo-documento/tipo-documento.service';
 import Swal from 'sweetalert2';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-crear-tipo-documento',
@@ -68,7 +69,7 @@ export class CrearTipoDocumentoComponent implements OnInit, OnDestroy {
         Swal.fire({
           title: 'Tipo de Documento Actualizado',
           icon: 'success',
-          html: `El tipo de documento ${tipoDocumento.tipoDocumentoActualizado.documento} se actualizó correctamente`,
+          html: `El tipo de documento ${escaparHtml(tipoDocumento.tipoDocumentoActualizado.documento)} se actualizó correctamente`,
         });
       });
       this.resetFormulario();
@@ -76,7 +77,11 @@ export class CrearTipoDocumentoComponent implements OnInit, OnDestroy {
     } else {
       this.tipoDocumentoService.crearTipoDocumento(tipoDeDocumentoNuevo).subscribe(
         (tipoDedocumento: any) => {
-          Swal.fire('Tipo de documento creado', `${tipoDedocumento.tipoDocumentoCreado.documento}`, 'success');
+          Swal.fire(
+            'Tipo de documento creado',
+            `${escaparHtml(tipoDedocumento.tipoDocumentoCreado.documento)}`,
+            'success',
+          );
           this.resetFormulario();
           this.cargarTiposDeDocumentos();
         },
@@ -85,7 +90,7 @@ export class CrearTipoDocumentoComponent implements OnInit, OnDestroy {
           const listaErrores: string[] = [];
 
           Object.entries(errores).forEach(([key, value]) => {
-            listaErrores.push('° ' + (value as { msg: string })['msg'] + '<br>');
+            listaErrores.push('° ' + escaparHtml((value as { msg: string })['msg']) + '<br>');
           });
 
           Swal.fire({
@@ -118,7 +123,7 @@ export class CrearTipoDocumentoComponent implements OnInit, OnDestroy {
             const listaErrores: string[] = [];
 
             Object.entries(errores).forEach(([key, value]) => {
-              listaErrores.push('° ' + value.msg + '<br>');
+              listaErrores.push('° ' + escaparHtml(value.msg) + '<br>');
             });
 
             Swal.fire({

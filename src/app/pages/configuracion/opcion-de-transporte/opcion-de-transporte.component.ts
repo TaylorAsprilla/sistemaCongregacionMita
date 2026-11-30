@@ -7,6 +7,7 @@ import { OpcionTransporteService } from 'src/app/services/opcion-transporte/opci
 import Swal from 'sweetalert2';
 
 import { CargandoInformacionComponent } from '../../../components/cargando-informacion/cargando-informacion.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-opcion-de-transporte',
@@ -57,7 +58,7 @@ export class OpcionDeTransporteComponent implements OnInit, OnDestroy {
             let listaErrores: string[] = [];
 
             Object.entries(errores).forEach(([key, value]) => {
-              listaErrores.push('° ' + value['msg'] + '<br>');
+              listaErrores.push('° ' + escaparHtml(value['msg']) + '<br>');
             });
 
             Swal.fire({
@@ -90,11 +91,15 @@ export class OpcionDeTransporteComponent implements OnInit, OnDestroy {
         estado: true,
       };
       this.opcionTransporteService.actualizarOpcionTransporte(data).subscribe((opcionActiva: OpcionTransporteModel) => {
-        Swal.fire('Creada!', `La opción de transporte ${opcion.tipoTransporte} fue creada correctamente`, 'success');
+        Swal.fire(
+          'Creada!',
+          `La opción de transporte ${escaparHtml(opcion.tipoTransporte)} fue creada correctamente`,
+          'success',
+        );
 
         this.cargarOpcionesDeTransporte();
       });
-      Swal.fire(`${opcion} creada!`);
+      Swal.fire(`${escaparHtml(opcion)} creada!`);
     }
   }
 
@@ -113,7 +118,7 @@ export class OpcionDeTransporteComponent implements OnInit, OnDestroy {
         this.opcionTransporteService.eliminarOpcionTransporte(opcion).subscribe(() => {
           Swal.fire(
             '¡Deshabilitado!',
-            `La opción de transporte ${opcion.tipoTransporte} fue deshabilitado correctamente`,
+            `La opción de transporte ${escaparHtml(opcion.tipoTransporte)} fue deshabilitado correctamente`,
             'success'
           );
 
@@ -140,7 +145,7 @@ export class OpcionDeTransporteComponent implements OnInit, OnDestroy {
           .subscribe((opcionActiva: OpcionTransporteModel) => {
             Swal.fire(
               '¡Activado!',
-              `La opción de transporte ${opcion.tipoTransporte} fue activada correctamente`,
+              `La opción de transporte ${escaparHtml(opcion.tipoTransporte)} fue activada correctamente`,
               'success'
             );
 
@@ -162,11 +167,15 @@ export class OpcionDeTransporteComponent implements OnInit, OnDestroy {
       this.opcionTransporteService
         .crearOpcionTransporte(tipoTransporte)
         .subscribe((opcionActiva: OpcionTransporteModel) => {
-          Swal.fire('Creada!', `La opción ${tipoTransporte.tipoTransporte} fue creada correctamente`, 'success');
+          Swal.fire(
+            'Creada!',
+            `La opción ${escaparHtml(tipoTransporte.tipoTransporte)} fue creada correctamente`,
+            'success',
+          );
 
           this.cargarOpcionesDeTransporte();
         });
-      Swal.fire(`${tipoTransporte} creada!`);
+      Swal.fire(`${escaparHtml(tipoTransporte)} creada!`);
     }
   }
 }

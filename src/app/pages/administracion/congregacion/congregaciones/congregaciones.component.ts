@@ -18,6 +18,7 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ExportarExcelService } from 'src/app/services/exportar-excel/exportar-excel.service';
 import { AvatarUsuarioComponent } from 'src/app/shared/avatar-usuario/avatar-usuario.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-congregaciones',
@@ -107,7 +108,7 @@ export class CongregacionesComponent implements OnInit, OnDestroy, OnChanges {
         this.congregacionService.eliminarCongregacion(congregacion).subscribe((congregacionEliminado) => {
           Swal.fire(
             '¡Deshabilitado!',
-            `La congregación ${congregacion.congregacion} fue deshabilitada correctamente`,
+            `La congregación ${escaparHtml(congregacion.congregacion)} fue deshabilitada correctamente`,
             'success'
           );
 
@@ -130,7 +131,11 @@ export class CongregacionesComponent implements OnInit, OnDestroy, OnChanges {
     }).then((result) => {
       if (result.isConfirmed) {
         this.congregacionService.activarCongregacion(congregacion).subscribe((congregacionActiva) => {
-          Swal.fire('¡Activado!', `La congregación ${congregacion.congregacion} fue activada correctamente`, 'success');
+          Swal.fire(
+            '¡Activado!',
+            `La congregación ${escaparHtml(congregacion.congregacion)} fue activada correctamente`,
+            'success',
+          );
 
           this.cargarCongregaciones();
         });
@@ -196,7 +201,7 @@ export class CongregacionesComponent implements OnInit, OnDestroy, OnChanges {
     // Mostrar el cuadro de diálogo de confirmación
     const result = await Swal.fire({
       title: 'CMAR LIVE',
-      html: `¿Desea crear acceso a CMAR LIVE para la congregación <b>${congregacion.congregacion}</b>?`,
+      html: `¿Desea crear acceso a CMAR LIVE para la congregación <b>${escaparHtml(congregacion.congregacion)}</b>?`,
       showCancelButton: true,
       confirmButtonText: 'Sí',
       cancelButtonText: 'Cancelar',
@@ -211,11 +216,11 @@ export class CongregacionesComponent implements OnInit, OnDestroy, OnChanges {
       const { value: formValues } = await Swal.fire({
         text: `Credenciales para ${congregacion.congregacion}`,
         html: `
-          <p>Credenciales para <b>${congregacion.congregacion}</b></p>
+          <p>Credenciales para <b>${escaparHtml(congregacion.congregacion)}</b></p>
           <label class="input-group obligatorio">Login: </label>
-          <input type="text" id="email" name="email" class="form-control" value="${congregacion.email}" disabled required />
+          <input type="text" id="email" name="email" class="form-control" value="${escaparHtml(congregacion.email)}" disabled required />
           <label class="input-group obligatorio">Contraseña: </label>
-          <input type="password" id="password" name="password" class="form-control" value="${password}" required />
+          <input type="password" id="password" name="password" class="form-control" value="${escaparHtml(password)}" required />
         `,
         focusConfirm: true,
         allowOutsideClick: false,
@@ -242,7 +247,7 @@ export class CongregacionesComponent implements OnInit, OnDestroy, OnChanges {
           next: () => {
             Swal.fire({
               title: 'Acceso creado',
-              html: `Por favor revise el correo electrónico: <b>${email}</b>`,
+              html: `Por favor revise el correo electrónico: <b>${escaparHtml(email)}</b>`,
               icon: 'success',
             });
           },
@@ -255,7 +260,7 @@ export class CongregacionesComponent implements OnInit, OnDestroy, OnChanges {
               Object.entries(errores).forEach(([key, value]) => {
                 // Asegurarse de que 'value' sea un objeto con la propiedad 'msg'
                 if (value && typeof value === 'object' && 'msg' in value) {
-                  listaErrores.push(`° ${value['msg']}<br>`);
+                  listaErrores.push(`° ${escaparHtml(value['msg'])}<br>`);
                 }
               });
             }
@@ -263,7 +268,9 @@ export class CongregacionesComponent implements OnInit, OnDestroy, OnChanges {
             Swal.fire({
               title: 'El acceso NO ha sido creado',
               icon: 'error',
-              html: listaErrores.length ? listaErrores.join('') : error.error?.msg || 'Hubo un error desconocido.',
+              html: listaErrores.length
+                ? listaErrores.join('')
+                : escaparHtml(error.error?.msg || 'Hubo un error desconocido.'),
             });
           },
         });

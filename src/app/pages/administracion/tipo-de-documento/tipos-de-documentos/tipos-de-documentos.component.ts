@@ -8,6 +8,7 @@ import { TipoDocumentoService } from 'src/app/services/tipo-documento/tipo-docum
 import Swal from 'sweetalert2';
 
 import { CargandoInformacionComponent } from '../../../../components/cargando-informacion/cargando-informacion.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-tipos-de-documentos',
@@ -82,7 +83,7 @@ export class TiposDeDocumentosComponent implements OnInit, OnDestroy {
           .subscribe((tipoDeDocumentoEliminado: TipoDocumentoModel) => {
             Swal.fire(
               '¡Deshabilitado!',
-              `El tipo de documento ${tipoDeDocumentoEliminado.documento} fue deshabilitado correctamente`,
+              `El tipo de documento ${escaparHtml(tipoDeDocumentoEliminado.documento)} fue deshabilitado correctamente`,
               'success'
             );
 
@@ -109,7 +110,7 @@ export class TiposDeDocumentosComponent implements OnInit, OnDestroy {
           .subscribe((tipoDocumentoActivo: TipoDocumentoModel) => {
             Swal.fire(
               '¡Activado!',
-              `El tipo de documento ${tipoDocumento.documento} fue activado correctamente`,
+              `El tipo de documento ${escaparHtml(tipoDocumento.documento)} fue activado correctamente`,
               'success'
             );
 

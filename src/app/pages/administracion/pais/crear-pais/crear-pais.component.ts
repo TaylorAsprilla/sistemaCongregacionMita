@@ -15,6 +15,7 @@ import Swal from 'sweetalert2';
 import { ObreroInterface } from 'src/app/core/models/obrero.model';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { CommonModule } from '@angular/common';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-crear-pais',
@@ -125,7 +126,7 @@ export class CrearPaisComponent implements OnInit, OnDestroy {
         Swal.fire({
           title: 'País Actualizado',
           icon: 'success',
-          html: `El país ${pais.paisActualizado.pais} se actualizó correctamente`,
+          html: `El país ${escaparHtml(pais.paisActualizado.pais)} se actualizó correctamente`,
         });
         this.resetFormulario();
         this.cargarPaises();
@@ -144,7 +145,7 @@ export class CrearPaisComponent implements OnInit, OnDestroy {
 
       this.paisService.crearPais(paisNuevo).subscribe(
         (paisCreado: any) => {
-          Swal.fire('Pais creado', `${paisCreado.pais.pais}`, 'success');
+          Swal.fire('Pais creado', `${escaparHtml(paisCreado.pais.pais)}`, 'success');
           this.resetFormulario();
           this.cargarPaises();
         },
@@ -153,7 +154,7 @@ export class CrearPaisComponent implements OnInit, OnDestroy {
           const listaErrores: string[] = [];
 
           Object.entries(errores).forEach(([key, value]) => {
-            listaErrores.push('° ' + value['msg'] + '<br>');
+            listaErrores.push('° ' + escaparHtml(value['msg']) + '<br>');
           });
 
           Swal.fire({
@@ -188,7 +189,7 @@ export class CrearPaisComponent implements OnInit, OnDestroy {
         },
         (error) => {
           const errores = error.error.errors || [];
-          const listaErrores = Object.entries(errores).map(([, value]) => '° ' + value['msg'] + '<br>');
+          const listaErrores = Object.entries(errores).map(([, value]) => '° ' + escaparHtml(value['msg']) + '<br>');
 
           Swal.fire({
             title: 'Error en Congregación',

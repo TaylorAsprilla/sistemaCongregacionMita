@@ -7,6 +7,7 @@ import { TipoActividadModel } from 'src/app/core/models/tipo-actividad.model';
 import { RUTAS } from 'src/app/routes/menu-items';
 import { TipoActividadService } from 'src/app/services/tipo-actividad/tipo-actividad.service';
 import Swal from 'sweetalert2';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-crear-actividad',
@@ -60,7 +61,7 @@ export class CrearActividadComponent implements OnInit, OnDestroy {
 
     this.tipoActividadService.crearTipoActividad(tipoActividadNueva).subscribe(
       (actividadCreada: any) => {
-        Swal.fire('Tipo de actividad creada', `${actividadCreada.tipoActividadCreado.nombre}`, 'success');
+        Swal.fire('Tipo de actividad creada', `${escaparHtml(actividadCreada.tipoActividadCreado.nombre)}`, 'success');
         this.resetFormulario();
         this.cargarTipoActividades();
       },
@@ -69,7 +70,7 @@ export class CrearActividadComponent implements OnInit, OnDestroy {
         const listaErrores: string[] = [];
 
         Object.entries(errores).forEach(([key, value]) => {
-          listaErrores.push('° ' + value['msg'] + '<br>');
+          listaErrores.push('° ' + escaparHtml(value['msg']) + '<br>');
         });
 
         Swal.fire({

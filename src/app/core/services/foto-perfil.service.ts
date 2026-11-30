@@ -94,6 +94,11 @@ export class FotoPerfilService {
     this.cache.delete(usuarioId);
   }
 
+  /** Olvida todas las URLs en caché al cerrar sesión (la siguiente sesión puede ser de otra cuenta). */
+  limpiarCache(): void {
+    this.cache.clear();
+  }
+
   private async enviarLote(): Promise<void> {
     this.temporizador = undefined;
     const lote = this.pendientes;

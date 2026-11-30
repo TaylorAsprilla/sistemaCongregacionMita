@@ -24,6 +24,7 @@ import { MatAutocompleteTrigger, MatAutocomplete } from '@angular/material/autoc
 import { MatOption } from '@angular/material/core';
 import { ESTADO_SOLICITUD_MULTIMEDIA_ENUM } from 'src/app/core/enums/solicitudMultimendia.enum';
 import { preguntasEnfermedad, validarSolicitudEnfermedad } from 'src/app/core/utils/solicitud-enfermedad';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-crear-solicitud-multimedia',
@@ -403,9 +404,9 @@ export class CrearSolicitudMultimediaComponent implements OnInit, OnDestroy {
       next: (respuesta: any) => {
         Swal.fire({
           title: 'Solicitud Acceso a cmar.live',
-          html: `<b>${this.usuario.primerNombre} ${this.usuario.segundoNombre}
-              ${this.usuario.primerApellido} ${this.usuario.segundoApellido} </b>,
-             por favor revise el correo electrónico <b> ${this.usuario.email} </b> y realice el proceso de validación para que sea procesada su solicitud`,
+          html: `<b>${escaparHtml(this.usuario.primerNombre)} ${escaparHtml(this.usuario.segundoNombre)}
+              ${escaparHtml(this.usuario.primerApellido)} ${escaparHtml(this.usuario.segundoApellido)} </b>,
+             por favor revise el correo electrónico <b> ${escaparHtml(this.usuario.email)} </b> y realice el proceso de validación para que sea procesada su solicitud`,
           icon: 'success',
         });
         this.resetFormulario();
@@ -418,7 +419,7 @@ export class CrearSolicitudMultimediaComponent implements OnInit, OnDestroy {
         const listaErrores: string[] = [];
 
         Object.entries(errores).forEach(([key, value]) => {
-          listaErrores.push('° ' + value['msg'] + '<br>');
+          listaErrores.push('° ' + escaparHtml(value['msg']) + '<br>');
         });
 
         Swal.fire({

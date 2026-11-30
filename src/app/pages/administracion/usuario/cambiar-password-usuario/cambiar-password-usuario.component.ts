@@ -84,7 +84,7 @@ export default class CambiarPasswordUsuarioComponent implements OnInit {
           Swal.fire({
             title: 'CMAR LIVE',
             icon: 'warning',
-            html: `${respuesta.msg}`,
+            text: respuesta?.msg ?? '',
           }).then((result) => {
             if (result.isConfirmed) {
               this.router.navigateByUrl(`${RUTAS.LOGIN}`);
@@ -95,7 +95,7 @@ export default class CambiarPasswordUsuarioComponent implements OnInit {
           Swal.fire({
             title: 'CMAR LIVE',
             icon: 'warning',
-            html: `${err.error.msg}`,
+            text: err?.error?.msg ?? 'Ocurrió un error. Por favor, intente nuevamente.',
           });
         }
       );

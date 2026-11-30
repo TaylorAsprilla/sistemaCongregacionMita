@@ -9,6 +9,7 @@ import { UsuarioService } from 'src/app/services/usuario/usuario.service';
 import Swal from 'sweetalert2';
 import { CargandoInformacionComponent } from '../../../../components/cargando-informacion/cargando-informacion.component';
 import { VerCensoComponent } from '../../../../components/ver-censo/ver-censo.component';
+import { escaparHtml, quitarEtiquetasHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-usuarios',
@@ -72,7 +73,7 @@ export default class UsuariosComponent implements OnInit, OnDestroy {
         this.usuarioService.eliminarUsuario(usuario.id).subscribe((usuarioEliminado) => {
           Swal.fire(
             '¡Deshabilitado!',
-            `${usuario.primerNombre} ${usuario.primerApellido} fue deshabilitado correctamente`,
+            `${escaparHtml(usuario.primerNombre)} ${escaparHtml(usuario.primerApellido)} fue deshabilitado correctamente`,
             'success'
           );
 
@@ -100,7 +101,7 @@ export default class UsuariosComponent implements OnInit, OnDestroy {
         this.usuarioService.activarUsuario(usuarioEncontrado).subscribe((usuarioActivo: any) => {
           Swal.fire(
             '¡Activado!',
-            `El usuario ${usuarioEncontrado.primerNombre} ${usuarioEncontrado.segundoNombre} ${usuarioEncontrado.primerApellido} fue activado correctamente`,
+            `El usuario ${escaparHtml(usuarioEncontrado.primerNombre)} ${escaparHtml(usuarioEncontrado.segundoNombre)} ${escaparHtml(usuarioEncontrado.primerApellido)} fue activado correctamente`,
             'success'
           );
           this.cargarUsuarios();
@@ -127,7 +128,7 @@ export default class UsuariosComponent implements OnInit, OnDestroy {
         error: (error) => {
           const errores = error.error.errors;
           const listaErrores = Object.entries(errores)
-            .map(([key, value]) => `° ${value['msg']}<br>`)
+            .map(([key, value]) => `° ${escaparHtml(value['msg'])}<br>`)
             .join('');
           Swal.fire('Error', `Error al transferir: <p>${listaErrores}</p>`, 'error');
         },
@@ -159,7 +160,7 @@ export default class UsuariosComponent implements OnInit, OnDestroy {
       error: (error) => {
         const errores = error.error.errors;
         const listaErrores = Object.entries(errores)
-          .map(([key, value]) => `° ${value['msg']}<br>`)
+          .map(([key, value]) => `° ${escaparHtml(value['msg'])}<br>`)
           .join('');
         Swal.fire({
           title: 'Error al Transcender',
@@ -205,7 +206,8 @@ export default class UsuariosComponent implements OnInit, OnDestroy {
     }).then((result) => {
       if (result.isConfirmed) {
         this.enviarCorreoService.correoDeBienvenida(id).subscribe((resp: any) => {
-          Swal.fire('¡Enviado!', `${resp.msg}`, 'success');
+          // El mensaje del servidor puede traer etiquetas: se muestra como texto plano.
+          Swal.fire({ title: '¡Enviado!', text: quitarEtiquetasHtml(resp?.msg), icon: 'success' });
         });
       }
     });

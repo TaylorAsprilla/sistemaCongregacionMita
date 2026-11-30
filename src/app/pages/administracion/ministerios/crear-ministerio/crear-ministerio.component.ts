@@ -6,6 +6,7 @@ import { MinisterioModel } from 'src/app/core/models/ministerio.model';
 import { MinisterioService } from 'src/app/services/ministerio/ministerio.service';
 import { RUTAS } from 'src/app/routes/menu-items';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-crear-ministerio',
@@ -61,7 +62,7 @@ export class CrearMinisterioComponent implements OnInit {
     } else {
       this.ministerioService.crearMinisterio(ministerioNuevo).subscribe({
         next: (ministerioCreado: MinisterioModel) => {
-          this.mostrarMensaje('Ministerio nuevo', `El ministerio ${ministerioCreado.ministerio} se creó correctamente`);
+          this.mostrarMensaje('Ministerio nuevo', `El ministerio ${escaparHtml(ministerioCreado.ministerio)} se creó correctamente`);
           this.redirigir();
         },
         error: (error) => this.manejarErrores(error),
@@ -79,7 +80,7 @@ export class CrearMinisterioComponent implements OnInit {
       next: (ministerioActualizado: MinisterioModel) => {
         this.mostrarMensaje(
           'Ministerio Actualizado',
-          `El ministerio ${ministerioActualizado.ministerio} se actualizó correctamente`
+          `El ministerio ${escaparHtml(ministerioActualizado.ministerio)} se actualizó correctamente`
         );
         this.redirigir();
       },
@@ -99,8 +100,8 @@ export class CrearMinisterioComponent implements OnInit {
     const errores = error?.error?.errors as { [key: string]: { msg: string } } | undefined;
     const msg = error?.error?.msg || '';
 
-    const listaErrores = errores ? Object.values(errores).map((error) => '° ' + error.msg + '<br>') : [];
-    const errorHtml = msg ? `${msg} ${listaErrores.join('')}` : listaErrores.join('');
+    const listaErrores = errores ? Object.values(errores).map((error) => '° ' + escaparHtml(error.msg) + '<br>') : [];
+    const errorHtml = msg ? `${escaparHtml(msg)} ${listaErrores.join('')}` : listaErrores.join('');
     this.mostrarMensaje('Error al crear el ministerio', errorHtml);
   }
 

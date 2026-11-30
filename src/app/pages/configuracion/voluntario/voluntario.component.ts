@@ -6,6 +6,7 @@ import { VoluntariadoService } from 'src/app/services/voluntariado/voluntariado.
 import Swal from 'sweetalert2';
 
 import { CargandoInformacionComponent } from '../../../components/cargando-informacion/cargando-informacion.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-voluntario',
@@ -65,7 +66,7 @@ export class VoluntarioComponent implements OnInit, OnDestroy {
         (voluntariadoActivo: VoluntariadoModel) => {
           Swal.fire(
             'Actualizado!',
-            `El voluntariado <b>${voluntariadoNombre}</b> se actualizó correctamente`,
+            `El voluntariado <b>${escaparHtml(voluntariadoNombre)}</b> se actualizó correctamente`,
             'success'
           );
 
@@ -77,7 +78,7 @@ export class VoluntarioComponent implements OnInit, OnDestroy {
           Swal.fire({
             title: 'Error al actualizar voluntariado',
             icon: 'error',
-            html: `${errores?.msg}`,
+            text: errores?.msg ?? 'Ocurrió un error. Por favor, intente nuevamente.',
           });
         }
       );
@@ -101,7 +102,7 @@ export class VoluntarioComponent implements OnInit, OnDestroy {
           .subscribe((voluntariadoEliminado: VoluntariadoModel) => {
             Swal.fire(
               '¡Deshabilitado!',
-              `El género ${voluntariado.nombreVoluntariado} fue deshabilitado correctamente`,
+              `El género ${escaparHtml(voluntariado.nombreVoluntariado)} fue deshabilitado correctamente`,
               'success'
             );
 
@@ -128,7 +129,7 @@ export class VoluntarioComponent implements OnInit, OnDestroy {
           .subscribe((voluntariadoActivo: VoluntariadoModel) => {
             Swal.fire(
               '¡Activado!',
-              `El género ${voluntariado.nombreVoluntariado} fue activado correctamente`,
+              `El género ${escaparHtml(voluntariado.nombreVoluntariado)} fue activado correctamente`,
               'success'
             );
 
@@ -149,7 +150,7 @@ export class VoluntarioComponent implements OnInit, OnDestroy {
 
     if (voluntariado) {
       this.voluntariadoService.crearVoluntariado(voluntariado).subscribe((nuevoVoluntariado: any) => {
-        Swal.fire('Creado!', ` ${nuevoVoluntariado.msg} `, 'success');
+        Swal.fire('Creado!', ` ${escaparHtml(nuevoVoluntariado.msg)} `, 'success');
 
         this.cargarVoluntariados();
       });

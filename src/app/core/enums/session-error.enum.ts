@@ -1,3 +1,5 @@
+import { escaparHtml } from '../utils/escapar-html';
+
 /**
  * Códigos de error de sesión retornados por el backend
  * cuando se detecta una sesión inválida o expirada.
@@ -120,14 +122,14 @@ export function getSessionErrorMessage(
 
         // Agregar dispositivo si existe
         if (dispositivoTexto) {
-          parts.push(`<strong>${dispositivoTexto}</strong>`);
+          parts.push(`<strong>${escaparHtml(dispositivoTexto)}</strong>`);
         }
 
         // Agregar ubicación
         if (ciudad && pais) {
-          parts.push(`${ciudad}, ${pais}`);
+          parts.push(escaparHtml(`${ciudad}, ${pais}`));
         } else if (pais) {
-          parts.push(pais);
+          parts.push(escaparHtml(pais));
         }
 
         if (parts.length > 0) {

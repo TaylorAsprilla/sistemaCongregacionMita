@@ -7,6 +7,7 @@ import { MinisterioService } from 'src/app/services/ministerio/ministerio.servic
 import Swal from 'sweetalert2';
 
 import { CargandoInformacionComponent } from '../../../../components/cargando-informacion/cargando-informacion.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-ministerios',
@@ -58,7 +59,7 @@ export class MinisteriosComponent implements OnInit, OnDestroy {
         this.ministerioService.eliminarMinisterio(ministerio).subscribe((ministerioEliminado) => {
           Swal.fire(
             '¡Deshabilitado!',
-            `El ministerio ${ministerio.ministerio} fue deshabilitado correctamente`,
+            `El ministerio ${escaparHtml(ministerio.ministerio)} fue deshabilitado correctamente`,
             'success'
           );
 
@@ -81,7 +82,11 @@ export class MinisteriosComponent implements OnInit, OnDestroy {
     }).then((result) => {
       if (result.isConfirmed) {
         this.ministerioService.activarMinisterio(ministerio).subscribe((ministerioActivo) => {
-          Swal.fire('¡Activado!', `El ministerio ${ministerio.ministerio} fue activado correctamente`, 'success');
+          Swal.fire(
+            '¡Activado!',
+            `El ministerio ${escaparHtml(ministerio.ministerio)} fue activado correctamente`,
+            'success',
+          );
 
           this.cargarMinisterios();
         });

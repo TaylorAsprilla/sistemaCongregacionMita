@@ -16,6 +16,7 @@ import Swal from 'sweetalert2';
 import { MensajeInformativo } from 'src/app/core/interfaces/mensaje-informativo.interface';
 import { RUTAS } from 'src/app/routes/menu-items';
 import { MensajesInformativosService } from 'src/app/services/mensajes-informativos/mensajes-informativos.service';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 // Valida que 'publicar_hasta' no sea menor que 'publicar_desde'
 function vigenciaValidator(): ValidatorFn {
@@ -136,7 +137,7 @@ export class CrearMensajeInformativoComponent implements OnInit, OnDestroy {
         const errores = error.error?.errors;
         const listaErrores = errores
           ? Object.values(errores)
-              .map((err: any) => `° ${err.msg}<br>`)
+              .map((err: any) => `° ${escaparHtml(err.msg)}<br>`)
               .join('')
           : error.error?.msg || 'Ocurrió un error inesperado';
 

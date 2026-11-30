@@ -98,12 +98,12 @@ export class BuscarUsuarioComponent implements OnInit, OnDestroy, OnChanges {
         }
       },
       error: (error) => {
-        let errores = error.error.msg;
+        let errores = error?.error?.msg;
 
         Swal.fire({
           title: 'Error al encontrar el feligrés',
           icon: 'error',
-          html: errores,
+          text: errores ?? 'Ocurrió un error. Por favor, intente nuevamente.',
         });
       },
     });

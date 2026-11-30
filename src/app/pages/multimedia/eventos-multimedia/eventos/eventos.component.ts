@@ -7,6 +7,7 @@ import { LinkEventosService } from 'src/app/services/link-eventos/link-eventos.s
 import Swal from 'sweetalert2';
 
 import { CargandoInformacionComponent } from '../../../../components/cargando-informacion/cargando-informacion.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-eventos-biblioteca',
@@ -64,7 +65,11 @@ export class EventosBibliotecaComponent implements OnInit, OnDestroy {
     }).then((result) => {
       if (result.isConfirmed) {
         this.linkEventosService.eliminarEvento(evento).subscribe((eventoEliminado: any) => {
-          Swal.fire('¡Deshabilitado!', `El evento ${evento.titulo} fue deshabilitado correctamente`, 'success');
+          Swal.fire(
+            '¡Deshabilitado!',
+            `El evento ${escaparHtml(evento.titulo)} fue deshabilitado correctamente`,
+            'success',
+          );
 
           this.cargarEventos();
         });
@@ -85,7 +90,7 @@ export class EventosBibliotecaComponent implements OnInit, OnDestroy {
     }).then((result) => {
       if (result.isConfirmed) {
         this.linkEventosService.activarEvento(evento).subscribe((eventoActivo: any) => {
-          Swal.fire('¡Activado!', `El evento ${evento.titulo} fue activado correctamente`, 'success');
+          Swal.fire('¡Activado!', `El evento ${escaparHtml(evento.titulo)} fue activado correctamente`, 'success');
 
           this.cargarEventos();
         });
@@ -108,7 +113,7 @@ export class EventosBibliotecaComponent implements OnInit, OnDestroy {
         this.linkEventosService.agregarABiblioteca(evento).subscribe((evento: any) => {
           Swal.fire(
             'Biblioteca',
-            `El evento ${evento.linkEvento.titulo} se agregó a la biblioteca satisfactoriamente`,
+            `El evento ${escaparHtml(evento.linkEvento.titulo)} se agregó a la biblioteca satisfactoriamente`,
             'success',
           );
           this.cargarEventos();
@@ -132,7 +137,7 @@ export class EventosBibliotecaComponent implements OnInit, OnDestroy {
         this.linkEventosService.eliminarDeLaBiblioteca(evento).subscribe((evento: any) => {
           Swal.fire(
             'Biblioteca',
-            `El evento ${evento.linkEvento.titulo} se eliminó de la biblioteca satisfactoriamente`,
+            `El evento ${escaparHtml(evento.linkEvento.titulo)} se eliminó de la biblioteca satisfactoriamente`,
             'success',
           );
           this.cargarEventos();

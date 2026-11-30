@@ -21,6 +21,7 @@ import { generate } from 'generate-password-browser';
 import { BuscarUsuarioComponent } from '../../../components/buscar-usuario/buscar-usuario.component';
 
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-asignar-permisos',
@@ -148,7 +149,7 @@ export default class AsignarPermisosComponent implements OnInit, OnDestroy {
           // Manejar y mostrar errores específicos si existen
           if (errores) {
             Object.entries(errores).forEach(([_, value]) => {
-              listaErrores.push('° ' + value.msg + '<br>');
+              listaErrores.push('° ' + escaparHtml(value.msg) + '<br>');
             });
           }
 
@@ -262,7 +263,7 @@ export default class AsignarPermisosComponent implements OnInit, OnDestroy {
 
         Object.entries(errores).forEach(([key, value]) => {
           if (value && typeof value === 'object' && 'msg' in value) {
-            listaErrores.push(`° ${value['msg']}<br>`);
+            listaErrores.push(`° ${escaparHtml(value['msg'])}<br>`);
           }
         });
 
@@ -284,7 +285,7 @@ export default class AsignarPermisosComponent implements OnInit, OnDestroy {
     let password = this.generarPassword();
     Swal.fire({
       title: 'CMAR LIVE',
-      html: `Desea crear acceso a CMAR LIVE al usuario <b>${nombre}</b>`,
+      html: `Desea crear acceso a CMAR LIVE al usuario <b>${escaparHtml(nombre)}</b>`,
       showCancelButton: true,
       confirmButtonText: 'Sí',
       cancelButtonText: 'Cancelar',
@@ -297,11 +298,11 @@ export default class AsignarPermisosComponent implements OnInit, OnDestroy {
         const { value: formValues } = await Swal.fire({
           text: `Credenciales para ${nombre}`,
           html:
-            `<p>Credenciales para <b>${nombre}</b></p>` +
+            `<p>Credenciales para <b>${escaparHtml(nombre)}</b></p>` +
             `<label class="input-group obligatorio">Login: </label>
-              <input type="text" id="login" name="login" class="form-control"  value="${usuario.email}"  required />` +
+              <input type="text" id="login" name="login" class="form-control"  value="${escaparHtml(usuario.email)}"  required />` +
             `<label class="input-group obligatorio">Contraseña: </label>
-              <input type="password" id="password" name="password" class="form-control" value="${password}" required />`,
+              <input type="password" id="password" name="password" class="form-control" value="${escaparHtml(password)}" required />`,
 
           focusConfirm: true,
           allowOutsideClick: false,
@@ -338,7 +339,7 @@ export default class AsignarPermisosComponent implements OnInit, OnDestroy {
               if (!!errores) {
                 Object.entries(errores).forEach(([key, value]) => {
                   if (value && typeof value === 'object' && 'msg' in value) {
-                    listaErrores.push(`° ${value['msg']}<br>`);
+                    listaErrores.push(`° ${escaparHtml(value['msg'])}<br>`);
                   }
                 });
               }
@@ -346,7 +347,9 @@ export default class AsignarPermisosComponent implements OnInit, OnDestroy {
               Swal.fire({
                 title: 'El acceso NO ha sido creado',
                 icon: 'error',
-                html: listaErrores.join('') ? `${listaErrores.join('')}` : error.error.msg,
+                html: listaErrores.join('')
+                  ? `${listaErrores.join('')}`
+                  : escaparHtml(error?.error?.msg ?? 'Ocurrió un error. Por favor, intente nuevamente.'),
               });
             },
           );

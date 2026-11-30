@@ -11,6 +11,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RUTAS } from 'src/app/routes/menu-items';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
 import Swal from 'sweetalert2';
+import { quitarEtiquetasHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-cambiar-password',
@@ -83,7 +84,7 @@ export default class CambiarPasswordComponent implements OnInit {
           Swal.fire({
             title: 'CMAR LIVE',
             icon: 'warning',
-            html: `${respuesta.msg}`,
+            text: respuesta?.msg ?? '',
           }).then((result) => {
             if (result.isConfirmed) {
               this.router.navigateByUrl(`${RUTAS.LOGIN}`);
@@ -94,7 +95,8 @@ export default class CambiarPasswordComponent implements OnInit {
           Swal.fire({
             title: 'CMAR LIVE',
             icon: 'warning',
-            html: `${err.error.msg}`,
+            // El mensaje del servidor puede traer etiquetas: se muestra como texto plano.
+            text: quitarEtiquetasHtml(err?.error?.msg) || 'Ocurrió un error. Por favor, intente nuevamente.',
           }).then((result) => {
             if (result.isConfirmed) {
               this.router.navigateByUrl(`${RUTAS.LOGIN}`);

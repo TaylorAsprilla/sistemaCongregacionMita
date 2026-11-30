@@ -13,6 +13,7 @@ import { generate } from 'generate-password-browser';
 import { AccesoMultimediaService } from 'src/app/services/acceso-multimedia/acceso-multimedia.service';
 import { AccesoCongregacionMultimedia } from 'src/app/core/interfaces/acceso-multimedia';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-crear-congregacion',
@@ -114,7 +115,7 @@ export class CrearCongregacionComponent implements OnInit, OnDestroy {
         Swal.fire({
           title: 'Congregación Actualizada',
           icon: 'success',
-          html: `La congregación ${congregacion.congregacionActualizada.congregacion} se actualizó correctamente`,
+          html: `La congregación ${escaparHtml(congregacion.congregacionActualizada.congregacion)} se actualizó correctamente`,
         });
 
         this.resetFormulario();
@@ -129,7 +130,7 @@ export class CrearCongregacionComponent implements OnInit, OnDestroy {
       next: (congregacionCreado: any) => {
         Swal.fire({
           title: 'Congregación creada',
-          html: `La congregación ${congregacionCreado.congregacion.congregacion} se creó correctamente`,
+          html: `La congregación ${escaparHtml(congregacionCreado.congregacion.congregacion)} se creó correctamente`,
           icon: 'success',
         });
 
@@ -162,7 +163,7 @@ export class CrearCongregacionComponent implements OnInit, OnDestroy {
           const listaErrores: string[] = [];
 
           Object.entries(errores).forEach(([key, value]) => {
-            listaErrores.push('° ' + value['msg'] + '<br>');
+            listaErrores.push('° ' + escaparHtml(value['msg']) + '<br>');
           });
 
           Swal.fire({
@@ -188,7 +189,7 @@ export class CrearCongregacionComponent implements OnInit, OnDestroy {
       // Mostrar un Swal para confirmar la acción
       Swal.fire({
         title: 'CMAR LIVE',
-        html: `Desea crear acceso a CMAR LIVE la congregación <b>${congregacion.congregacion}</b>`,
+        html: `Desea crear acceso a CMAR LIVE la congregación <b>${escaparHtml(congregacion.congregacion)}</b>`,
         showCancelButton: true,
         confirmButtonText: 'Sí',
         cancelButtonText: 'Cancelar',
@@ -202,11 +203,11 @@ export class CrearCongregacionComponent implements OnInit, OnDestroy {
           const { value: formValues } = await Swal.fire({
             text: `Credenciales para ${congregacion.congregacion}`,
             html: `
-              <p>Credenciales para <b>${congregacion.congregacion}</b></p>
+              <p>Credenciales para <b>${escaparHtml(congregacion.congregacion)}</b></p>
               <label class="input-group obligatorio">Login: </label>
-              <input type="text" id="email" name="email" class="form-control" value="${congregacion.email}" required />
+              <input type="text" id="email" name="email" class="form-control" value="${escaparHtml(congregacion.email)}" required />
               <label class="input-group obligatorio">Contraseña: </label>
-              <input type="password" id="password" name="password" class="form-control" value="${password}" required />
+              <input type="password" id="password" name="password" class="form-control" value="${escaparHtml(password)}" required />
             `,
             focusConfirm: true,
             allowOutsideClick: false,
@@ -234,7 +235,7 @@ export class CrearCongregacionComponent implements OnInit, OnDestroy {
                 // Notificación si el acceso se creó correctamente
                 Swal.fire({
                   title: 'Acceso creado',
-                  html: `Por favor revise el correo electrónico: <b>${email}</b>`,
+                  html: `Por favor revise el correo electrónico: <b>${escaparHtml(email)}</b>`,
                   icon: 'success',
                 });
               },
@@ -247,7 +248,7 @@ export class CrearCongregacionComponent implements OnInit, OnDestroy {
                   // Iterar sobre los errores y formatearlos para mostrarlos
                   Object.entries(errores).forEach(([key, value]) => {
                     if (typeof value === 'object' && value !== null && 'msg' in value) {
-                      listaErrores.push(`° ${value['msg']}<br>`);
+                      listaErrores.push(`° ${escaparHtml(value['msg'])}<br>`);
                     }
                   });
                 }
@@ -256,7 +257,9 @@ export class CrearCongregacionComponent implements OnInit, OnDestroy {
                 Swal.fire({
                   title: 'El acceso NO ha sido creado',
                   icon: 'error',
-                  html: listaErrores.join('') ? `${listaErrores.join('')}` : error.error.msg,
+                  html: listaErrores.join('')
+                    ? `${listaErrores.join('')}`
+                    : escaparHtml(error?.error?.msg ?? 'Ocurrió un error. Por favor, intente nuevamente.'),
                 });
               },
             });
@@ -291,7 +294,7 @@ export class CrearCongregacionComponent implements OnInit, OnDestroy {
     if (error?.error?.msg) {
       Swal.fire({
         icon: 'info',
-        html: error.error.msg,
+        text: error?.error?.msg ?? 'Ocurrió un error. Por favor, intente nuevamente.',
       });
     }
 
@@ -302,7 +305,7 @@ export class CrearCongregacionComponent implements OnInit, OnDestroy {
       // Iteramos sobre los errores y los formateamos para mostrar
       Object.entries(errores).forEach(([key, value]) => {
         if (typeof value === 'object' && value !== null && 'msg' in value) {
-          listaErrores.push(`° ${value['msg']}<br>`);
+          listaErrores.push(`° ${escaparHtml(value['msg'])}<br>`);
         }
       });
 

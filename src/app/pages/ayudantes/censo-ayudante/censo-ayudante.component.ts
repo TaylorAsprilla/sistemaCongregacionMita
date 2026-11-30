@@ -11,6 +11,7 @@ import { EnviarCorreoService } from 'src/app/services/enviar-correo/enviar-corre
 
 import { CargandoInformacionComponent } from '../../../components/cargando-informacion/cargando-informacion.component';
 import { VerCensoComponent } from '../../../components/ver-censo/ver-censo.component';
+import { escaparHtml, quitarEtiquetasHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-censo-ayudante',
@@ -79,7 +80,7 @@ export default class CensoAyudanteComponent implements OnInit {
         this.usuarioService.eliminarUsuario(usuario.id).subscribe((usuarioEliminado) => {
           Swal.fire(
             '¡Deshabilitado!',
-            `${usuario.primerNombre} ${usuario.primerApellido} fue deshabilitado correctamente`,
+            `${escaparHtml(usuario.primerNombre)} ${escaparHtml(usuario.primerApellido)} fue deshabilitado correctamente`,
             'success'
           );
 
@@ -108,7 +109,7 @@ export default class CensoAyudanteComponent implements OnInit {
         this.usuarioService.activarUsuario(usuarioEncontrado).subscribe((usuarioActivo: any) => {
           Swal.fire(
             '¡Activado!',
-            `El usuario ${usuarioEncontrado.primerNombre} ${usuarioEncontrado.segundoNombre} ${usuarioEncontrado.primerApellido} fue activado correctamente`,
+            `El usuario ${escaparHtml(usuarioEncontrado.primerNombre)} ${escaparHtml(usuarioEncontrado.segundoNombre)} ${escaparHtml(usuarioEncontrado.primerApellido)} fue activado correctamente`,
             'success'
           );
           this.cargarUsuarios();
@@ -135,7 +136,7 @@ export default class CensoAyudanteComponent implements OnInit {
         error: (error) => {
           const errores = error.error.errors;
           const listaErrores = Object.entries(errores)
-            .map(([key, value]) => `° ${value['msg']}<br>`)
+            .map(([key, value]) => `° ${escaparHtml(value['msg'])}<br>`)
             .join('');
           Swal.fire('Error', `Error al transferir: <p>${listaErrores}</p>`, 'error');
         },
@@ -171,7 +172,7 @@ export default class CensoAyudanteComponent implements OnInit {
       error: (error) => {
         const errores = error.error.errors;
         const listaErrores = Object.entries(errores)
-          .map(([key, value]) => `° ${value['msg']}<br>`)
+          .map(([key, value]) => `° ${escaparHtml(value['msg'])}<br>`)
           .join('');
         Swal.fire({
           title: 'Error al Transcender',
@@ -213,7 +214,8 @@ export default class CensoAyudanteComponent implements OnInit {
     }).then((result) => {
       if (result.isConfirmed) {
         this.enviarCorreoService.correoDeBienvenida(id).subscribe((resp: any) => {
-          Swal.fire('¡Enviado!', `${resp.msg}`, 'success');
+          // El mensaje del servidor puede traer etiquetas: se muestra como texto plano.
+          Swal.fire({ title: '¡Enviado!', text: quitarEtiquetasHtml(resp?.msg), icon: 'success' });
         });
       }
     });

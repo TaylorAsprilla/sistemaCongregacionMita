@@ -22,6 +22,7 @@ import { CategoriaProfesionModel } from 'src/app/core/models/categoria-profesion
 import { CategoriaProfesionService } from 'src/app/services/categoria-profesion/categoria-profesion.service';
 import { InformacionUsuarioComponent } from '../../../../components/informacion-usuario/informacion-usuario.component';
 import { FotoPerfilEditorComponent } from 'src/app/components/foto-perfil-editor/foto-perfil-editor.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-registrar-usuario',
@@ -139,14 +140,16 @@ export default class RegistrarUsuarioComponent implements OnInit {
         if (errores) {
           Object.entries(errores).forEach(([key, value]) => {
             if (typeof value === 'object' && value !== null && 'msg' in value) {
-              listaErrores.push('° ' + (value as { msg: string }).msg + '<br>');
+              listaErrores.push('° ' + escaparHtml((value as { msg: string }).msg) + '<br>');
             }
           });
         }
         Swal.fire({
           title: 'El usuario NO ha sido creado',
           icon: 'error',
-          html: listaErrores.length ? listaErrores.join('') : error.error.msg,
+          html: listaErrores.length
+            ? listaErrores.join('')
+            : escaparHtml(error?.error?.msg ?? 'Ocurrió un error. Por favor, intente nuevamente.'),
         });
       },
     );
@@ -173,7 +176,7 @@ export default class RegistrarUsuarioComponent implements OnInit {
             const listaErrores: string[] = [];
 
             Object.entries(errores).forEach(([key, value]) => {
-              listaErrores.push('° ' + value['msg'] + '<br>');
+              listaErrores.push('° ' + escaparHtml(value['msg']) + '<br>');
             });
 
             Swal.fire({
