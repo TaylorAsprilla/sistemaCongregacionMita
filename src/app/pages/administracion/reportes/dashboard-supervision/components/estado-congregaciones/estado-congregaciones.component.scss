@@ -1,0 +1,273 @@
+$azul: #1976d2;
+$texto: #1f2937;
+$atencion-texto: #8a3b00;
+$atencion-fondo: #fff4e5;
+$atencion-borde: #f3c58a;
+$favorable-texto: #14532d;
+$favorable-fondo: #ecfdf3;
+$favorable-borde: #9fd8b5;
+
+/* El tema global pinta de blanco todos los iconos `i.fas` (style.scss). En esta sección los fondos
+   son claros, así que cada icono fija su color explícitamente. */
+.input-group-text i,
+.filtro-activo i,
+.estado-vacio i,
+.icono-cargando {
+  color: $azul;
+}
+
+.icono-aviso {
+  color: #7a4f01;
+}
+
+.grupo-solo .btn {
+  border: 1px solid #b6c6d8;
+  background: #fff;
+  color: #334155;
+  font-size: 0.78rem;
+  white-space: normal;
+  line-height: 1.2;
+
+  &.activo {
+    background: $azul;
+    border-color: $azul;
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $azul;
+    outline-offset: 1px;
+  }
+}
+
+.filtros-activos {
+  .filtro-activo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.3rem 0.2rem 0.6rem;
+    border: 1px solid #c7d7ea;
+    border-radius: 999px;
+    background: #eef5fc;
+    color: #1e3a5f;
+    font-size: 0.78rem;
+  }
+
+  .quitar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+
+    i {
+      color: #1e3a5f;
+    }
+
+    &:hover {
+      background: #d6e6f7;
+    }
+  }
+
+  .limpiar {
+    font-size: 0.78rem;
+  }
+}
+
+.cargando {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 2rem;
+  background: rgba(255, 255, 255, 0.65);
+  border-radius: 0.5rem;
+}
+
+.ficha {
+  padding: 0.85rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.65rem;
+  background: #fff;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+.nombre {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: $texto;
+  overflow-wrap: anywhere;
+}
+
+.ver-detalle {
+  white-space: nowrap;
+
+  i {
+    color: #fff;
+  }
+}
+
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid;
+
+  &.estado-entregado {
+    color: #14532d;
+    background: #e8f6ee;
+    border-color: #9fd8b5;
+  }
+
+  &.estado-elaboracion {
+    color: #0b4f6c;
+    background: #e6f4fa;
+    border-color: #9cd0e6;
+  }
+
+  &.estado-pendiente {
+    color: #7a4f01;
+    background: #fff7e0;
+    border-color: #f0cf7a;
+  }
+
+  &.estado-neutro {
+    color: #374151;
+    background: #f3f4f6;
+    border-color: #d1d5db;
+  }
+
+  i {
+    color: inherit;
+  }
+}
+
+.obreros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  font-size: 0.82rem;
+  color: #374151;
+
+  .obrero {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+}
+
+.titulo-lista {
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+
+  &.favorable,
+  &.favorable i {
+    color: $favorable-texto;
+  }
+
+  &.atencion,
+  &.atencion i {
+    color: $atencion-texto;
+  }
+}
+
+.observaciones {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.observacion {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.45rem;
+  border: 1px solid;
+  font-size: 0.8rem;
+
+  > i {
+    margin-top: 0.15rem;
+    width: 1rem;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .etiqueta-observacion {
+    display: block;
+    font-weight: 600;
+  }
+
+  .mensaje {
+    display: block;
+    color: #374151;
+    overflow-wrap: anywhere;
+  }
+
+  &.favorable {
+    background: $favorable-fondo;
+    border-color: $favorable-borde;
+
+    > i,
+    .etiqueta-observacion {
+      color: $favorable-texto;
+    }
+  }
+
+  &.atencion {
+    background: $atencion-fondo;
+    border-color: $atencion-borde;
+
+    > i,
+    .etiqueta-observacion {
+      color: $atencion-texto;
+    }
+  }
+}
+
+.sin-observaciones {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.estado-vacio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.5rem 1rem;
+  border: 1px dashed #cbd5e1;
+  border-radius: 0.65rem;
+  color: #4b5563;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+@media (max-width: 576px) {
+  .ficha {
+    padding: 0.75rem;
+  }
+
+  .grupo-solo {
+    flex-wrap: wrap;
+  }
+}

@@ -279,6 +279,18 @@ export const childRoutes: Routes = [
     },
   },
   {
+    path: RUTAS.CONCILIACION_INFORMES,
+    title: 'menu.pagina.conciliacion-de-informes',
+    loadComponent: () =>
+      import('src/app/pages/administracion/reportes/conciliacion-informes/conciliacion-informes.component').then(
+        (m) => m.ConciliacionInformesComponent,
+      ),
+    canActivate: [RolesGuard],
+    data: {
+      role: [ROLES.ADMINISTRADOR],
+    },
+  },
+  {
     path: RUTAS.NOTIFICACIONES,
     title: 'menu.pagina.mis-notificaciones',
     loadComponent: () =>

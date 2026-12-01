@@ -1,0 +1,77 @@
+@if (variosPaises() && totales(); as t) {
+  <p class="totales small mb-2">
+    <strong>{{ t.congregaciones | number }}</strong> congregación(es) ·
+    <strong>{{ t.conAtencion | number }}</strong> con puntos de atención ·
+    <strong>{{ t.conFavorables | number }}</strong> con aspectos favorables
+  </p>
+}
+
+<div class="row g-2">
+  @for (t of tarjetas(); track t.clave) {
+    <div class="col-12" [class.col-md-6]="variosPaises()" [class.col-xxl-4]="variosPaises()">
+      <article class="tarjeta-pais h-100" [attr.aria-label]="'Estado de las congregaciones: ' + t.titulo">
+        <h3 class="nombre-pais">
+          <i class="fas fa-flag" aria-hidden="true"></i>
+          {{ t.titulo }}
+        </h3>
+        <dl class="datos">
+          <div>
+            <dt>Congregaciones</dt>
+            <dd>{{ t.congregaciones | number }}</dd>
+          </div>
+          <div>
+            <dt>Con puntos de atención</dt>
+            <dd>
+              @if (t.conAtencion > 0) {
+                <button
+                  type="button"
+                  class="btn-numero atencion"
+                  (click)="verAtencion(t)"
+                  [attr.aria-label]="'Ver ' + t.conAtencion + ' congregación(es) con puntos de atención en ' + t.titulo"
+                >
+                  {{ t.conAtencion | number }}
+                </button>
+              } @else {
+                0
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Con aspectos favorables</dt>
+            <dd>
+              @if (t.conFavorables > 0) {
+                <button
+                  type="button"
+                  class="btn-numero favorable"
+                  (click)="verFavorables(t)"
+                  [attr.aria-label]="'Ver ' + t.conFavorables + ' congregación(es) con aspectos favorables en ' + t.titulo"
+                >
+                  {{ t.conFavorables | number }}
+                </button>
+              } @else {
+                0
+              }
+            </dd>
+          </div>
+        </dl>
+        @if (t.tipos.length) {
+          <div class="small text-secondary mb-1">Puntos de atención más frecuentes</div>
+          <div class="chips">
+            @for (tipo of t.tipos; track tipo.clave) {
+              <button
+                type="button"
+                class="chip"
+                (click)="verTipo(t, tipo.clave)"
+                [attr.aria-label]="'Ver ' + tipo.cantidad + ' congregación(es) con ' + tipo.etiqueta.toLowerCase() + ' en ' + t.titulo"
+              >
+                {{ tipo.etiqueta }} <span class="cantidad">{{ tipo.cantidad | number }}</span>
+              </button>
+            }
+          </div>
+        } @else {
+          <p class="small text-secondary mb-0">Sin puntos de atención registrados.</p>
+        }
+      </article>
+    </div>
+  }
+</div>

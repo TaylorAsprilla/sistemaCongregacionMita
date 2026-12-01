@@ -6,7 +6,9 @@ import { Subscription, forkJoin } from 'rxjs';
 import Swal from 'sweetalert2';
 import {
   ClaveServicio,
+  EstadoCongregaciones,
   EstadoEntrega,
+  FiltroEstadoCongregaciones,
   FiltroVariacion,
   FiltrosDashboard,
   FiltrosDisponibles,
@@ -27,6 +29,11 @@ import { GraficaTendenciasComponent } from './components/grafica-tendencias/graf
 import { IndicadorVariacionComponent } from './components/indicador-variacion/indicador-variacion.component';
 import { TablaUnidadesComponent } from './components/tabla-unidades/tabla-unidades.component';
 import { InformesObrerosComponent } from './components/informes-obreros/informes-obreros.component';
+import {
+  EstadoCongregacionesComponent,
+  SolicitudEstadoCongregaciones,
+} from './components/estado-congregaciones/estado-congregaciones.component';
+import { ResumenEstadoPaisesComponent } from './components/resumen-estado-paises/resumen-estado-paises.component';
 
 const ICONOS_INDICADOR: Record<string, string> = {
   asistenciaGeneral: 'fa-users',
@@ -50,6 +57,8 @@ const ICONOS_INDICADOR: Record<string, string> = {
     DetalleUnidadComponent,
     EntregaPaisesComponent,
     InformesObrerosComponent,
+    EstadoCongregacionesComponent,
+    ResumenEstadoPaisesComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard-supervision.component.html',
@@ -79,6 +88,13 @@ export class DashboardSupervisionComponent implements OnDestroy {
   unidadSeleccionada = signal<UnidadRef | null>(null);
   solicitudVariacion = signal<{ servicio: ClaveServicio; variacion: FiltroVariacion } | null>(null);
   solicitudEstado = signal<{ estado: EstadoEntrega; consecutivo: number } | null>(null);
+
+  /** Falso cuando el backend no tiene `/estado-congregaciones` (404): se ocultan el resumen y la sección. */
+  estadoDisponible = signal(true);
+  /** Resumen por país del estado de las congregaciones (solo con los filtros generales). */
+  estadoResumen = signal<EstadoCongregaciones | null>(null);
+  solicitudEstadoCongregaciones = signal<SolicitudEstadoCongregaciones | null>(null);
+  private suscripcionEstado?: Subscription;
 
   readonly gruposVariacion = GRUPOS_VARIACION;
   readonly hayComparacion = computed(() => (this.resumen()?.cobertura.unidadesComparadas ?? 0) > 0);
@@ -118,6 +134,22 @@ export class DashboardSupervisionComponent implements OnDestroy {
     setTimeout(() =>
       document.getElementById('seccionCongregaciones')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
     );
+  }
+
+  /** Filtra la sección «Estado de las congregaciones» desde el resumen por país y desplaza la vista hasta ella. */
+  filtrarEstadoCongregaciones(filtro: FiltroEstadoCongregaciones): void {
+    this.solicitudEstadoCongregaciones.update((actual) => ({
+      ...filtro,
+      consecutivo: (actual?.consecutivo ?? 0) + 1,
+    }));
+    setTimeout(() =>
+      document.getElementById('seccionEstadoCongregaciones')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    );
+  }
+
+  estadoNoDisponible(): void {
+    this.estadoDisponible.set(false);
+    this.estadoResumen.set(null);
   }
 
   private suscripcion?: Subscription;
@@ -220,6 +252,27 @@ export class DashboardSupervisionComponent implements OnDestroy {
         error: (e) => {
           this.error.set(e?.error?.msg ?? 'No fue posible cargar la información con los filtros seleccionados.');
           this.cargando.set(false);
+        },
+      });
+    this.cargarResumenEstado(filtros);
+  }
+
+  /**
+   * Resumen por país del estado de las congregaciones. Va aparte del `forkJoin` para que un backend
+   * sin el endpoint (404) o un fallo de esta consulta no afecte al resto del dashboard.
+   */
+  private cargarResumenEstado(filtros: FiltrosDashboard): void {
+    this.suscripcionEstado?.unsubscribe();
+    if (!this.estadoDisponible()) return;
+    this.estadoResumen.set(null);
+    this.suscripcionEstado = this.servicio
+      .getEstadoCongregaciones(filtros, { pagina: 1, porPagina: 10 })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (estado) => this.estadoResumen.set(estado),
+        error: (e) => {
+          if (e?.status === 404) this.estadoNoDisponible();
+          else this.estadoResumen.set(null);
         },
       });
   }

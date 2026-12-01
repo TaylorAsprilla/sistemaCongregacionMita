@@ -1,0 +1,245 @@
+@if (disponible()) {
+  <!-- Filtros propios de la sección -->
+  <div class="row g-2 mb-2 align-items-end">
+    <div class="col-12 col-lg-5">
+      <label class="form-label small fw-semibold mb-1" for="buscarEstadoCongregacion">Buscar</label>
+      <div class="input-group input-group-sm">
+        <span class="input-group-text"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></span>
+        <input
+          id="buscarEstadoCongregacion"
+          type="search"
+          class="form-control"
+          placeholder="Congregación, país u obrero"
+          [value]="textoBusqueda()"
+          (input)="buscar($any($event.target).value)"
+        />
+      </div>
+    </div>
+    <div class="col-12 col-md-7 col-lg-4">
+      <span class="form-label small fw-semibold mb-1 d-block" id="etiquetaSoloEstado">Mostrar</span>
+      <div class="btn-group btn-group-sm w-100 grupo-solo" role="group" aria-labelledby="etiquetaSoloEstado">
+        @for (o of opcionesSolo; track o.valor) {
+          <button
+            type="button"
+            class="btn"
+            [class.activo]="solo() === o.valor"
+            [attr.aria-pressed]="solo() === o.valor"
+            (click)="cambiarSolo(o.valor)"
+          >
+            {{ o.etiqueta }}
+          </button>
+        }
+      </div>
+    </div>
+    <div class="col-12 col-md-5 col-lg-3">
+      <label class="form-label small fw-semibold mb-1" for="tipoObservacion">Tipo de observación</label>
+      <select
+        id="tipoObservacion"
+        class="form-select form-select-sm"
+        [ngModel]="tipo()"
+        (ngModelChange)="cambiarTipo($event)"
+      >
+        <option value="">Todos los tipos</option>
+        @if (tipoDesconocido()) {
+          <option [value]="tipo()">{{ etiquetaTipo() }}</option>
+        }
+        <optgroup label="Puntos de atención">
+          @for (t of tiposAtencion; track t.valor) {
+            <option [value]="t.valor">{{ t.etiqueta }}</option>
+          }
+        </optgroup>
+        <optgroup label="Aspectos favorables">
+          @for (t of tiposFavorables; track t.valor) {
+            <option [value]="t.valor">{{ t.etiqueta }}</option>
+          }
+        </optgroup>
+      </select>
+    </div>
+  </div>
+
+  @if (hayFiltrosPropios()) {
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3 filtros-activos">
+      @if (pais(); as p) {
+        <span class="filtro-activo">
+          <i class="fas fa-flag" aria-hidden="true"></i> País: {{ p.nombre ?? p.id }}
+          <button type="button" class="quitar" (click)="quitarPais()" aria-label="Quitar el filtro de país">
+            <i class="fas fa-xmark" aria-hidden="true"></i>
+          </button>
+        </span>
+      }
+      <button type="button" class="btn btn-link btn-sm p-0 limpiar" (click)="limpiarFiltros()">
+        Limpiar filtros de esta sección
+      </button>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="alert">
+      <i class="fas fa-triangle-exclamation icono-aviso" aria-hidden="true"></i>
+      <span>{{ error() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-dark ms-auto" (click)="reintentar()">Reintentar</button>
+    </div>
+  }
+
+  <div class="position-relative" [attr.aria-busy]="cargando()">
+    @if (cargando()) {
+      <div class="cargando" aria-live="polite">
+        <i class="fas fa-spinner fa-spin fa-2x icono-cargando" aria-hidden="true"></i>
+        <span class="visually-hidden">Cargando…</span>
+      </div>
+    }
+
+    @if (datos(); as d) {
+      <div class="row g-3">
+        @for (f of d.unidades; track f.unidad.tipo + '-' + f.unidad.id) {
+          <div class="col-12 col-xl-6">
+            <article class="ficha h-100" [attr.aria-label]="'Estado de ' + f.unidad.nombre">
+              <header class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div class="min-w-0">
+                  <h3 class="nombre">{{ f.unidad.nombre }}</h3>
+                  <small class="text-secondary d-block">
+                    {{ etiquetasTipoUnidad[f.unidad.tipo] ?? f.unidad.tipo }}@if (ubicacion(f)) {
+                      · {{ ubicacion(f) }}
+                    }
+                  </small>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary flex-shrink-0 ver-detalle"
+                  (click)="verDetalle(f)"
+                  [attr.aria-label]="'Ver detalle de ' + f.unidad.nombre"
+                >
+                  <i class="fas fa-eye" aria-hidden="true"></i> Ver detalle
+                </button>
+              </header>
+
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                @if (f.estadoEntrega) {
+                  <span class="estado {{ claseEstado(f.estadoEntrega) }}">
+                    <i class="fas {{ iconoEstado(f.estadoEntrega) }}" aria-hidden="true"></i>
+                    {{ etiquetasEstado[f.estadoEntrega] ?? f.estadoEntrega }}
+                  </span>
+                }
+              </div>
+
+              <div class="obreros mb-2">
+                @for (o of f.obreros; track $index) {
+                  <span class="obrero">
+                    @if (f.obrerosIds?.[$index]; as obreroId) {
+                      <app-avatar-usuario [usuarioId]="obreroId" [nombre]="o" [tamano]="26" />
+                    }
+                    <span>{{ o }}</span>
+                  </span>
+                } @empty {
+                  <span class="text-secondary fst-italic small">Sin obrero asignado</span>
+                }
+              </div>
+
+              <div class="row g-2">
+                <section class="col-12 col-sm-6" [attr.aria-label]="'Aspectos favorables de ' + f.unidad.nombre">
+                  <h4 class="titulo-lista favorable">
+                    <i class="fas fa-thumbs-up" aria-hidden="true"></i> Aspectos favorables
+                  </h4>
+                  @if (f.favorables.length) {
+                    <ul class="observaciones">
+                      @for (o of f.favorables; track $index) {
+                        <li class="observacion favorable">
+                          <i class="fas {{ icono(o.clave) }}" aria-hidden="true"></i>
+                          <div>
+                            <strong class="etiqueta-observacion">{{ etiqueta(o.clave) }}</strong>
+                            @if (o.mensaje) {
+                              <span class="mensaje">{{ o.mensaje }}</span>
+                            }
+                          </div>
+                        </li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="sin-observaciones">Sin aspectos favorables en este periodo.</p>
+                  }
+                </section>
+                <section class="col-12 col-sm-6" [attr.aria-label]="'Puntos de atención de ' + f.unidad.nombre">
+                  <h4 class="titulo-lista atencion">
+                    <i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Puntos de atención
+                  </h4>
+                  @if (f.atencion.length) {
+                    <ul class="observaciones">
+                      @for (o of f.atencion; track $index) {
+                        <li class="observacion atencion">
+                          <i class="fas {{ icono(o.clave) }}" aria-hidden="true"></i>
+                          <div>
+                            <strong class="etiqueta-observacion">{{ etiqueta(o.clave) }}</strong>
+                            @if (o.mensaje) {
+                              <span class="mensaje">{{ o.mensaje }}</span>
+                            }
+                          </div>
+                        </li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="sin-observaciones">Sin puntos de atención en este periodo.</p>
+                  }
+                </section>
+              </div>
+            </article>
+          </div>
+        } @empty {
+          <div class="col-12">
+            <div class="estado-vacio">
+              <i class="fas fa-circle-info" aria-hidden="true"></i>
+              @if (hayFiltrosPropios()) {
+                <span>No hay congregaciones que coincidan con los filtros de esta sección.</span>
+                <button type="button" class="btn btn-link btn-sm p-0" (click)="limpiarFiltros()">Limpiar filtros</button>
+              } @else {
+                <span>No hay congregaciones con observaciones para los filtros seleccionados.</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (d.total > 0) {
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+          <small class="text-secondary">
+            {{ d.total | number }} congregación(es) · Página {{ d.pagina }} de {{ totalPaginas() }}
+          </small>
+          <div class="d-flex align-items-center gap-2">
+            <select
+              class="form-select form-select-sm w-auto"
+              aria-label="Congregaciones por página"
+              [ngModel]="porPagina()"
+              (ngModelChange)="cambiarPorPagina(+$event)"
+            >
+              @for (n of opcionesPorPagina; track n) {
+                <option [ngValue]="n">{{ n }}</option>
+              }
+            </select>
+            <nav class="btn-group btn-group-sm" aria-label="Paginación del estado de las congregaciones">
+              <button
+                type="button"
+                class="btn btn-secondary pagina-anterior"
+                [disabled]="d.pagina <= 1"
+                (click)="irAPagina(d.pagina - 1)"
+                aria-label="Página anterior"
+              >
+                <i class="fas fa-chevron-left" aria-hidden="true"></i>
+              </button>
+              <span class="btn btn-primary disabled opacity-100" aria-current="page">{{ d.pagina }}</span>
+              <button
+                type="button"
+                class="btn btn-secondary pagina-siguiente"
+                [disabled]="d.pagina >= totalPaginas()"
+                (click)="irAPagina(d.pagina + 1)"
+                aria-label="Página siguiente"
+              >
+                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              </button>
+            </nav>
+          </div>
+        </div>
+      }
+    } @else if (!error()) {
+      <p class="text-secondary text-center py-4 mb-0">Cargando estado de las congregaciones…</p>
+    }
+  </div>
+}
