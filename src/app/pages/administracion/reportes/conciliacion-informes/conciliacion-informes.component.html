@@ -1,0 +1,308 @@
+<section class="card conciliacion">
+  <header class="card-header conciliacion-encabezado">
+    <h1 class="conciliacion-titulo">Conciliación de informes</h1>
+    <p class="mb-1">
+      Estos informes trimestrales antiguos se guardaron sin una congregación identificada. Revíselos uno por uno y
+      asigne a cada uno la unidad a la que pertenece, o márquelo como no atribuible. La asignación solo cambia la unidad
+      del informe (no su contenido) y queda registrada.
+    </p>
+    <p class="mb-0 conciliacion-aviso">
+      <i class="fa fa-circle-info" aria-hidden="true"></i>
+      Mientras haya informes por conciliar, el tablero de supervisión no puede comparar periodos.
+    </p>
+  </header>
+
+  <div
+    class="conciliacion-pestanas"
+    role="tablist"
+    aria-label="Estado de conciliación"
+    (keydown)="navegarPestanas($event)"
+  >
+    @for (pestana of pestanas; track pestana.estado) {
+      @let conteo = conteoPestana(pestana.estado);
+      <button
+        type="button"
+        role="tab"
+        class="conciliacion-pestana"
+        [id]="'conciliacion-pestana-' + pestana.estado"
+        [class.activa]="estado() === pestana.estado"
+        [attr.aria-selected]="estado() === pestana.estado"
+        [attr.tabindex]="estado() === pestana.estado ? 0 : -1"
+        aria-controls="conciliacion-panel"
+        (click)="seleccionarEstado(pestana.estado)"
+      >
+        <i [class]="pestana.icono" aria-hidden="true"></i>
+        <span class="conciliacion-pestana-etiqueta">{{
+          conteo !== null ? pestana.etiqueta + ' (' + conteo + ')' : pestana.etiqueta
+        }}</span>
+      </button>
+    }
+  </div>
+
+  <div
+    class="card-body"
+    id="conciliacion-panel"
+    role="tabpanel"
+    [attr.aria-labelledby]="'conciliacion-pestana-' + estado()"
+    [attr.aria-busy]="cargando()"
+  >
+    @if (cargando() && informes().length === 0) {
+      <p class="text-muted conciliacion-cargando" role="status">Cargando informes…</p>
+    } @else if (errorCarga()) {
+      <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2 conciliacion-error" role="alert">
+        <span>{{ errorCarga() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="cargar()">Reintentar</button>
+      </div>
+    } @else if (informes().length === 0) {
+      <p class="conciliacion-vacio" role="status">
+        @if (estado() === 'PENDIENTE') {
+          No hay informes por conciliar. El tablero de supervisión ya puede comparar periodos.
+        } @else {
+          No hay informes marcados como no atribuibles.
+        }
+      </p>
+    } @else {
+      <ul class="conciliacion-lista">
+        @for (informe of informes(); track informe.id) {
+          @let ocupado = procesandoId() === informe.id;
+          <li class="conciliacion-informe" [attr.data-informe-id]="informe.id">
+            <div class="conciliacion-informe-cabecera">
+              <h2 class="conciliacion-informe-titulo">
+                Informe #{{ informe.id }} ·
+                <span class="conciliacion-periodo">{{ periodoTexto(informe.periodo) }}</span>
+              </h2>
+              <span class="badge bg-secondary">{{ informe.estado || 'Sin estado' }}</span>
+            </div>
+
+            <dl class="conciliacion-datos">
+              <div>
+                <dt>Fecha de cierre</dt>
+                <dd>{{ fechaTexto(informe.fecha_cierre) }}</dd>
+              </div>
+              <div>
+                <dt>Autor</dt>
+                <dd>{{ informe.autor?.nombre || 'Sin autor' }}</dd>
+              </div>
+              <div class="conciliacion-datos-ancho">
+                <dt>Nombres guardados en el informe</dt>
+                <dd>
+                  @if (tieneNombresGuardados(informe)) {
+                    <ul class="conciliacion-nombres">
+                      @if (informe.nombresGuardados.unidad) {
+                        <li><span class="text-muted">Unidad:</span> {{ informe.nombresGuardados.unidad }}</li>
+                      }
+                      @if (informe.nombresGuardados.pais) {
+                        <li><span class="text-muted">País:</span> {{ informe.nombresGuardados.pais }}</li>
+                      }
+                      @if (informe.nombresGuardados.congregacion) {
+                        <li>
+                          <span class="text-muted">Congregación:</span> {{ informe.nombresGuardados.congregacion }}
+                        </li>
+                      }
+                      @if (informe.nombresGuardados.campo) {
+                        <li><span class="text-muted">Campo:</span> {{ informe.nombresGuardados.campo }}</li>
+                      }
+                    </ul>
+                  } @else {
+                    <span class="text-muted">Sin nombres guardados</span>
+                  }
+                </dd>
+              </div>
+            </dl>
+
+            @if (estado() === 'PENDIENTE') {
+              <h3 class="conciliacion-subtitulo">Sugerencias</h3>
+              @if (informe.sugerencias?.length) {
+                <ul class="conciliacion-sugerencias">
+                  @for (
+                    sugerencia of informe.sugerencias;
+                    track sugerencia.tipo + '-' + sugerencia.id + '-' + sugerencia.motivo
+                  ) {
+                    <li class="conciliacion-sugerencia" [class.ocupada]="sugerencia.ocupada">
+                      <div class="conciliacion-sugerencia-datos">
+                        <strong>{{ sugerencia.nombre }}</strong>
+                        <span class="text-muted">
+                          {{ tipoTexto(sugerencia.tipo) }}
+                          @if (sugerencia.pais) {
+                            · {{ sugerencia.pais }}
+                          }
+                        </span>
+                        <span class="conciliacion-motivo">{{ motivoTexto(sugerencia.motivo) }}</span>
+                        @if (sugerencia.ocupada) {
+                          <span class="conciliacion-ocupada">
+                            Ya tiene un informe en este periodo{{
+                              sugerencia.informeExistenteId ? ' (#' + sugerencia.informeExistenteId + ')' : ''
+                            }}
+                          </span>
+                        }
+                      </div>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-primary conciliacion-asignar"
+                        [disabled]="sugerencia.ocupada || ocupado"
+                        [attr.aria-label]="'Asignar el informe ' + informe.id + ' a ' + sugerencia.nombre"
+                        (click)="asignarSugerencia(informe, sugerencia)"
+                      >
+                        Asignar
+                      </button>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="text-muted conciliacion-sin-sugerencias">No hay sugerencias para este informe.</p>
+              }
+
+              <div class="conciliacion-acciones">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary conciliacion-elegir"
+                  [attr.aria-expanded]="seleccionAbiertaId() === informe.id"
+                  [attr.aria-controls]="'conciliacion-seleccion-' + informe.id"
+                  [disabled]="ocupado"
+                  (click)="alternarSeleccion(informe)"
+                >
+                  <i class="fa fa-magnifying-glass" aria-hidden="true"></i>
+                  Elegir otra congregación
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger conciliacion-no-atribuible"
+                  [disabled]="ocupado"
+                  (click)="marcarNoAtribuible(informe)"
+                >
+                  <i class="fa fa-ban" aria-hidden="true"></i>
+                  No atribuible
+                </button>
+              </div>
+
+              @if (seleccionAbiertaId() === informe.id) {
+                @let sel = seleccion();
+                <fieldset class="conciliacion-seleccion" [id]="'conciliacion-seleccion-' + informe.id">
+                  <legend>Elegir otra unidad</legend>
+                  @if (errorCatalogos()) {
+                    <p class="text-danger mb-0" role="alert">No se pudieron cargar los países y congregaciones.</p>
+                  } @else if (!catalogosCargados()) {
+                    <p class="text-muted mb-0" role="status">Cargando catálogos…</p>
+                  } @else {
+                    <div class="conciliacion-selectores">
+                      <div>
+                        <label class="form-label" [for]="'conciliacion-tipo-' + informe.id">Tipo de unidad</label>
+                        <select
+                          class="form-select form-select-sm conciliacion-select-tipo"
+                          [id]="'conciliacion-tipo-' + informe.id"
+                          [ngModel]="sel.tipo"
+                          (ngModelChange)="cambiarTipo($event)"
+                        >
+                          @for (tipo of tiposUnidad; track tipo.valor) {
+                            <option [ngValue]="tipo.valor">{{ tipo.etiqueta }}</option>
+                          }
+                        </select>
+                      </div>
+                      <div>
+                        <label class="form-label" [for]="'conciliacion-pais-' + informe.id">País</label>
+                        <select
+                          class="form-select form-select-sm conciliacion-select-pais"
+                          [id]="'conciliacion-pais-' + informe.id"
+                          [ngModel]="sel.paisId"
+                          (ngModelChange)="cambiarPais($event)"
+                        >
+                          <option [ngValue]="null">Seleccione un país</option>
+                          @for (pais of paises(); track pais.id) {
+                            <option [ngValue]="pais.id">{{ pais.pais }}</option>
+                          }
+                        </select>
+                      </div>
+                      @if (sel.tipo !== 'PAIS') {
+                        <div>
+                          <label class="form-label" [for]="'conciliacion-congregacion-' + informe.id"
+                            >Congregación</label
+                          >
+                          <select
+                            class="form-select form-select-sm conciliacion-select-congregacion"
+                            [id]="'conciliacion-congregacion-' + informe.id"
+                            [disabled]="sel.paisId === null"
+                            [ngModel]="sel.congregacionId"
+                            (ngModelChange)="cambiarCongregacion($event)"
+                          >
+                            <option [ngValue]="null">Seleccione una congregación</option>
+                            @for (congregacion of congregacionesDelPais(); track congregacion.id) {
+                              <option [ngValue]="congregacion.id">{{ congregacion.congregacion }}</option>
+                            }
+                          </select>
+                        </div>
+                      }
+                      @if (sel.tipo === 'CAMPO') {
+                        <div>
+                          <label class="form-label" [for]="'conciliacion-campo-' + informe.id">Campo</label>
+                          <select
+                            class="form-select form-select-sm conciliacion-select-campo"
+                            [id]="'conciliacion-campo-' + informe.id"
+                            [disabled]="sel.congregacionId === null"
+                            [ngModel]="sel.campoId"
+                            (ngModelChange)="cambiarCampo($event)"
+                          >
+                            <option [ngValue]="null">Seleccione un campo</option>
+                            @for (campo of camposDeLaCongregacion(); track campo.id) {
+                              <option [ngValue]="campo.id">{{ campo.campo }}</option>
+                            }
+                          </select>
+                        </div>
+                      }
+                    </div>
+                    <div class="conciliacion-acciones">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-primary conciliacion-asignar-manual"
+                        [disabled]="!unidadManual() || ocupado"
+                        (click)="asignarManual(informe)"
+                      >
+                        Asignar
+                      </button>
+                      <button type="button" class="btn btn-sm btn-link" (click)="cerrarSeleccion()">Cancelar</button>
+                    </div>
+                  }
+                </fieldset>
+              }
+            } @else {
+              <div class="conciliacion-acciones">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary conciliacion-devolver"
+                  [disabled]="ocupado"
+                  (click)="devolverAPendiente(informe)"
+                >
+                  <i class="fa fa-rotate-left" aria-hidden="true"></i>
+                  Devolver a por conciliar
+                </button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+
+      @if (totalPaginas() > 1) {
+        <nav class="conciliacion-paginacion" aria-label="Paginación de informes">
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary conciliacion-anterior"
+            [disabled]="pagina() <= 1 || cargando()"
+            (click)="irAPagina(pagina() - 1)"
+          >
+            Anterior
+          </button>
+          <span class="conciliacion-pagina" aria-live="polite">
+            Página {{ pagina() }} de {{ totalPaginas() }} · {{ total() }} informes
+          </span>
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary conciliacion-siguiente"
+            [disabled]="pagina() >= totalPaginas() || cargando()"
+            (click)="irAPagina(pagina() + 1)"
+          >
+            Siguiente
+          </button>
+        </nav>
+      }
+    }
+  </div>
+</section>

@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/app/services/conciliacion-informes/conciliacion-informes.service.spec.ts",
+    "src/app/pages/administracion/reportes/conciliacion-informes/conciliacion-informes.component.spec.ts",
+    "src/**/*.d.ts"
+  ]
+}

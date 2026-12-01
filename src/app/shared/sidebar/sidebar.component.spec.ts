@@ -32,7 +32,7 @@ describe('SidebarComponent', () => {
     const entradas = aplanar(ROUTES);
     const ids = entradas.map(({ id }) => id);
 
-    expect(entradas.length).toBe(66);
+    expect(entradas.length).toBe(67);
     expect(ids.every((id) => !!id)).toBeTrue();
     expect(new Set(ids).size).toBe(ids.length);
     entradas.forEach(({ title }) => expect(title).toMatch(/^menu\.[a-z0-9-]+$/));
