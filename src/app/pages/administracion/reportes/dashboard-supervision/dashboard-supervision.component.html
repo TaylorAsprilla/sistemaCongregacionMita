@@ -58,7 +58,7 @@
     </div>
   } @else if (disponibles() && filtros()) {
     @if (!supervisionPais && !supervisionObrero) {
-      <nav class="nav nav-tabs mb-3" aria-label="Secciones del Dashboard">
+      <nav class="nav nav-tabs pestanas-supervision mb-3" aria-label="Secciones del Dashboard">
         <button type="button" class="nav-link" [class.active]="pestana() === 'resumen'"
           [attr.aria-pressed]="pestana() === 'resumen'" aria-controls="panelResumenSupervision"
           (click)="pestana.set('resumen')">
@@ -221,7 +221,8 @@
               <p class="small text-muted mb-3">
                 Porcentaje de <strong>Congregaciones Ciudad con responsable asignado</strong> de cada país que ya
                 entregaron o están realizando el informe de {{ r.contexto.periodo.etiqueta }}. Las unidades país y
-                campo se muestran como contexto organizativo; no se espera que entreguen informes.
+                campo se muestran como contexto organizativo; no se espera que entreguen informes. Las
+                congregaciones sin obrero a cargo no se incluyen.
               </p>
               <app-entrega-paises [paises]="r.entregaPorPais" />
             </div>
