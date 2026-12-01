@@ -157,6 +157,33 @@
           </div>
         </section>
 
+        <!-- Resumen por país del estado de las congregaciones -->
+        @if (estadoDisponible() && estadoResumen(); as e) {
+          @if (e.resumenPorPais.length || e.totales.congregaciones) {
+            <section
+              class="card tarjeta mb-3"
+              aria-labelledby="tituloEstadoPaises"
+              [hidden]="pestana() === 'informes' || r.contexto.coberturaTemporal?.sinCobertura || r.contexto.integridad?.informesSinAmbitoPeriodo"
+            >
+              <div class="card-body">
+                <h2 id="tituloEstadoPaises" class="seccion-titulo">
+                  <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+                  {{ e.resumenPorPais.length > 1 ? 'Estado de las congregaciones por país' : 'Estado de las congregaciones' }}
+                </h2>
+                <p class="small text-muted mb-3">
+                  Cuántas congregaciones tienen puntos de atención o aspectos favorables en
+                  {{ r.contexto.periodo.etiqueta }}. Pulse un número o un tipo para ver esas congregaciones.
+                </p>
+                <app-resumen-estado-paises
+                  [paises]="e.resumenPorPais"
+                  [totales]="e.totales"
+                  (filtrar)="filtrarEstadoCongregaciones($event)"
+                />
+              </div>
+            </section>
+          }
+        }
+
         <details class="filtros-rapidos mb-3">
           <summary>
             <span class="filtros-resumen-icono" aria-hidden="true"><i class="fas fa-sliders"></i></span>
@@ -274,6 +301,27 @@
           <app-alertas-supervision [filtros]="filtros()!" (verUnidad)="unidadSeleccionada.set($event)" />
         </div>
       </section>
+
+      <!-- Estado de las congregaciones -->
+      @if (estadoDisponible()) {
+        <section class="card tarjeta mb-3" aria-labelledby="tituloEstadoCongregaciones">
+          <div class="card-body" id="seccionEstadoCongregaciones">
+            <h2 id="tituloEstadoCongregaciones" class="seccion-titulo">
+              <i class="fas fa-clipboard-check" aria-hidden="true"></i> Estado de las congregaciones
+            </h2>
+            <p class="small text-muted mb-3">
+              Hechos registrados de cada congregación comparada consigo misma: aspectos favorables y puntos de
+              atención del periodo. No son calificaciones ni clasificaciones entre congregaciones.
+            </p>
+            <app-estado-congregaciones
+              [filtros]="filtros()!"
+              [solicitud]="solicitudEstadoCongregaciones()"
+              (verUnidad)="unidadSeleccionada.set($event)"
+              (noDisponible)="estadoNoDisponible()"
+            />
+          </div>
+        </section>
+      }
 
       @if (resumen(); as r) {
         @if (!hayComparacion()) {

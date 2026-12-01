@@ -1,0 +1,127 @@
+$azul: #1976d2;
+$atencion-texto: #8a3b00;
+$atencion-fondo: #fff4e5;
+$atencion-borde: #f3c58a;
+$favorable-texto: #14532d;
+$favorable-fondo: #ecfdf3;
+$favorable-borde: #9fd8b5;
+
+.totales {
+  color: #374151;
+}
+
+.tarjeta-pais {
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  border-top: 3px solid $azul;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.nombre-pais {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 0.6rem;
+
+  /* El tema global pinta de blanco `i.fas`: se fija un color visible sobre fondo claro. */
+  i {
+    color: $azul;
+    margin-right: 0.3rem;
+  }
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+
+  dt {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #4b5563;
+    line-height: 1.2;
+  }
+
+  dd {
+    margin: 0.15rem 0 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #111827;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.btn-numero {
+  min-width: 2.5rem;
+  padding: 0.05rem 0.55rem;
+  border-radius: 0.4rem;
+  border: 1px solid;
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  &.atencion {
+    color: $atencion-texto;
+    background: $atencion-fondo;
+    border-color: $atencion-borde;
+  }
+
+  &.favorable {
+    color: $favorable-texto;
+    background: $favorable-fondo;
+    border-color: $favorable-borde;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $azul;
+    outline-offset: 2px;
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid $atencion-borde;
+  border-radius: 999px;
+  background: $atencion-fondo;
+  color: $atencion-texto;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+
+  .cantidad {
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background: $atencion-texto;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  &:hover {
+    background: #ffe8c7;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $azul;
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 576px) {
+  .datos dd {
+    font-size: 1.1rem;
+  }
+}

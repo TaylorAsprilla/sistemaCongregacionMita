@@ -5,8 +5,10 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
   AlertasDashboard,
+  ConsultaEstadoCongregaciones,
   ConsultaUnidades,
   DetalleUnidad,
+  EstadoCongregaciones,
   FiltrosDashboard,
   FiltrosDisponibles,
   ResumenDashboard,
@@ -118,6 +120,55 @@ export class DashboardSupervisionService {
         this.opciones({ ...this.parametrosFiltros(filtros), ...consulta }),
       )
       .pipe(map((r) => r.unidades));
+  }
+
+  /**
+   * Estado de las congregaciones: observaciones favorables y puntos de atención de cada congregación,
+   * paginado en el servidor, con el resumen por país de todo el alcance filtrado.
+   * Un backend anterior responde 404; el error se propaga para que la vista oculte la sección.
+   */
+  getEstadoCongregaciones(
+    filtros: FiltrosDashboard,
+    consulta: ConsultaEstadoCongregaciones = {},
+  ): Observable<EstadoCongregaciones> {
+    const { pais_id, ...resto } = consulta;
+    const parametros: Record<string, unknown> = { ...this.parametrosFiltros(filtros), ...resto };
+    if (pais_id !== undefined && pais_id !== null) parametros['pais_id'] = pais_id;
+    return this.httpClient
+      .get<unknown>(`${this.endpoint}/estado-congregaciones`, this.opciones(parametros))
+      .pipe(map((r) => this.normalizarEstado(r)));
+  }
+
+  /** Acepta la respuesta directa o envuelta (`{ ok, estado }`) y completa las listas ausentes. */
+  private normalizarEstado(respuesta: unknown): EstadoCongregaciones {
+    const r = (respuesta ?? {}) as Record<string, any>;
+    const datos: Record<string, any> = Array.isArray(r['unidades'])
+      ? r
+      : (r['estado'] ?? r['estadoCongregaciones'] ?? r);
+    const unidades = Array.isArray(datos['unidades']) ? datos['unidades'] : [];
+    const totales = datos['totales'] ?? {};
+    return {
+      contexto: datos['contexto'],
+      total: Number(datos['total'] ?? unidades.length) || 0,
+      pagina: Number(datos['pagina'] ?? 1) || 1,
+      porPagina: Number(datos['porPagina'] ?? (unidades.length || 10)) || 10,
+      unidades: unidades.map((u: Record<string, any>) => ({
+        ...u,
+        obreros: Array.isArray(u['obreros']) ? u['obreros'] : [],
+        favorables: Array.isArray(u['favorables']) ? u['favorables'] : [],
+        atencion: Array.isArray(u['atencion']) ? u['atencion'] : [],
+      })),
+      resumenPorPais: (Array.isArray(datos['resumenPorPais']) ? datos['resumenPorPais'] : []).map(
+        (p: Record<string, any>) => ({ ...p, atencionPorTipo: p['atencionPorTipo'] ?? {} }),
+      ),
+      totales: {
+        congregaciones: Number(totales['congregaciones'] ?? 0) || 0,
+        conAtencion: Number(totales['conAtencion'] ?? 0) || 0,
+        conFavorables: Number(totales['conFavorables'] ?? 0) || 0,
+        atencionPorTipo: totales['atencionPorTipo'] ?? {},
+        favorablesPorTipo: totales['favorablesPorTipo'] ?? {},
+      },
+    } as EstadoCongregaciones;
   }
 
   getDetalleUnidad(filtros: FiltrosDashboard, tipo: TipoUnidad, id: number): Observable<DetalleUnidad> {

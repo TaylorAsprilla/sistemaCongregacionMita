@@ -361,6 +361,129 @@ export const ETIQUETAS_ESTADO_ENTREGA: Record<EstadoEntrega, string> = {
   SIN_OBRERO: 'Sin obrero asignado',
 };
 
+/* ------------------------------------------------------------------ */
+/* Estado de las congregaciones (GET /estado-congregaciones)           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Observaciones sobre una congregación comparada consigo misma. No son calificaciones ni puntuaciones.
+ * El backend puede enviar claves nuevas: se muestran con una etiqueta genérica.
+ */
+export type ClaveObservacionAtencion =
+  | 'INFORME_PENDIENTE'
+  | 'CERRADO_AUTOMATICAMENTE'
+  | 'SECCIONES_SIN_REGISTROS'
+  | 'DISMINUCION'
+  | 'TENDENCIA_DISMINUCION'
+  | 'ASUNTO_RECURRENTE';
+
+export type ClaveObservacionFavorable =
+  | 'ENTREGA_A_TIEMPO'
+  | 'SECCIONES_COMPLETAS'
+  | 'METAS_CUMPLIDAS'
+  | 'ASUNTOS_RESUELTOS'
+  | 'INCREMENTO'
+  | 'TENDENCIA_CRECIMIENTO';
+
+/** Filtro «solo» del endpoint: todas, solo con puntos de atención o solo con aspectos favorables. */
+export type SoloEstadoCongregaciones = 'TODAS' | 'ATENCION' | 'FAVORABLE';
+
+export interface ObservacionCongregacion {
+  clave: string;
+  mensaje: string;
+}
+
+export interface EstadoCongregacionFila {
+  unidad: {
+    tipo: TipoUnidad;
+    id: number;
+    nombre: string;
+    pais_id: number | null;
+    pais: string | null;
+    congregacion_id?: number | null;
+    congregacion?: string | null;
+  };
+  obreros: string[];
+  /** Ids en el mismo orden que `obreros`. */
+  obrerosIds?: number[];
+  estadoEntrega: EstadoEntrega | null;
+  favorables: ObservacionCongregacion[];
+  atencion: ObservacionCongregacion[];
+}
+
+export interface EstadoCongregacionesPais {
+  pais_id: number | null;
+  pais: string;
+  congregaciones: number;
+  conAtencion: number;
+  conFavorables: number;
+  atencionPorTipo: Record<string, number>;
+}
+
+export interface EstadoCongregacionesTotales {
+  congregaciones: number;
+  conAtencion: number;
+  conFavorables: number;
+  atencionPorTipo: Record<string, number>;
+  favorablesPorTipo?: Record<string, number>;
+}
+
+export interface EstadoCongregaciones {
+  contexto?: ContextoDashboard;
+  total: number;
+  pagina: number;
+  porPagina: number;
+  unidades: EstadoCongregacionFila[];
+  /** Resumen de todo el alcance filtrado (no solo de la página). */
+  resumenPorPais: EstadoCongregacionesPais[];
+  totales: EstadoCongregacionesTotales;
+}
+
+export interface ConsultaEstadoCongregaciones {
+  busqueda?: string;
+  solo?: SoloEstadoCongregaciones;
+  /** Clave de observación. */
+  tipo?: string;
+  pagina?: number;
+  porPagina?: number;
+  /** Sustituye el país de los filtros generales (filtro elegido desde el resumen por país). */
+  pais_id?: number | null;
+}
+
+export const ETIQUETAS_OBSERVACION_ATENCION: Record<ClaveObservacionAtencion, string> = {
+  INFORME_PENDIENTE: 'Informe pendiente',
+  CERRADO_AUTOMATICAMENTE: 'Cerrado automáticamente',
+  SECCIONES_SIN_REGISTROS: 'Secciones sin registros',
+  DISMINUCION: 'Disminución significativa',
+  TENDENCIA_DISMINUCION: 'Tendencia de disminución',
+  ASUNTO_RECURRENTE: 'Asunto recurrente',
+};
+
+export const ETIQUETAS_OBSERVACION_FAVORABLE: Record<ClaveObservacionFavorable, string> = {
+  ENTREGA_A_TIEMPO: 'Entregado a tiempo',
+  SECCIONES_COMPLETAS: 'Secciones completas',
+  METAS_CUMPLIDAS: 'Metas cumplidas',
+  ASUNTOS_RESUELTOS: 'Asuntos resueltos',
+  INCREMENTO: 'Incremento significativo',
+  TENDENCIA_CRECIMIENTO: 'Tendencia de crecimiento',
+};
+
+/** Filtro que el resumen por país pide aplicar en la sección «Estado de las congregaciones». */
+export interface FiltroEstadoCongregaciones {
+  pais_id: number | null;
+  pais: string | null;
+  solo: SoloEstadoCongregaciones;
+  tipo: string;
+}
+
+/** Etiqueta para claves de observación que el cliente aún no conoce. */
+export const ETIQUETA_OBSERVACION_GENERICA = 'Otra observación';
+
+export const etiquetaObservacion = (clave: string): string =>
+  ETIQUETAS_OBSERVACION_ATENCION[clave as ClaveObservacionAtencion] ??
+  ETIQUETAS_OBSERVACION_FAVORABLE[clave as ClaveObservacionFavorable] ??
+  ETIQUETA_OBSERVACION_GENERICA;
+
 export const ETIQUETAS_TIPO_ALERTA: Record<TipoAlerta, string> = {
   INFORME_PENDIENTE: 'Informe pendiente',
   SIN_OBRERO: 'Sin obrero asignado',

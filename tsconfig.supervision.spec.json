@@ -2,6 +2,10 @@
   "extends": "./tsconfig.spec.json",
   "include": [
     "src/app/pages/administracion/reportes/dashboard-supervision/components/entrega-paises/entrega-paises.component.spec.ts",
+    "src/app/pages/administracion/reportes/dashboard-supervision/components/estado-congregaciones/estado-congregaciones.component.spec.ts",
+    "src/app/pages/administracion/reportes/dashboard-supervision/components/resumen-estado-paises/resumen-estado-paises.component.spec.ts",
+    "src/app/pages/administracion/reportes/dashboard-supervision/dashboard-supervision.estado-congregaciones.spec.ts",
+    "src/app/services/dashboard-supervision/dashboard-supervision.service.spec.ts",
     "src/**/*.d.ts"
   ]
 }
