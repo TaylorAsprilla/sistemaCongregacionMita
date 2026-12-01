@@ -210,4 +210,50 @@ describe('IdiomaService', () => {
       http.expectNone(urlPreferencia);
     });
   });
+
+  describe('país para la bandera del idioma', () => {
+    it('sin sesión usa la región del navegador', () => {
+      expect(servicio.pais()).toBe('PR');
+    });
+
+    it('sin sesión y sin región en el navegador el país es desconocido', () => {
+      lenguajes.and.returnValue(['es', 'en']);
+      expect(servicio.pais()).toBeNull();
+    });
+
+    it('con sesión manda el país de la congregación del usuario', () => {
+      servicio.establecerPaisSesion('Colombia');
+      expect(servicio.pais()).toBe('CO');
+
+      servicio.establecerPaisSesion('Estados Unidos');
+      expect(servicio.pais()).toBe('US');
+    });
+
+    it('al cerrar sesión vuelve a la región del navegador', () => {
+      servicio.establecerPaisSesion('Colombia');
+      lenguajes.and.returnValue(['fr-CA']);
+
+      servicio.establecerPaisSesion(null);
+      expect(servicio.pais()).toBe('CA');
+    });
+
+    it('un país no reconocido o vacío cae en la región del navegador', () => {
+      servicio.establecerPaisSesion('Atlántida');
+      expect(servicio.pais()).toBe('PR');
+
+      servicio.establecerPaisSesion('Sin Congregación País');
+      expect(servicio.pais()).toBe('PR');
+
+      servicio.establecerPaisSesion(undefined);
+      expect(servicio.pais()).toBe('PR');
+    });
+
+    it('el país no cambia el idioma activo ni llama al backend', () => {
+      servicio.establecerPaisSesion('Estados Unidos');
+
+      expect(servicio.idioma()).toBe('es');
+      expect(localStorage.getItem(CLAVE_IDIOMA)).toBeNull();
+      http.expectNone(urlPreferencia);
+    });
+  });
 });

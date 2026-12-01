@@ -6,6 +6,8 @@ import { environment } from 'environment';
 import { Observable, of } from 'rxjs';
 import { catchError, map, take } from 'rxjs/operators';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
+import { obtenerCodigoIsoPais } from '../utils/banderas-paises.utils';
+import { paisDeNavegador } from '../i18n/banderas-idioma';
 import { CodigoIdioma, IDIOMAS, IDIOMA_POR_DEFECTO, IdiomaDisponible, normalizarIdioma } from '../i18n/idiomas';
 import { SKIP_LOADING } from '../interceptors/loading/loading.interceptor';
 
@@ -33,8 +35,16 @@ export class IdiomaService {
   );
   /** Código del idioma activo. */
   readonly idioma = this._idioma.asReadonly();
-  /** Datos del idioma activo (código, nombre y bandera). */
+  /** Datos del idioma activo (código y nombre). */
   readonly idiomaActual = computed(() => this.idiomas.find(({ codigo }) => codigo === this._idioma()));
+
+  /** País (ISO) de la congregación del usuario con sesión; `null` sin sesión o si no se reconoce. */
+  private readonly _paisSesion = signal<string | null>(null);
+  /**
+   * País (ISO en mayúsculas) con el que se elige la bandera de cada idioma: el de la sesión y, si no lo
+   * hay, la región del navegador. `null` si no se conoce. No interviene en la elección del idioma.
+   */
+  readonly pais = computed(() => this._paisSesion() ?? paisDeNavegador(this.lenguajesNavegador()));
 
   /** Última subida al perfil (`usuarioId:idioma`), para no repetirla en cada renovación del token. */
   private ultimaSubida: string | null = null;
@@ -120,6 +130,14 @@ export class IdiomaService {
     } else if (perfil) {
       this.activar(perfil);
     }
+  }
+
+  /**
+   * Fija el país de la sesión a partir del nombre del país de la congregación del usuario. Con `null`
+   * (cierre de sesión, sesión de congregación o QR) o un nombre no reconocido se vuelve al del navegador.
+   */
+  establecerPaisSesion(nombrePais: string | null | undefined): void {
+    this._paisSesion.set(obtenerCodigoIsoPais(nombrePais ?? '') || null);
   }
 
   private activar(idioma: CodigoIdioma): void {

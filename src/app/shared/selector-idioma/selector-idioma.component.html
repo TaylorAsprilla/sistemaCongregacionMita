@@ -1,4 +1,9 @@
-<div ngbDropdown class="selector-idioma" [class.selector-idioma--cabecera]="variante === 'cabecera'" placement="bottom-end">
+<div
+  ngbDropdown
+  class="selector-idioma"
+  [class.selector-idioma--cabecera]="variante === 'cabecera'"
+  placement="bottom-end"
+>
   <button
     type="button"
     ngbDropdownToggle
@@ -6,7 +11,24 @@
     aria-haspopup="true"
     [attr.aria-label]="'comun.idioma.etiqueta' | transloco: { idioma: actual().nombre }"
   >
-    <img class="selector-idioma__bandera" [src]="actual().bandera" alt="" width="24" height="16" />
+    @if (banderas()[actual().codigo]; as src) {
+      <img
+        class="selector-idioma__bandera"
+        [src]="src"
+        alt=""
+        width="24"
+        height="16"
+        referrerpolicy="no-referrer"
+        (error)="alFallarBandera(src)"
+      />
+    } @else {
+      <!-- Sin imagen disponible: código del idioma (por debajo de md ya lo muestra el propio botón). -->
+      <span
+        class="selector-idioma__bandera selector-idioma__bandera--codigo d-none d-md-inline-flex"
+        aria-hidden="true"
+        >{{ actual().codigo | uppercase }}</span
+      >
+    }
     <!-- Desde md: nombre completo. Por debajo de md: solo bandera y código. -->
     <span class="selector-idioma__nombre d-none d-md-inline" aria-hidden="true">{{ actual().nombre }}</span>
     <span class="selector-idioma__codigo d-md-none" aria-hidden="true">{{ actual().codigo | uppercase }}</span>
@@ -23,7 +45,21 @@
         [attr.aria-current]="idioma.codigo === actual().codigo ? 'true' : null"
         (click)="cambiar(idioma.codigo)"
       >
-        <img class="selector-idioma__bandera" [src]="idioma.bandera" alt="" width="24" height="16" />
+        @if (banderas()[idioma.codigo]; as src) {
+          <img
+            class="selector-idioma__bandera"
+            [src]="src"
+            alt=""
+            width="24"
+            height="16"
+            referrerpolicy="no-referrer"
+            (error)="alFallarBandera(src)"
+          />
+        } @else {
+          <span class="selector-idioma__bandera selector-idioma__bandera--codigo" aria-hidden="true">{{
+            idioma.codigo | uppercase
+          }}</span>
+        }
         <span class="selector-idioma__nombre">{{ idioma.nombre }}</span>
         @if (idioma.codigo === actual().codigo) {
           <i class="fa fa-check selector-idioma__marca" aria-hidden="true"></i>

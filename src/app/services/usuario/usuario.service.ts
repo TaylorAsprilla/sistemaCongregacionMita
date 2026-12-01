@@ -237,6 +237,7 @@ export class UsuarioService {
     this.multimediaCongregacion = null;
     this.nombreQR = '';
     this.idUsuario = null;
+    this.actualizarPaisIdioma(null);
 
     this.injector.get(NotificacionService).reiniciar();
     this.injector.get(FotoPerfilService).limpiarCache();
@@ -252,6 +253,18 @@ export class UsuarioService {
       this.injector.get(IdiomaService).sincronizarConPerfil(idiomaPreferido ?? null, usuarioId);
     } catch (error) {
       console.warn('No se pudo sincronizar el idioma de la interfaz', error);
+    }
+  }
+
+  /**
+   * Informa al selector de idioma del país de la congregación del usuario (solo decide qué bandera se
+   * muestra). Con `null` (sin sesión, sesión de congregación o QR) se usa la región del navegador.
+   */
+  private actualizarPaisIdioma(nombrePais: string | null | undefined): void {
+    try {
+      this.injector.get(IdiomaService).establecerPaisSesion(nombrePais ?? null);
+    } catch {
+      // La bandera es decorativa: nunca interrumpe el inicio ni el cierre de sesión.
     }
   }
 
@@ -304,6 +317,7 @@ export class UsuarioService {
             );
 
             localStorage.setItem('token', respuesta.token);
+            this.actualizarPaisIdioma(null);
             return true;
           } else if (!!this.isQRLogin) {
             const { id, congregacion, email, pais_id, idObreroEncargado } = respuesta.congregacion;
@@ -322,6 +336,7 @@ export class UsuarioService {
             );
 
             localStorage.setItem('token', localStorage.getItem('token'));
+            this.actualizarPaisIdioma(null);
             return true;
           } else {
             const {
@@ -420,6 +435,7 @@ export class UsuarioService {
 
             localStorage.setItem('token', respuesta.token);
             this.sincronizarIdioma(respuesta.idiomaPreferido, id);
+            this.actualizarPaisIdioma(usuarioCongregacionPais?.[0]?.pais);
 
             return true;
           }
@@ -462,6 +478,7 @@ export class UsuarioService {
           localStorage.setItem('token', resp.token);
           this.idUsuario = resp.usuario.id;
           this.sincronizarIdioma(resp.idiomaPreferido, resp.usuario.id);
+          this.actualizarPaisIdioma(resp.usuario.usuarioCongregacionPais?.[0]?.pais);
         }
 
         // Iniciar monitoreo automático de sesión

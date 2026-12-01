@@ -36,7 +36,7 @@ describe('Servicios del censo: sección de transcendidos', () => {
         },
         { provide: NotificacionService, useValue: { reiniciar: () => undefined } },
         { provide: FotoPerfilService, useValue: { limpiarCache: () => undefined } },
-        { provide: IdiomaService, useValue: { sincronizarConPerfil: () => undefined } },
+        { provide: IdiomaService, useValue: { sincronizarConPerfil: () => undefined, establecerPaisSesion: () => undefined } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
