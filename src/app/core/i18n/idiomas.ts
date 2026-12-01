@@ -4,18 +4,17 @@ export interface IdiomaDisponible {
   codigo: CodigoIdioma;
   /** Nombre del idioma en su propia lengua (no se traduce). */
   nombre: string;
-  /** Ruta del SVG local de la bandera. */
-  bandera: string;
 }
 
 export const IDIOMA_POR_DEFECTO: CodigoIdioma = 'es';
 
 export const IDIOMAS: readonly IdiomaDisponible[] = [
-  { codigo: 'es', nombre: 'Español', bandera: 'assets/i18n/banderas/es.svg' },
-  { codigo: 'en', nombre: 'English', bandera: 'assets/i18n/banderas/gb.svg' },
-  { codigo: 'fr', nombre: 'Français', bandera: 'assets/i18n/banderas/fr.svg' },
-  { codigo: 'it', nombre: 'Italiano', bandera: 'assets/i18n/banderas/it.svg' },
+  { codigo: 'es', nombre: 'Español' },
+  { codigo: 'en', nombre: 'English' },
+  { codigo: 'fr', nombre: 'Français' },
+  { codigo: 'it', nombre: 'Italiano' },
 ];
+// La bandera de cada idioma depende del país del usuario: ver `banderas-idioma.ts`.
 
 export const CODIGOS_IDIOMA: readonly CodigoIdioma[] = IDIOMAS.map(({ codigo }) => codigo);
 

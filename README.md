@@ -155,6 +155,42 @@ pantallas de autenticación y la página 404. El resto de los módulos sigue en 
 - No se traducen los mensajes del servidor, los nombres propios, «CMAR LIVE», «Congregación Mita» ni los
   nombres de permiso. El glosario propuesto está en `docs/GLOSARIO-IDIOMAS.md`.
 
+### Bandera de cada idioma
+
+La bandera que acompaña a cada idioma en el selector depende del país del usuario: **si el idioma se habla
+en su país se muestra la bandera de ese país; si no, la bandera general del idioma** (Español → España,
+English → Estados Unidos, Français → Francia, Italiano → Italia). Solo cambia la imagen: no interviene en
+la detección, la prioridad ni la persistencia del idioma.
+
+| País del usuario | Español | English | Français | Italiano |
+| --- | --- | --- | --- | --- |
+| Colombia, República Dominicana, México, Panamá, Costa Rica, El Salvador, Venezuela, Ecuador, Chile, Puerto Rico | la del propio país | US | FR | IT |
+| España | ES | US | FR | IT |
+| Estados Unidos | ES | US | FR | IT |
+| Canadá | ES | CA | CA | IT |
+| Italia | ES | US | FR | IT |
+| No reconocido o sin país | ES | US | FR | IT |
+
+- La tabla está, como datos, solo en `src/app/core/i18n/banderas-idioma.ts`: `BANDERA_GENERAL` (bandera
+  general por idioma) y `PAISES_CON_BANDERA_PROPIA` (por idioma, los países donde lleva la bandera del
+  propio país). La función pura `banderaDeIdioma(idioma, paisIso)` devuelve el código ISO de la bandera.
+- País del usuario (`IdiomaService.pais`, un signal):
+  1. Sesión de un usuario: el país de su congregación (`usuarioCongregacionPais[0].pais`, convertido a ISO
+     con `obtenerCodigoIsoPais`). `UsuarioService` lo informa con `establecerPaisSesion` al iniciar o
+     renovar la sesión y lo borra al cerrarla.
+  2. Sesión de congregación o QR: solo se conoce el identificador numérico del país (`pais_id`), no su
+     nombre, así que se trata como «sin país» y se pasa al punto 3.
+  3. Sin sesión o sin país reconocido: la región de la primera etiqueta de `navigator.languages` que la
+     traiga (`es-CO` → `CO`, `fr-CA` → `CA`). Sin región, país desconocido y banderas generales.
+  No se usa geolocalización por IP ni la del navegador.
+- Imágenes: se piden a `environment.banderas_url` (el mismo origen que las banderas del censo), con tamaño
+  fijo y `alt=""` (son decorativas). Si la imagen no carga se muestra el SVG local de la bandera general
+  del idioma (`src/assets/i18n/banderas/{es,us,fr,it}.svg`) y, si tampoco, solo el código del idioma.
+- Añadir un país: añade su código ISO al idioma (o idiomas) que corresponda en `PAISES_CON_BANDERA_PROPIA`
+  y, si es un país nuevo en la plataforma, su nombre y código en `obtenerCodigoIsoPais`
+  (`src/app/core/utils/banderas-paises.utils.ts`). Añade la fila al spec `banderas-idioma.spec.ts`. No hace
+  falta ningún SVG ni tocar el selector.
+
 Después de editar cualquier archivo de traducción:
 
 ```powershell
@@ -166,7 +202,7 @@ Los specs de componentes con textos traducidos importan `proveerTranslocoPruebas
 (`src/app/testing/transloco-testing.ts`).
 
 ```powershell
-npm test -- --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.idiomas.spec.json --include=src/app/core/services/idioma.service.spec.ts --include=src/app/shared/selector-idioma/selector-idioma.component.spec.ts --include=src/app/services/usuario/usuario.service.idioma.spec.ts --include=src/app/core/services/page-title.strategy.spec.ts --include=src/app/shared/sidebar/sidebar.component.spec.ts
+npm test -- --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.idiomas.spec.json --include=src/app/core/i18n/banderas-idioma.spec.ts --include=src/app/core/services/idioma.service.spec.ts --include=src/app/shared/selector-idioma/selector-idioma.component.spec.ts --include=src/app/services/usuario/usuario.service.idioma.spec.ts --include=src/app/core/services/page-title.strategy.spec.ts --include=src/app/shared/sidebar/sidebar.component.spec.ts
 ```
 
 ## Running end-to-end tests

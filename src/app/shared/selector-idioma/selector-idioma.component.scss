@@ -43,6 +43,19 @@
   height: 16px;
   border-radius: 2px;
   box-shadow: 0 0 0 1px rgb(0 0 0 / 15%);
+
+  /* Las banderas remotas no son todas 3:2: se recortan al mismo hueco para que el diseño no salte. */
+  object-fit: cover;
+}
+
+/* Respaldo sin imagen: el código del idioma ocupa el mismo hueco que la bandera. */
+.selector-idioma__bandera--codigo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .selector-idioma__menu {

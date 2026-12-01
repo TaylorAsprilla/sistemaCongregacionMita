@@ -14,10 +14,13 @@ describe('UsuarioService: idioma del perfil', () => {
   const base = environment.base_url;
   let service: UsuarioService;
   let http: HttpTestingController;
-  let idioma: { sincronizarConPerfil: jasmine.Spy };
+  let idioma: { sincronizarConPerfil: jasmine.Spy; establecerPaisSesion: jasmine.Spy };
 
   beforeEach(() => {
-    idioma = { sincronizarConPerfil: jasmine.createSpy('sincronizarConPerfil') };
+    idioma = {
+      sincronizarConPerfil: jasmine.createSpy('sincronizarConPerfil'),
+      establecerPaisSesion: jasmine.createSpy('establecerPaisSesion'),
+    };
     sessionStorage.clear();
 
     TestBed.configureTestingModule({
@@ -91,6 +94,57 @@ describe('UsuarioService: idioma del perfil', () => {
     http.expectOne(`${base}/login/renew`).flush({ token: 't2', usuario: { id: 9 } });
 
     expect(valido).toBeTrue();
+  });
+
+  describe('país para la bandera del idioma', () => {
+    const congregacion = { id: 3, congregacion: 'C', email: 'c@c.c', pais_id: 2 };
+
+    it('al renovar el token de un usuario informa el país de su congregación', () => {
+      service.validarToken().subscribe();
+      http
+        .expectOne(`${base}/login/renew`)
+        .flush({ token: 't2', usuario: { id: 9, usuarioCongregacionPais: [{ id: 1, pais: 'Colombia' }] } });
+
+      expect(idioma.establecerPaisSesion).toHaveBeenCalledOnceWith('Colombia');
+    });
+
+    it('un usuario sin país de congregación deja el país sin definir', () => {
+      service.validarToken().subscribe();
+      http.expectOne(`${base}/login/renew`).flush({ token: 't2', usuario: { id: 9 } });
+
+      expect(idioma.establecerPaisSesion).toHaveBeenCalledOnceWith(null);
+    });
+
+    it('una sesión de congregación no fija país (se usa el navegador)', () => {
+      service.validarToken().subscribe();
+      http.expectOne(`${base}/login/renew`).flush({ token: 't2', congregacion });
+
+      expect(idioma.establecerPaisSesion).toHaveBeenCalledOnceWith(null);
+    });
+
+    it('una sesión QR no fija país (se usa el navegador)', () => {
+      sessionStorage.setItem('isQRLogin', 'isQRLogin');
+      sessionStorage.setItem('nombre', 'Visita');
+      service.validarToken().subscribe();
+      http.expectOne(`${base}/login/renew`).flush({ token: 't2', congregacion });
+
+      expect(idioma.establecerPaisSesion).toHaveBeenCalledOnceWith(null);
+    });
+
+    it('al limpiar el estado de la sesión se olvida el país', () => {
+      service.limpiarEstadoSesion();
+
+      expect(idioma.establecerPaisSesion).toHaveBeenCalledOnceWith(null);
+    });
+
+    it('un fallo al informar el país no invalida la sesión', () => {
+      idioma.establecerPaisSesion.and.throwError('sin servicio');
+      let valido: boolean | undefined;
+      service.validarToken().subscribe((resultado) => (valido = resultado));
+      http.expectOne(`${base}/login/renew`).flush({ token: 't2', usuario: { id: 9 } });
+
+      expect(valido).toBeTrue();
+    });
   });
 
   it('cerrar sesión conserva la selección manual del idioma', async () => {
