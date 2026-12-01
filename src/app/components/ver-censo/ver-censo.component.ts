@@ -11,7 +11,12 @@ import {
   inject,
 } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
-import { UsuarioInterface, UsuariosPorCongregacionInterface } from 'src/app/core/interfaces/usuario.interface';
+import {
+  EstadoCenso,
+  ResumenCenso,
+  UsuarioInterface,
+  UsuariosPorCongregacionInterface,
+} from 'src/app/core/interfaces/usuario.interface';
 import { CampoModel } from 'src/app/core/models/campo.model';
 import { CongregacionPaisModel } from 'src/app/core/models/congregacion-pais.model';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
@@ -39,14 +44,25 @@ import { environment } from 'src/environments/environment';
 import { AvatarUsuarioComponent } from 'src/app/shared/avatar-usuario/avatar-usuario.component';
 import { FotoPerfilService } from 'src/app/core/services/foto-perfil.service';
 import { esFotoGestionada, iniciales } from 'src/app/core/utils/foto-perfil';
-import { escaparHtml } from 'src/app/core/utils/escapar-html';
+import { escaparHtml, quitarEtiquetasHtml } from 'src/app/core/utils/escapar-html';
+import { ESTADO_CENSO, SIN_REGISTRO_FECHA } from 'src/app/core/utils/censo';
 
 @Component({
   selector: 'app-ver-censo',
   templateUrl: './ver-censo.component.html',
   styleUrls: ['./ver-censo.component.scss'],
   standalone: true,
-  imports: [FormsModule, NgClass, NgxPaginationModule, TelegramPipe, WhatsappPipe, CalcularEdadPipe, DecimalPipe, NumeroMitaPipe, AvatarUsuarioComponent],
+  imports: [
+    FormsModule,
+    NgClass,
+    NgxPaginationModule,
+    TelegramPipe,
+    WhatsappPipe,
+    CalcularEdadPipe,
+    DecimalPipe,
+    NumeroMitaPipe,
+    AvatarUsuarioComponent,
+  ],
 })
 export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
   private usuarioService = inject(UsuarioService);
@@ -70,6 +86,13 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
   @Input() mostrarNombreCampo: boolean = false;
   @Input() titulo: string = '';
 
+  /** Sección del censo que muestra la página: activos actualmente o feligreses que transcendieron. */
+  @Input() estado: EstadoCenso = ESTADO_CENSO.ACTIVO;
+  /** Estadística del censo (activos y transcendidos). Es null si el servidor no la envía. */
+  @Input() resumen: ResumenCenso | null = null;
+  /** La página está pidiendo la lista al servidor. */
+  @Input() cargandoLista: boolean = false;
+
   @Output() crearUsuario = new EventEmitter<void>();
   @Output() actualizaUsuario: EventEmitter<number> = new EventEmitter<number>();
   @Output() activarUsuario: EventEmitter<number> = new EventEmitter<number>();
@@ -83,6 +106,25 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
     id: number;
   }>();
   @Output() transcenderUsuario: EventEmitter<number> = new EventEmitter<number>();
+  /** El usuario eligió otra pestaña: la página debe volver a pedir la lista con ese estado. */
+  @Output() cambioEstado = new EventEmitter<EstadoCenso>();
+  /** Un feligrés volvió al censo de activos (o ya lo estaba): la página debe recargar la lista. */
+  @Output() censoActualizado = new EventEmitter<void>();
+
+  readonly pestanas: { estado: EstadoCenso; etiqueta: string; descripcion: string; icono: string }[] = [
+    { estado: ESTADO_CENSO.ACTIVO, etiqueta: 'Activos', descripcion: 'Activos actualmente', icono: 'fas fa-users' },
+    {
+      estado: ESTADO_CENSO.TRANSCENDIO,
+      etiqueta: 'Transcendieron',
+      descripcion: 'Transcendieron',
+      icono: 'fa fa-cloud',
+    },
+  ];
+  readonly sinRegistroFecha = SIN_REGISTRO_FECHA;
+  /** Se cambió de pestaña y aún no llega la lista nueva: no se muestran las filas de la anterior. */
+  cambiandoPestana: boolean = false;
+  /** Feligrés cuya reactivación está en curso (evita envíos repetidos). */
+  reactivandoId: number | null = null;
 
   camposFiltrados: CampoModel[] = [];
 
@@ -190,8 +232,30 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['estado'] && !changes['estado'].firstChange) {
+      this.pagina = 1;
+      this.columnaOrdenada = '';
+    }
+    if (changes['usuarios'] || (changes['cargandoLista'] && !this.cargandoLista)) {
+      this.cambiandoPestana = false;
+    }
+
     if (changes['usuarios']?.currentValue) {
-      this.usuariosFiltrados = this.usuarios;
+      // Los filtros que el usuario tenga puestos siguen aplicándose a la lista recién cargada.
+      if (this.hayFiltrosActivos) {
+        this.usuariosFiltrados = this.filterUsuarios(
+          this.filtrarTexto,
+          this.filtrarPaisTexto,
+          this.filtrarCongreTexto,
+          this.filtrarCampoTexto,
+          this.edadMaxima,
+          this.edadMinima,
+        );
+        this.totalUsuarios = this.usuariosFiltrados.length;
+        this.pagina = 1;
+      } else {
+        this.usuariosFiltrados = this.usuarios;
+      }
 
       this.nombrePais = this.usuarios[0]?.usuarioCongregacionPais?.[0]?.pais ?? '';
       this.nombreCongregacion = this.usuarios[0]?.usuarioCongregacionCongregacion?.[0]?.congregacion ?? '';
@@ -273,6 +337,145 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
       if (result.isConfirmed) {
         this.transcenderUsuario.emit(id);
       }
+    });
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Secciones del censo: activos actualmente y feligreses que transcendieron
+  // ---------------------------------------------------------------------------------------------
+
+  /** La pestaña visible es la de feligreses que transcendieron (tabla en modo consulta). */
+  get enTranscendidos(): boolean {
+    return this.estado === ESTADO_CENSO.TRANSCENDIO;
+  }
+
+  get tituloConteo(): string {
+    return this.enTranscendidos ? 'Feligreses que transcendieron' : 'Feligreses activos actualmente';
+  }
+
+  /** Mientras llega la lista de la pestaña elegida no se dibujan filas de la pestaña anterior. */
+  get esperandoLista(): boolean {
+    return this.cambiandoPestana && this.cargandoLista;
+  }
+
+  get hayFiltrosActivos(): boolean {
+    return (
+      !!this.filtrarTexto ||
+      !!this.filtrarPaisTexto ||
+      !!this.filtrarCongreTexto ||
+      !!this.filtrarCampoTexto ||
+      this.edadMinima != null ||
+      this.edadMaxima != null
+    );
+  }
+
+  /**
+   * Contador de una pestaña: el del resumen del servidor; si falta, el de la lista cargada cuando es la
+   * pestaña visible. Devuelve null si no se conoce (no se muestra número).
+   */
+  conteoPestana(estado: EstadoCenso): number | null {
+    if (this.resumen) {
+      return estado === ESTADO_CENSO.TRANSCENDIO ? this.resumen.transcendieron : this.resumen.activos;
+    }
+    return estado === this.estado && !this.esperandoLista ? (this.usuarios?.length ?? 0) : null;
+  }
+
+  seleccionarEstado(estado: EstadoCenso): void {
+    if (estado === this.estado) {
+      return;
+    }
+    this.cambiandoPestana = true;
+    this.pagina = 1;
+    this.selectedContact = null;
+    this.cambioEstado.emit(estado);
+  }
+
+  /** Flechas, Inicio y Fin mueven el foco entre pestañas; Enter o Espacio activan la enfocada. */
+  navegarPestanas(evento: KeyboardEvent): void {
+    const desplazamiento: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+    const lista = (evento.currentTarget as HTMLElement)?.querySelectorAll<HTMLElement>('[role="tab"]');
+    if (!lista?.length) {
+      return;
+    }
+    const botones = Array.from(lista);
+    const actual = Math.max(botones.indexOf(evento.target as HTMLElement), 0);
+    let destino: number;
+    if (evento.key in desplazamiento) {
+      destino = (actual + desplazamiento[evento.key] + botones.length) % botones.length;
+    } else if (evento.key === 'Home') {
+      destino = 0;
+    } else if (evento.key === 'End') {
+      destino = botones.length - 1;
+    } else {
+      return;
+    }
+    evento.preventDefault();
+    botones[destino].focus();
+  }
+
+  /** Un feligrés transcendido solo admite consulta y reactivación, sea cual sea la pestaña. */
+  esTranscendido(usuario: UsuariosPorCongregacionInterface): boolean {
+    return this.enTranscendidos || usuario?.estado === ESTADO_CENSO.TRANSCENDIO;
+  }
+
+  nombreCompleto(usuario: UsuariosPorCongregacionInterface): string {
+    return [usuario?.primerNombre, usuario?.segundoNombre, usuario?.primerApellido, usuario?.segundoApellido]
+      .filter((parte) => !!parte)
+      .join(' ');
+  }
+
+  /** Devuelve al censo de activos a un feligrés marcado como transcendido por error. */
+  reactivarUsuarioHandler(usuario: UsuariosPorCongregacionInterface): void {
+    if (this.reactivandoId !== null) {
+      return;
+    }
+    const nombre = this.nombreCompleto(usuario);
+
+    Swal.fire({
+      title: 'Reactivar feligrés',
+      // Se muestra como texto: el nombre nunca se interpreta como HTML.
+      text: `¿Desea devolver a ${nombre} al censo de activos? Use esta opción solo si se marcó como transcendido por error.`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: configuracion.CONFIRM_BUTTON_COLOR,
+      cancelButtonColor: configuracion.CANCEL_BUTTON_COLOR,
+      confirmButtonText: 'Sí, reactivar',
+      cancelButtonText: 'Cancelar',
+    }).then((result) => {
+      if (!result.isConfirmed) {
+        return;
+      }
+      this.reactivandoId = usuario.id;
+      this.usuarioService.activarUsuario({ id: usuario.id }).subscribe({
+        next: () => {
+          this.reactivandoId = null;
+          Swal.fire({
+            title: 'Feligrés reactivado',
+            text: `${nombre} volvió al censo de activos.`,
+            icon: 'success',
+            confirmButtonText: 'Aceptar',
+            confirmButtonColor: configuracion.CONFIRM_BUTTON_COLOR,
+          });
+          this.censoActualizado.emit();
+        },
+        error: (error) => {
+          this.reactivandoId = null;
+          // El mensaje del servidor se muestra como texto plano, nunca como HTML.
+          const mensaje =
+            quitarEtiquetasHtml(error?.error?.msg) || 'No se pudo reactivar al feligrés. Intente nuevamente.';
+          Swal.fire({
+            title: 'No se pudo reactivar',
+            text: mensaje,
+            icon: 'error',
+            confirmButtonText: 'Aceptar',
+            confirmButtonColor: configuracion.CANCEL_BUTTON_COLOR,
+          });
+          // 404: el feligrés ya no está como transcendido; la lista quedó desactualizada.
+          if (error?.status === 404) {
+            this.censoActualizado.emit();
+          }
+        },
+      });
     });
   }
 
@@ -538,6 +741,11 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
           valorA = (a.usuarioCongregacionCongregacion?.[0]?.congregacion || '').toLowerCase();
           valorB = (b.usuarioCongregacionCongregacion?.[0]?.congregacion || '').toLowerCase();
           break;
+        case 'fechaTranscendio':
+          // Las fechas sin registro quedan al principio en orden ascendente.
+          valorA = a.fechaTranscendio ? new Date(a.fechaTranscendio).getTime() : 0;
+          valorB = b.fechaTranscendio ? new Date(b.fechaTranscendio).getTime() : 0;
+          break;
         default:
           return 0;
       }
@@ -568,9 +776,24 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
     return nombresOrdenados.join(', ');
   }
 
+  /** Fecha en que se registró que el feligrés transcendió (dd/MM/yyyy), o «Sin registro». */
+  formatearFechaTranscendio(fecha: string | null | undefined): string {
+    const valor = fecha ? new Date(fecha) : null;
+    if (!valor || isNaN(valor.getTime())) {
+      return SIN_REGISTRO_FECHA;
+    }
+    const dosDigitos = (numero: number) => String(numero).padStart(2, '0');
+    return `${dosDigitos(valor.getDate())}/${dosDigitos(valor.getMonth() + 1)}/${valor.getFullYear()}`;
+  }
+
   exportarDatosFiltrados(): void {
+    const enTranscendidos = this.enTranscendidos;
     const datosParaExportar = this.usuariosFiltrados.map((usuario) => ({
       ID: usuario.id,
+      // En la sección de transcendidos se añade la fecha en que se registró.
+      ...(enTranscendidos
+        ? { 'Fecha en que transcendió': this.formatearFechaTranscendio(usuario.fechaTranscendio) }
+        : {}),
       Nombre: `${usuario.primerNombre} ${usuario.segundoNombre || ''} ${usuario.primerApellido} ${
         usuario.segundoApellido || ''
       }`,
@@ -591,7 +814,8 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
       'Pais Direccion': usuario.paisDireccion || '',
     }));
 
-    this.exportarExcelService.exportToExcel(datosParaExportar, this.nombreArchivo);
+    const nombreArchivo = enTranscendidos ? `${this.nombreArchivo} - transcendidos` : this.nombreArchivo;
+    this.exportarExcelService.exportToExcel(datosParaExportar, nombreArchivo);
   }
 
   masInformacion(idusuario: number) {

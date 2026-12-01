@@ -2,7 +2,7 @@
   <!-- start -->
   <div class="card-header d-flex justify-content-between align-items-start flex-wrap gap-3">
     <div class="flex-grow-1">
-      <h3 class="card-title pt-4 pl-4">Total de Feligreses registrados: {{ totalUsuarios | number }}</h3>
+      <h3 class="card-title pt-4 pl-4">{{ tituloConteo }}: {{ totalUsuarios | number }}</h3>
       @if (titulo) {
         <div>
           <div>{{ titulo }}</div>
@@ -63,6 +63,32 @@
         <span class="d-none d-md-inline-block ms-2">Exportar</span>
       </button>
     </div>
+  </div>
+
+  <!-- Secciones del censo: los contadores son la estadística (activos actualmente y transcendidos) -->
+  <div class="censo-pestanas" role="tablist" aria-label="Secciones del censo" (keydown)="navegarPestanas($event)">
+    @for (pestana of pestanas; track pestana.estado) {
+      @let conteo = conteoPestana(pestana.estado);
+      <button
+        type="button"
+        role="tab"
+        class="censo-pestana"
+        [id]="'censo-pestana-' + pestana.estado"
+        [class.activa]="estado === pestana.estado"
+        [attr.aria-selected]="estado === pestana.estado"
+        [attr.tabindex]="estado === pestana.estado ? 0 : -1"
+        [attr.aria-label]="pestana.descripcion + (conteo !== null ? ': ' + conteo : '')"
+        [title]="pestana.descripcion"
+        aria-controls="censo-panel"
+        (click)="seleccionarEstado(pestana.estado)"
+      >
+        <i [class]="pestana.icono" aria-hidden="true"></i>
+        <span>{{ pestana.etiqueta }}</span>
+        @if (conteo !== null) {
+          <span class="censo-pestana-conteo">{{ conteo | number }}</span>
+        }
+      </button>
+    }
   </div>
 
   @if (isFiltrosVisibles) {
@@ -240,7 +266,13 @@
   }
   <!-- end -->
 
-  <div class="table-responsive">
+  <div
+    class="table-responsive"
+    id="censo-panel"
+    role="tabpanel"
+    [attr.aria-labelledby]="'censo-pestana-' + estado"
+    [attr.aria-busy]="esperandoLista"
+  >
     <table class="table table-bordered table-striped" id="excel-table">
       <thead>
         <tr>
@@ -292,12 +324,39 @@
               <i class="fas fa-sort"></i>
             }
           </th>
+          @if (enTranscendidos) {
+            <th class="col-auto text-center sortable" (click)="ordenarPorColumna('fechaTranscendio')">
+              Fecha
+              @if (columnaOrdenada === 'fechaTranscendio') {
+                <i [class]="ordenAscendente ? 'fas fa-sort-up' : 'fas fa-sort-down'"></i>
+              } @else {
+                <i class="fas fa-sort"></i>
+              }
+            </th>
+          }
           <th class="col-auto text-center">Acciones</th>
         </tr>
       </thead>
       <tbody>
+        @if (esperandoLista) {
+          <tr>
+            <td [attr.colspan]="enTranscendidos ? 8 : 7" class="text-center text-muted py-4" role="status">
+              Cargando feligreses...
+            </td>
+          </tr>
+        } @else if (enTranscendidos && usuariosFiltrados.length === 0) {
+          <tr>
+            <td colspan="8" class="text-center text-muted py-4 censo-vacio">
+              @if (usuarios.length === 0) {
+                No hay feligreses registrados como transcendidos.
+              } @else {
+                Ningún feligrés transcendido coincide con los filtros aplicados.
+              }
+            </td>
+          </tr>
+        }
         @for (
-          usuario of usuariosFiltrados
+          usuario of (esperandoLista ? [] : usuariosFiltrados)
             | paginate
               : {
                   itemsPerPage: tableSize,
@@ -380,81 +439,112 @@
                 }
               </p>
             </td>
-            <td>
-              @if (!!usuario.estado) {
-                <a
-                  data-toggle="tooltip"
-                  data-original-title="Información"
+            @if (enTranscendidos) {
+              <td class="text-center text-nowrap censo-fecha">
+                {{ formatearFechaTranscendio(usuario.fechaTranscendio) }}
+              </td>
+            }
+            @if (esTranscendido(usuario)) {
+              <!-- Feligrés transcendido: solo consulta y reactivación -->
+              <td class="censo-acciones-consulta">
+                <button
+                  type="button"
                   title="Más Información"
                   class="btn btn-sm bg-info me-1 mb-1"
+                  [attr.aria-label]="'Más información de ' + nombreCompleto(usuario)"
                   (click)="masInformacion(usuario.id)"
                 >
-                  <i class="fa-solid fa-circle-info ml-1"></i>
-                </a>
-              }
-              @if (!!usuario.estado) {
+                  <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  title="Reactivar: devolver al censo de activos"
+                  class="btn btn-sm bg-success me-1 mb-1 censo-reactivar"
+                  [attr.aria-label]="'Reactivar a ' + nombreCompleto(usuario)"
+                  [disabled]="reactivandoId !== null"
+                  (click)="reactivarUsuarioHandler(usuario)"
+                >
+                  <i class="fas fa-rotate-left" aria-hidden="true"></i>
+                  <span class="ms-1">Reactivar</span>
+                </button>
+              </td>
+            } @else {
+              <td>
+                @if (!!usuario.estado) {
+                  <a
+                    data-toggle="tooltip"
+                    data-original-title="Información"
+                    title="Más Información"
+                    class="btn btn-sm bg-info me-1 mb-1"
+                    (click)="masInformacion(usuario.id)"
+                  >
+                    <i class="fa-solid fa-circle-info ml-1"></i>
+                  </a>
+                }
+                @if (!!usuario.estado) {
+                  <a
+                    data-toggle="tooltip"
+                    data-original-title="Editar"
+                    title="Editar Feligrés"
+                    class="btn btn-sm bg-primary me-1 mb-1"
+                    (click)="actualizarUsuarioHandler(usuario.id)"
+                  >
+                    <i class="fas fa-pencil-alt ml-1"></i>
+                  </a>
+                }
+                @if (!!usuario.estado) {
+                  <a
+                    data-toggle="tooltip"
+                    data-original-title="Enviar Email"
+                    title="Enviar Email"
+                    class="btn btn-sm bg-info me-1 mb-1"
+                    (click)="enviarEmailHandler(usuario.id)"
+                  >
+                    <i class="fa-solid fa-envelope"></i>
+                  </a>
+                }
+                @if (!usuario.estado) {
+                  <a
+                    data-toggle="tooltip"
+                    data-original-title="Activar"
+                    title="Activar Feligrés"
+                    class="btn btn-sm bg-secondary me-1 mb-1"
+                    (click)="activarUsuarioHandler(usuario.id)"
+                  >
+                    <i class="fas fa-check-square"></i>
+                  </a>
+                }
                 <a
                   data-toggle="tooltip"
-                  data-original-title="Editar"
-                  title="Editar Feligrés"
-                  class="btn btn-sm bg-primary me-1 mb-1"
-                  (click)="actualizarUsuarioHandler(usuario.id)"
+                  data-original-title="traslado"
+                  class="btn btn-sm bg-success me-1 mb-1"
+                  title="Transladar Feligrés"
+                  (click)="transferirUsuarioHandler(usuario.id)"
                 >
-                  <i class="fas fa-pencil-alt ml-1"></i>
+                  <i class="fa fa-right-left"></i>
                 </a>
-              }
-              @if (!!usuario.estado) {
                 <a
                   data-toggle="tooltip"
-                  data-original-title="Enviar Email"
-                  title="Enviar Email"
-                  class="btn btn-sm bg-info me-1 mb-1"
-                  (click)="enviarEmailHandler(usuario.id)"
+                  data-original-title="trascendió"
+                  class="btn btn-sm bg-warning me-1 mb-1"
+                  title="Trascendió"
+                  (click)="transcenderUsuarioHandler(usuario.id)"
                 >
-                  <i class="fa-solid fa-envelope"></i>
+                  <i class="fa fa-cloud"></i>
                 </a>
-              }
-              @if (!usuario.estado) {
-                <a
-                  data-toggle="tooltip"
-                  data-original-title="Activar"
-                  title="Activar Feligrés"
-                  class="btn btn-sm bg-secondary me-1 mb-1"
-                  (click)="activarUsuarioHandler(usuario.id)"
-                >
-                  <i class="fas fa-check-square"></i>
-                </a>
-              }
-              <a
-                data-toggle="tooltip"
-                data-original-title="traslado"
-                class="btn btn-sm bg-success me-1 mb-1"
-                title="Transladar Feligrés"
-                (click)="transferirUsuarioHandler(usuario.id)"
-              >
-                <i class="fa fa-right-left"></i>
-              </a>
-              <a
-                data-toggle="tooltip"
-                data-original-title="trascendió"
-                class="btn btn-sm bg-warning me-1 mb-1"
-                title="Trascendió"
-                (click)="transcenderUsuarioHandler(usuario.id)"
-              >
-                <i class="fa fa-cloud"></i>
-              </a>
-              @if (!!usuario.estado) {
-                <a
-                  data-toggle="tooltip"
-                  data-original-title="Borrar"
-                  title="Eliminar Feligrés"
-                  class="btn btn-sm bg-danger me-1 mb-1"
-                  (click)="borrarUsuarioHandler(usuario)"
-                >
-                  <i class="fas fa-trash-alt"></i>
-                </a>
-              }
-            </td>
+                @if (!!usuario.estado) {
+                  <a
+                    data-toggle="tooltip"
+                    data-original-title="Borrar"
+                    title="Eliminar Feligrés"
+                    class="btn btn-sm bg-danger me-1 mb-1"
+                    (click)="borrarUsuarioHandler(usuario)"
+                  >
+                    <i class="fas fa-trash-alt"></i>
+                  </a>
+                }
+              </td>
+            }
           </tr>
         }
       </tbody>
@@ -465,6 +555,9 @@
         <th class="text-center">Edad</th>
         <th class="text-center">Celular</th>
         <th class="text-center">Congregación</th>
+        @if (enTranscendidos) {
+          <th class="text-center">Fecha</th>
+        }
         <th class="text-center">Acciones</th>
       </tfoot>
     </table>

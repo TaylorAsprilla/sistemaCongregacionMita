@@ -42,6 +42,8 @@ import { DashboardObreroService } from 'src/app/services/dashboard-obrero/dashbo
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
 import { PaisService } from 'src/app/services/pais/pais.service';
 import { CongregacionPaisModel } from 'src/app/core/models/congregacion-pais.model';
+import { ResumenCenso } from 'src/app/core/interfaces/usuario.interface';
+import { leerResumenCenso } from 'src/app/core/utils/censo';
 import {
   UsuarioCompleto,
   EstadisticasDashboard,
@@ -108,6 +110,8 @@ export class DashboardObreroComponent implements OnInit, AfterViewInit, OnDestro
   usuarios = signal<UsuarioCompleto[]>([]);
   usuariosFiltrados = signal<UsuarioCompleto[]>([]); // Signal para usuarios filtrados
   estadisticas = signal<EstadisticasDashboard | null>(null);
+  /** Estadística del censo que envía el servidor (activos y transcendidos); null si no viene. */
+  resumenCenso = signal<ResumenCenso | null>(null);
   cargandoGraficas = signal<boolean>(false); // Nuevo signal para loading de gráficas
 
   // Flag para evitar múltiples regeneraciones simultáneas de gráficas
@@ -445,6 +449,8 @@ export class DashboardObreroComponent implements OnInit, AfterViewInit, OnDestro
     this.dashboardService.getUsuariosCompleto(obreroId).subscribe({
       next: (response) => {
         this.usuarios.set(response.data || []);
+        // Los transcendidos no vienen en `data` (solo activos): su número llega en `resumen`.
+        this.resumenCenso.set(leerResumenCenso(response.resumen));
         this.procesarDatos();
         this.cargando.set(false);
       },

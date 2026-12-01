@@ -7,6 +7,8 @@ export interface DashboardObreroResponse {
   ok: boolean;
   data: UsuarioCompleto[];
   estadisticas?: EstadisticasAgregadas;
+  /** Activos actualmente y transcendidos del mismo ámbito. Un backend anterior no lo envía. */
+  resumen?: { activos: number; transcendieron: number };
 }
 
 export interface UsuarioCompleto {

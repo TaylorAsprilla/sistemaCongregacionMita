@@ -7,6 +7,7 @@ import { UserSessionService } from 'src/app/services/user-session/user-session.s
 import { SessionMonitorService } from 'src/app/core/services/session-monitor.service';
 import LoginComponent from './login.component';
 import { CodigoQrRespuesta } from 'src/app/core/interfaces/usuario.interface';
+import { proveerTranslocoPruebas } from 'src/app/testing/transloco-testing';
 
 describe('LoginComponent QR', () => {
   let component: LoginComponent;
@@ -22,7 +23,7 @@ describe('LoginComponent QR', () => {
     parametros = new BehaviorSubject({ ticket: 'QR-PRUEBA' });
     spyOn(Swal, 'fire').and.resolveTo({ isConfirmed: false, isDenied: false, isDismissed: true });
     await TestBed.configureTestingModule({
-      imports: [LoginComponent],
+      imports: [LoginComponent, proveerTranslocoPruebas()],
       providers: [
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { queryParams: parametros } },

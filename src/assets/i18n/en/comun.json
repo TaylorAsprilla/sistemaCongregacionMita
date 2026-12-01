@@ -1,0 +1,59 @@
+{
+  "si": "Yes",
+  "no": "No",
+  "boton": {
+    "aceptar": "OK",
+    "cancelar": "Cancel",
+    "enviar": "Send",
+    "continuar": "Continue"
+  },
+  "idioma": {
+    "etiqueta": "Language: {{idioma}}",
+    "seleccionar": "Select language"
+  },
+  "cabecera": {
+    "inicio": "Home",
+    "ayuda": "Help",
+    "menu-lateral": "Show or hide the menu",
+    "menu-usuario": "User menu"
+  },
+  "usuario": {
+    "perfil": "Profile",
+    "mi-perfil": "My Profile",
+    "cambiar-contrasena": "Change Password",
+    "mis-informes": "My reports",
+    "cerrar-sesion": "Sign Out",
+    "cambiar-fotografia": "Change photo",
+    "numero-mita": "Mita Number:",
+    "numero-mita-valor": "Mita Number {{numero}}"
+  },
+  "rol": {
+    "principal": "Main role: {{rol}}",
+    "administrador": "Administrator",
+    "administrador-pais": "Country administrator",
+    "supervisor": "Supervisor",
+    "supervisor-local": "Local supervisor",
+    "obrero-pais": "Country worker",
+    "obrero-ciudad": "City worker",
+    "obrero-campo": "Field worker",
+    "asistente-oots": "OOTS assistant",
+    "aprobador-multimedia": "Multimedia approver",
+    "administrador-multimedia": "Multimedia administrator",
+    "comite-rector": "Governing committee",
+    "ayudante": "Helper",
+    "multimedia": "Multimedia",
+    "usuario": "User",
+    "prueba-informes": "Reports testing"
+  },
+  "pie": {
+    "derechos": "Congregación Mita Inc. Copyright © {{anio}} All Rights Reserved. Terms and Conditions"
+  },
+  "no-encontrada": {
+    "titulo": "Page not found!",
+    "mensaje": "Sorry, the page you are looking for does not exist or cannot be found",
+    "ir-inicio": "Go to Home"
+  },
+  "error": {
+    "generico": "An error occurred. Please try again."
+  }
+}

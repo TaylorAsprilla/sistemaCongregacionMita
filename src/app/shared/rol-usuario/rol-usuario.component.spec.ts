@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ROLES } from 'src/app/routes/menu-items';
+import { proveerTranslocoPruebas } from 'src/app/testing/transloco-testing';
 import { RolUsuarioComponent } from './rol-usuario.component';
 
 describe('RolUsuarioComponent', () => {
@@ -24,7 +25,9 @@ describe('RolUsuarioComponent', () => {
   ];
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [RolUsuarioComponent] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [RolUsuarioComponent, proveerTranslocoPruebas()],
+    }).compileComponents();
     fixture = TestBed.createComponent(RolUsuarioComponent);
   });
 

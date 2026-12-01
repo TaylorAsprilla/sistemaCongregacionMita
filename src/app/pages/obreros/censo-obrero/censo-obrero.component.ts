@@ -1,5 +1,9 @@
 import Swal from 'sweetalert2';
-import { UsuariosPorCongregacionInterface } from './../../../core/interfaces/usuario.interface';
+import {
+  EstadoCenso,
+  ResumenCenso,
+  UsuariosPorCongregacionInterface,
+} from './../../../core/interfaces/usuario.interface';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -14,6 +18,7 @@ import { CongregacionPaisModel } from 'src/app/core/models/congregacion-pais.mod
 import { CargandoInformacionComponent } from '../../../components/cargando-informacion/cargando-informacion.component';
 import { VerCensoComponent } from '../../../components/ver-censo/ver-censo.component';
 import { escaparHtml, quitarEtiquetasHtml } from 'src/app/core/utils/escapar-html';
+import { ESTADO_CENSO } from 'src/app/core/utils/censo';
 
 @Component({
   selector: 'app-censo-obrero',
@@ -40,6 +45,10 @@ export default class CensoObreroComponent implements OnInit, OnDestroy {
 
   cargando: boolean = true;
 
+  // Sección del censo visible (activos o transcendidos) y estadística del ámbito consultado
+  estado: EstadoCenso = ESTADO_CENSO.ACTIVO;
+  resumen: ResumenCenso | null = null;
+
   // Subscription
   usuarioSubscription: Subscription;
 
@@ -61,21 +70,33 @@ export default class CensoObreroComponent implements OnInit, OnDestroy {
     // De lo contrario, cargar usuarios de la congregación
     // El backend determina automáticamente según el idUsuario y sus permisos
     const metodoLlamada = this.usuarioService.isAdministradorPais
-      ? this.usuariosPorCongregacionService.listarUsuariosPorPais(this.idUsuario)
-      : this.usuariosPorCongregacionService.listarUsuariosPorCongregacion(this.idUsuario);
+      ? this.usuariosPorCongregacionService.listarUsuariosPorPais(this.idUsuario, this.estado)
+      : this.usuariosPorCongregacionService.listarUsuariosPorCongregacion(this.idUsuario, this.estado);
 
+    // Si se cambia de pestaña antes de que llegue la respuesta, la anterior se descarta.
+    this.usuarioSubscription?.unsubscribe();
     this.usuarioSubscription = metodoLlamada.subscribe({
-      next: ({ totalUsuarios, usuarios }) => {
+      next: ({ totalUsuarios, usuarios, resumen }) => {
         this.totalUsuarios = totalUsuarios;
         this.usuarios = usuarios;
+        this.resumen = resumen;
         this.cargando = false;
       },
       error: (error) => {
         console.error('Error al cargar usuarios del censo');
         Swal.fire('Error', 'No se pudo cargar el censo', 'error');
+        // Sin lista no se dejan a la vista las filas de la otra sección.
+        this.usuarios = [];
+        this.totalUsuarios = 0;
         this.cargando = false;
       },
     });
+  }
+
+  /** Cambio de pestaña en el censo: se vuelve a pedir la lista con el estado elegido. */
+  cambiarEstado(estado: EstadoCenso) {
+    this.estado = estado;
+    this.cargarUsuarios();
   }
 
   borrarUsuario(usuario: UsuariosPorCongregacionInterface) {

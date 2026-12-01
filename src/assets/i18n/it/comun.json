@@ -1,0 +1,59 @@
+{
+  "si": "Sì",
+  "no": "No",
+  "boton": {
+    "aceptar": "OK",
+    "cancelar": "Annulla",
+    "enviar": "Invia",
+    "continuar": "Continua"
+  },
+  "idioma": {
+    "etiqueta": "Lingua: {{idioma}}",
+    "seleccionar": "Selezionare la lingua"
+  },
+  "cabecera": {
+    "inicio": "Home",
+    "ayuda": "Aiuto",
+    "menu-lateral": "Mostrare o nascondere il menu",
+    "menu-usuario": "Menu utente"
+  },
+  "usuario": {
+    "perfil": "Profilo",
+    "mi-perfil": "Il mio profilo",
+    "cambiar-contrasena": "Cambiare la password",
+    "mis-informes": "I miei rapporti",
+    "cerrar-sesion": "Esci",
+    "cambiar-fotografia": "Cambiare la fotografia",
+    "numero-mita": "Numero Mita:",
+    "numero-mita-valor": "Numero Mita {{numero}}"
+  },
+  "rol": {
+    "principal": "Ruolo principale: {{rol}}",
+    "administrador": "Amministratore",
+    "administrador-pais": "Amministratore paese",
+    "supervisor": "Supervisore",
+    "supervisor-local": "Supervisore locale",
+    "obrero-pais": "Operaio paese",
+    "obrero-ciudad": "Operaio città",
+    "obrero-campo": "Operaio campo",
+    "asistente-oots": "Assistente OOTS",
+    "aprobador-multimedia": "Approvatore multimediale",
+    "administrador-multimedia": "Amministratore multimediale",
+    "comite-rector": "Comitato direttivo",
+    "ayudante": "Aiutante",
+    "multimedia": "Multimedia",
+    "usuario": "Utente",
+    "prueba-informes": "Prova rapporti"
+  },
+  "pie": {
+    "derechos": "Congregación Mita Inc. Copyright © {{anio}} Tutti i diritti riservati. Termini e condizioni"
+  },
+  "no-encontrada": {
+    "titulo": "Pagina non trovata!",
+    "mensaje": "Siamo spiacenti, la pagina che cerca non esiste o non è stata trovata",
+    "ir-inicio": "Vai alla Home"
+  },
+  "error": {
+    "generico": "Si è verificato un errore. La preghiamo di riprovare."
+  }
+}

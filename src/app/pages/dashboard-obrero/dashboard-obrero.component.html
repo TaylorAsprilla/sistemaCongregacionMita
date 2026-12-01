@@ -228,13 +228,28 @@
           <mat-card-header>
             <mat-card-title>
               <mat-icon>check_circle</mat-icon>
-              Miembros Activos
+              Feligreses activos actualmente
             </mat-card-title>
           </mat-card-header>
           <mat-card-content>
             <div class="kpi-value">{{ totalActivos().toLocaleString() }}</div>
           </mat-card-content>
         </mat-card>
+
+        <!-- Feligreses que transcendieron: dato del servidor, nunca se cuentan como activos -->
+        @if (resumenCenso(); as resumen) {
+          <mat-card class="kpi-card-main transcended-card" data-testid="kpi-transcendieron">
+            <mat-card-header>
+              <mat-card-title>
+                <mat-icon>cloud</mat-icon>
+                Feligreses que transcendieron
+              </mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="kpi-value">{{ resumen.transcendieron.toLocaleString() }}</div>
+            </mat-card-content>
+          </mat-card>
+        }
 
         <!-- Dados de Baja -->
         <mat-card class="kpi-card-main inactive-card">
@@ -246,19 +261,6 @@
           </mat-card-header>
           <mat-card-content>
             <div class="kpi-value">{{ totalEliminados().toLocaleString() }}</div>
-          </mat-card-content>
-        </mat-card>
-
-        <!-- En el Señor -->
-        <mat-card class="kpi-card-main transcended-card">
-          <mat-card-header>
-            <mat-card-title>
-              <mat-icon>cloud</mat-icon>
-              Transcendidos
-            </mat-card-title>
-          </mat-card-header>
-          <mat-card-content>
-            <div class="kpi-value">{{ totalTranscendidos().toLocaleString() }}</div>
           </mat-card-content>
         </mat-card>
       </div>

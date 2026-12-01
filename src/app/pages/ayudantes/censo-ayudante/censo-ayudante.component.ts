@@ -2,7 +2,7 @@ import Swal from 'sweetalert2';
 import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { UsuariosPorCongregacionInterface } from 'src/app/core/interfaces/usuario.interface';
+import { EstadoCenso, ResumenCenso, UsuariosPorCongregacionInterface } from 'src/app/core/interfaces/usuario.interface';
 import { AyudanteService } from 'src/app/services/ayudante/ayudante.service';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
 import { UsuarioModel } from 'src/app/core/models/usuario.model';
@@ -12,6 +12,7 @@ import { EnviarCorreoService } from 'src/app/services/enviar-correo/enviar-corre
 import { CargandoInformacionComponent } from '../../../components/cargando-informacion/cargando-informacion.component';
 import { VerCensoComponent } from '../../../components/ver-censo/ver-censo.component';
 import { escaparHtml, quitarEtiquetasHtml } from 'src/app/core/utils/escapar-html';
+import { ESTADO_CENSO } from 'src/app/core/utils/censo';
 
 @Component({
   selector: 'app-censo-ayudante',
@@ -39,6 +40,10 @@ export default class CensoAyudanteComponent implements OnInit {
 
   cargando: boolean = true;
 
+  // Sección del censo visible (activos o transcendidos) y estadística del ámbito consultado
+  estado: EstadoCenso = ESTADO_CENSO.ACTIVO;
+  resumen: ResumenCenso | null = null;
+
   // Subscription
   usuarioSubscription: Subscription;
 
@@ -53,13 +58,30 @@ export default class CensoAyudanteComponent implements OnInit {
 
   cargarUsuarios() {
     this.cargando = true;
-    this.usuarioSubscription = this.ayudanteServices
-      .listarUsuariosPorIdUsuario(this.idUsuario)
-      .subscribe(({ totalUsuarios, usuarios }) => {
+    // Si se cambia de pestaña antes de que llegue la respuesta, la anterior se descarta.
+    this.usuarioSubscription?.unsubscribe();
+    // Se pide siempre un estado: sin él este servicio devuelve feligreses en cualquier estado.
+    this.usuarioSubscription = this.ayudanteServices.listarUsuariosPorIdUsuario(this.idUsuario, this.estado).subscribe({
+      next: ({ totalUsuarios, usuarios, resumen }) => {
         this.totalUsuarios = totalUsuarios;
         this.usuarios = usuarios;
+        this.resumen = resumen;
         this.cargando = false;
-      });
+      },
+      error: () => {
+        // Sin lista no se dejan a la vista las filas de la otra sección.
+        this.usuarios = [];
+        this.totalUsuarios = 0;
+        this.cargando = false;
+        Swal.fire('Error', 'No se pudo cargar el censo', 'error');
+      },
+    });
+  }
+
+  /** Cambio de pestaña en el censo: se vuelve a pedir la lista con el estado elegido. */
+  cambiarEstado(estado: EstadoCenso) {
+    this.estado = estado;
+    this.cargarUsuarios();
   }
 
   borrarUsuario(usuario: UsuariosPorCongregacionInterface) {

@@ -2,7 +2,7 @@ import Swal from 'sweetalert2';
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { UsuariosPorCongregacionInterface } from 'src/app/core/interfaces/usuario.interface';
+import { EstadoCenso, ResumenCenso, UsuariosPorCongregacionInterface } from 'src/app/core/interfaces/usuario.interface';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
 import { UsuariosPorCongregacionService } from 'src/app/services/usuarios-por-congregacion/usuarios-por-congregacion.service';
 import { UsuarioModel } from 'src/app/core/models/usuario.model';
@@ -12,6 +12,7 @@ import { EnviarCorreoService } from 'src/app/services/enviar-correo/enviar-corre
 import { CargandoInformacionComponent } from '../../../components/cargando-informacion/cargando-informacion.component';
 import { VerCensoComponent } from '../../../components/ver-censo/ver-censo.component';
 import { escaparHtml, quitarEtiquetasHtml } from 'src/app/core/utils/escapar-html';
+import { ESTADO_CENSO } from 'src/app/core/utils/censo';
 
 @Component({
   selector: 'app-censo-supervisor',
@@ -33,6 +34,10 @@ export default class CensoSupervisorComponent implements OnInit, OnDestroy {
   totalUsuarios: number = 0;
   idUsuario: number | undefined;
 
+  // Sección del censo visible (activos o transcendidos) y estadística del ámbito consultado
+  estado: EstadoCenso = ESTADO_CENSO.ACTIVO;
+  resumen: ResumenCenso | null = null;
+
   // Subscription
   usuarioSubscription: Subscription;
 
@@ -50,14 +55,32 @@ export default class CensoSupervisorComponent implements OnInit, OnDestroy {
   cargarUsuarios() {
     this.cargando = true;
     if (this.idUsuario) {
+      // Si se cambia de pestaña antes de que llegue la respuesta, la anterior se descarta.
+      this.usuarioSubscription?.unsubscribe();
       this.usuarioSubscription = this.usuariosPorCongregacionService
-        .listarUsuariosPorPais(this.idUsuario)
-        .subscribe(({ totalUsuarios, usuarios }) => {
-          this.totalUsuarios = totalUsuarios;
-          this.usuarios = usuarios;
-          this.cargando = false;
+        .listarUsuariosPorPais(this.idUsuario, this.estado)
+        .subscribe({
+          next: ({ totalUsuarios, usuarios, resumen }) => {
+            this.totalUsuarios = totalUsuarios;
+            this.usuarios = usuarios;
+            this.resumen = resumen;
+            this.cargando = false;
+          },
+          error: () => {
+            // Sin lista no se dejan a la vista las filas de la otra sección.
+            this.usuarios = [];
+            this.totalUsuarios = 0;
+            this.cargando = false;
+            Swal.fire('Error', 'No se pudo cargar el censo', 'error');
+          },
         });
     }
+  }
+
+  /** Cambio de pestaña en el censo: se vuelve a pedir la lista con el estado elegido. */
+  cambiarEstado(estado: EstadoCenso) {
+    this.estado = estado;
+    this.cargarUsuarios();
   }
 
   borrarUsuario(usuario: UsuariosPorCongregacionInterface) {

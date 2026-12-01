@@ -103,7 +103,8 @@ export enum ROLES {
 export const ROUTES: RouteInfo[] = [
   {
     path: '',
-    title: 'Inicio',
+    id: 'seccion-inicio',
+    title: 'menu.inicio',
     icon: '',
     class: 'nav-small-cap',
     role: [
@@ -124,7 +125,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: RUTAS.INICIO,
-    title: 'Inicio',
+    id: 'inicio',
+    title: 'menu.inicio',
     icon: 'fa fa-home',
     class: 'has-arrow',
     extralink: false,
@@ -145,7 +147,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: '',
-    title: 'Administración',
+    id: 'seccion-administracion',
+    title: 'menu.administracion',
     icon: '',
     class: 'nav-small-cap',
     role: [ROLES.ADMINISTRADOR, ROLES.ASISTENTE_OOTS],
@@ -154,7 +157,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: '',
-    title: 'Administración',
+    id: 'administracion',
+    title: 'menu.administracion',
     icon: 'fa fa-lock',
     class: 'has-arrow',
     extralink: false,
@@ -162,7 +166,8 @@ export const ROUTES: RouteInfo[] = [
     submenu: [
       {
         path: RUTAS.USUARIOS,
-        title: 'Feligreses General',
+        id: 'feligreses-general',
+        title: 'menu.feligreses-general',
         icon: '',
         class: '',
         extralink: false,
@@ -171,7 +176,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: '',
-        title: 'Reportes',
+        id: 'reportes',
+        title: 'menu.reportes',
         icon: 'fa fa-chart-line',
         class: 'has-arrow',
         extralink: false,
@@ -179,7 +185,8 @@ export const ROUTES: RouteInfo[] = [
         submenu: [
           {
             path: RUTAS.REPORTE_GENERAL,
-            title: 'Reporte General',
+            id: 'reporte-general',
+            title: 'menu.reporte-general',
             icon: '',
             class: '',
             extralink: false,
@@ -188,7 +195,8 @@ export const ROUTES: RouteInfo[] = [
           },
           {
             path: RUTAS.REPORTE_CONGREGACION,
-            title: 'Reporte Congregación',
+            id: 'reporte-congregacion',
+            title: 'menu.reporte-congregacion',
             icon: '',
             class: '',
             extralink: false,
@@ -197,7 +205,8 @@ export const ROUTES: RouteInfo[] = [
           },
           {
             path: RUTAS.DASHBOARD_SUPERVISION,
-            title: 'Dashboard de Supervisión',
+            id: 'dashboard-de-supervision',
+            title: 'menu.dashboard-de-supervision',
             icon: '',
             class: '',
             extralink: false,
@@ -208,7 +217,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.PERMISOS,
-        title: 'Asignar Permisos',
+        id: 'asignar-permisos',
+        title: 'menu.asignar-permisos',
         icon: '',
         class: '',
         extralink: false,
@@ -217,7 +227,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: '',
-        title: 'Gemelos',
+        id: 'gemelos',
+        title: 'menu.gemelos',
         icon: 'fa fa-users',
         class: 'has-arrow',
         extralink: false,
@@ -225,7 +236,8 @@ export const ROUTES: RouteInfo[] = [
         submenu: [
           {
             path: RUTAS.GRUPO_GEMELOS,
-            title: 'Crear Grupo de Gemelos',
+            id: 'crear-grupo-de-gemelos',
+            title: 'menu.crear-grupo-de-gemelos',
             icon: '',
             class: '',
             extralink: false,
@@ -234,7 +246,8 @@ export const ROUTES: RouteInfo[] = [
           },
           {
             path: RUTAS.VER_GRUPO_DE_GEMELOS,
-            title: 'Ver Grupo de Gemelos',
+            id: 'ver-grupo-de-gemelos',
+            title: 'menu.ver-grupo-de-gemelos',
             icon: '',
             class: '',
             extralink: false,
@@ -247,7 +260,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: '',
-    title: 'Configuración',
+    id: 'configuracion',
+    title: 'menu.configuracion',
     icon: 'fa fa-gear',
     class: 'has-arrow',
     extralink: false,
@@ -255,7 +269,8 @@ export const ROUTES: RouteInfo[] = [
     submenu: [
       {
         path: RUTAS.MINISTERIOS,
-        title: 'Ministerios',
+        id: 'ministerios',
+        title: 'menu.ministerios',
         icon: '',
         class: '',
         extralink: false,
@@ -264,7 +279,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.GENERO,
-        title: 'Género',
+        id: 'genero',
+        title: 'menu.genero',
         icon: '',
         class: '',
         extralink: false,
@@ -273,7 +289,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.ESTADO_CIVIL,
-        title: 'Estado Civil',
+        id: 'estado-civil',
+        title: 'menu.estado-civil',
         icon: '',
         class: '',
         extralink: false,
@@ -282,7 +299,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.GRADO_ALCANZADO,
-        title: 'Grado Alcanzado',
+        id: 'grado-alcanzado',
+        title: 'menu.grado-alcanzado',
         icon: '',
         class: '',
         extralink: false,
@@ -291,7 +309,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.ROL_EN_CASA,
-        title: 'Rol en Casa',
+        id: 'rol-en-casa',
+        title: 'menu.rol-en-casa',
         icon: '',
         class: '',
         extralink: false,
@@ -300,7 +319,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.CATEGORIA_PROFESION,
-        title: 'Categoría de Profesión',
+        id: 'categoria-de-profesion',
+        title: 'menu.categoria-de-profesion',
         icon: '',
         class: '',
         extralink: false,
@@ -309,7 +329,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.VOLUNTARIO,
-        title: 'Voluntario',
+        id: 'voluntario',
+        title: 'menu.voluntario',
         icon: '',
         class: '',
         extralink: false,
@@ -318,7 +339,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.TIPO_DE_DOCUMENTO,
-        title: 'Tipo de Documentos',
+        id: 'tipo-de-documentos',
+        title: 'menu.tipo-de-documentos',
         icon: '',
         class: '',
         extralink: false,
@@ -327,7 +349,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: '',
-        title: 'Informes',
+        id: 'informes',
+        title: 'menu.informes',
         icon: 'fa fa-book',
         class: 'has-arrow',
         extralink: false,
@@ -335,7 +358,8 @@ export const ROUTES: RouteInfo[] = [
         submenu: [
           {
             path: RUTAS.CREAR_TIPO_ACTIVIDAD,
-            title: 'Tipo Actividad Eclesiastica',
+            id: 'tipo-actividad-eclesiastica',
+            title: 'menu.tipo-actividad-eclesiastica',
             icon: '',
             class: '',
             extralink: false,
@@ -344,7 +368,8 @@ export const ROUTES: RouteInfo[] = [
           },
           {
             path: RUTAS.CREAR_ESTATUS,
-            title: 'Crear estatus',
+            id: 'crear-estatus',
+            title: 'menu.crear-estatus',
             icon: '',
             class: '',
             extralink: false,
@@ -353,7 +378,8 @@ export const ROUTES: RouteInfo[] = [
           },
           {
             path: RUTAS.CREAR_TIPO_ACTIVIDAD_ECONOMICA,
-            title: 'Tipo Actividad Económica',
+            id: 'tipo-actividad-economica',
+            title: 'menu.tipo-actividad-economica',
             icon: '',
             class: '',
             extralink: false,
@@ -370,7 +396,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: '',
-        title: 'Solicitud Multimedia',
+        id: 'solicitud-multimedia',
+        title: 'menu.solicitud-multimedia',
         icon: 'fa fa-tv',
         class: 'has-arrow',
         extralink: false,
@@ -378,7 +405,8 @@ export const ROUTES: RouteInfo[] = [
         submenu: [
           {
             path: RUTAS.TIPO_DE_ESTUDIO,
-            title: 'Tipo de Estudio',
+            id: 'tipo-de-estudio',
+            title: 'menu.tipo-de-estudio',
             icon: '',
             class: '',
             extralink: false,
@@ -387,7 +415,8 @@ export const ROUTES: RouteInfo[] = [
           },
           {
             path: RUTAS.RAZON_DE_SOLICITUD,
-            title: 'Razon de Solicitud',
+            id: 'razon-de-solicitud',
+            title: 'menu.razon-de-solicitud',
             icon: '',
             class: '',
             extralink: false,
@@ -396,7 +425,8 @@ export const ROUTES: RouteInfo[] = [
           },
           {
             path: RUTAS.PARENTESCO,
-            title: 'Parentesco',
+            id: 'parentesco',
+            title: 'menu.parentesco',
             icon: '',
             class: '',
             extralink: false,
@@ -405,7 +435,8 @@ export const ROUTES: RouteInfo[] = [
           },
           {
             path: RUTAS.OPCION_DE_TRANSPORTE,
-            title: 'Opción de Transporte',
+            id: 'opcion-de-transporte',
+            title: 'menu.opcion-de-transporte',
             icon: '',
             class: '',
             extralink: false,
@@ -418,7 +449,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: RUTAS.CENSO,
-    title: 'Censo',
+    id: 'censo',
+    title: 'menu.censo',
     icon: 'fa fa-users',
     class: 'has-arrow',
     extralink: false,
@@ -434,7 +466,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: RUTAS.DASHBOARD_OBRERO,
-    title: 'Dashboard',
+    id: 'dashboard',
+    title: 'menu.dashboard',
     icon: 'fa fa-chart-bar',
     class: 'has-arrow',
     extralink: false,
@@ -443,7 +476,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: '',
-    title: 'Multimedia',
+    id: 'multimedia',
+    title: 'menu.multimedia',
     icon: 'fa fa-tv',
     class: 'has-arrow',
     extralink: false,
@@ -451,7 +485,8 @@ export const ROUTES: RouteInfo[] = [
     submenu: [
       {
         path: RUTAS.MENSAJES_INFORMATIVOS,
-        title: 'Mensajes Informativos',
+        id: 'mensajes-informativos',
+        title: 'menu.mensajes-informativos',
         icon: 'fa fa-bullhorn',
         class: '',
         extralink: false,
@@ -460,7 +495,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.CONFIGURAR_SERVICIOS_Y_VIGILIAS,
-        title: 'Eventos en Vivo',
+        id: 'eventos-en-vivo',
+        title: 'menu.eventos-en-vivo',
         icon: '',
         class: '',
         extralink: false,
@@ -469,7 +505,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.EVENTOS,
-        title: 'Biblioteca de eventos',
+        id: 'biblioteca-de-eventos',
+        title: 'menu.biblioteca-de-eventos',
         icon: '',
         class: '',
         extralink: false,
@@ -478,7 +515,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.SOLICITUDES_MULTIMEDIA,
-        title: 'Solicitudes de Acceso',
+        id: 'solicitudes-de-acceso',
+        title: 'menu.solicitudes-de-acceso',
         icon: '',
         class: '',
         extralink: false,
@@ -487,7 +525,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: `${RUTAS.SOLICITUD_MULTIMEDIA}/nuevo`,
-        title: 'Nueva Solicitud',
+        id: 'nueva-solicitud',
+        title: 'menu.nueva-solicitud',
         icon: '',
         class: '',
         extralink: false,
@@ -496,7 +535,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.SESIONES_ACTIVAS,
-        title: 'Sesiones Activas',
+        id: 'sesiones-activas',
+        title: 'menu.sesiones-activas',
         icon: '',
         class: '',
         extralink: false,
@@ -507,7 +547,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: '',
-    title: 'Congregaciones',
+    id: 'congregaciones',
+    title: 'menu.congregaciones',
     icon: 'mdi mdi-apps',
     class: 'has-arrow',
     extralink: false,
@@ -515,7 +556,8 @@ export const ROUTES: RouteInfo[] = [
     submenu: [
       {
         path: RUTAS.PAISES,
-        title: 'Congregación - Paises',
+        id: 'congregacion-paises',
+        title: 'menu.congregacion-paises',
         icon: '',
         class: 'menuCongregacion',
         extralink: false,
@@ -524,7 +566,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.CONGREGACIONES,
-        title: 'Congregación - Ciudad',
+        id: 'congregacion-ciudad',
+        title: 'menu.congregacion-ciudad',
         icon: '',
         class: 'menuCongregacion',
         extralink: false,
@@ -533,7 +576,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.CAMPOS,
-        title: 'Congregación - Campo',
+        id: 'congregacion-campo',
+        title: 'menu.congregacion-campo',
         icon: '',
         class: 'menuCongregacion',
         extralink: false,
@@ -544,7 +588,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: '',
-    title: 'Ayudante',
+    id: 'seccion-ayudante',
+    title: 'menu.ayudante',
     icon: '',
     class: 'nav-small-cap',
     role: [ROLES.AYUDANTE],
@@ -553,7 +598,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: RUTAS.USUARIOS_AYUDANTE,
-    title: 'Censo Ayudante',
+    id: 'censo-ayudante',
+    title: 'menu.censo-ayudante',
     icon: 'fa fa-users',
     class: 'has-arrow',
     extralink: false,
@@ -562,7 +608,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: '',
-    title: 'Supervisor',
+    id: 'seccion-supervisor',
+    title: 'menu.supervisor',
     icon: '',
     class: 'nav-small-cap',
     role: [ROLES.SUPERVISOR, ROLES.ADMINISTRADOR, ROLES.OBRERO_PAIS],
@@ -571,7 +618,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: RUTAS.USUARIOS_SUPERVISOR,
-    title: 'Censo Supervisor',
+    id: 'censo-supervisor',
+    title: 'menu.censo-supervisor',
     icon: 'fa fa-home',
     class: 'has-arrow',
     extralink: false,
@@ -580,7 +628,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: '',
-    title: 'Informes',
+    id: 'seccion-informes',
+    title: 'menu.informes',
     icon: '',
     class: 'nav-small-cap',
     extralink: true,
@@ -598,7 +647,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: '',
-    title: 'Crear Informe',
+    id: 'crear-informe',
+    title: 'menu.crear-informe',
     icon: 'fa fa-book',
     class: 'has-arrow',
     extralink: false,
@@ -613,7 +663,8 @@ export const ROUTES: RouteInfo[] = [
     submenu: [
       {
         path: RUTAS.INFORME,
-        title: 'Generar Informe',
+        id: 'generar-informe',
+        title: 'menu.generar-informe',
         icon: '',
         class: '',
         extralink: false,
@@ -629,7 +680,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.INFORME,
-        title: 'Continuar con el informe',
+        id: 'continuar-con-el-informe',
+        title: 'menu.continuar-con-el-informe',
         icon: '',
         class: '',
         extralink: false,
@@ -646,7 +698,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.VER_INFORME,
-        title: 'Ver Informe',
+        id: 'ver-informe',
+        title: 'menu.ver-informe',
         icon: '',
         class: '',
         extralink: false,
@@ -662,7 +715,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.MIS_INFORMES,
-        title: 'Mis informes anteriores',
+        id: 'mis-informes-anteriores',
+        title: 'menu.mis-informes-anteriores',
         icon: '',
         class: '',
         extralink: false,
@@ -671,7 +725,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.DASHBOARD_INFORMES_OBRERO,
-        title: 'Dashboard de informes',
+        id: 'dashboard-de-informes',
+        title: 'menu.dashboard-de-informes',
         icon: '',
         class: '',
         extralink: false,
@@ -682,7 +737,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: RUTAS.VER_INFORMES_PAIS,
-    title: 'Ver Informes',
+    id: 'ver-informes',
+    title: 'menu.ver-informes',
     icon: 'fa fa-list',
     class: '',
     extralink: false,
@@ -691,7 +747,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: '',
-    title: 'Código QR',
+    id: 'seccion-codigo-qr',
+    title: 'menu.codigo-qr',
     icon: '',
     class: 'nav-small-cap',
     extralink: true,
@@ -700,7 +757,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: '',
-    title: 'Administrar QR',
+    id: 'administrar-qr',
+    title: 'menu.administrar-qr',
     icon: 'fa fa-qrcode',
     class: 'has-arrow',
     extralink: false,
@@ -708,7 +766,8 @@ export const ROUTES: RouteInfo[] = [
     submenu: [
       {
         path: RUTAS.GENERAR_QR,
-        title: 'Generar QR',
+        id: 'generar-qr',
+        title: 'menu.generar-qr',
         icon: 'fa fa-qrcode',
         class: '',
         extralink: false,
@@ -717,7 +776,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.LISTAR_ACCESOS_QR,
-        title: 'Accesos por QR',
+        id: 'accesos-por-qr',
+        title: 'menu.accesos-por-qr',
         icon: 'fa fa-list',
         class: '',
         extralink: false,
@@ -728,7 +788,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: '',
-    title: 'Live',
+    id: 'seccion-live',
+    title: 'menu.live',
     icon: '',
     class: 'nav-small-cap',
     extralink: true,
@@ -748,7 +809,8 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: '',
-    title: 'Multimedia LIVE',
+    id: 'multimedia-live',
+    title: 'menu.multimedia-live',
     icon: 'fa fa-tv',
     class: 'has-arrow',
     extralink: false,
@@ -767,7 +829,8 @@ export const ROUTES: RouteInfo[] = [
     submenu: [
       {
         path: RUTAS.BIBLIOTECA_SERVICIOS,
-        title: 'Biblioteca Multimedia',
+        id: 'biblioteca-multimedia',
+        title: 'menu.biblioteca-multimedia',
         icon: '',
         class: '',
         extralink: false,
@@ -788,7 +851,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: `${RUTAS.SOLICITUD_MULTIMEDIA}/nuevo`,
-        title: 'Nueva Solicitud',
+        id: 'multimedia-live-nueva-solicitud',
+        title: 'menu.nueva-solicitud',
         icon: '',
         class: '',
         extralink: false,
@@ -805,7 +869,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.SOLICITUDES_MULTIMEDIA_PENDIENTES,
-        title: 'Solicitudes de Acceso',
+        id: 'multimedia-live-solicitudes-de-acceso',
+        title: 'menu.solicitudes-de-acceso',
         icon: '',
         class: '',
         extralink: false,
@@ -814,7 +879,8 @@ export const ROUTES: RouteInfo[] = [
       },
       {
         path: RUTAS.EVENTOS_EN_VIVO,
-        title: 'Servicios en Vivo',
+        id: 'servicios-en-vivo',
+        title: 'menu.servicios-en-vivo',
         icon: '',
         class: '',
         extralink: false,

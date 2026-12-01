@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { proveerTranslocoPruebas } from 'src/app/testing/transloco-testing';
 
 import { NopagefoundComponent } from './nopagefound.component';
 
@@ -8,7 +9,7 @@ describe('NopagefoundComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-    imports: [NopagefoundComponent]
+    imports: [NopagefoundComponent, proveerTranslocoPruebas()]
 })
     .compileComponents();
   });

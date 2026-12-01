@@ -1,23 +1,25 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PermisoModel } from 'src/app/core/models/permisos.model';
 import { ROLES } from 'src/app/routes/menu-items';
 
+// `rol` es el nombre del permiso en la base de datos (no se traduce); `clave` es la etiqueta visible.
 const ROLES_PRIORIZADOS = [
-  { rol: ROLES.ADMINISTRADOR, etiqueta: 'Administrador' },
-  { rol: ROLES.ADMINISTRADOR_PAIS, etiqueta: 'Administrador país' },
-  { rol: ROLES.SUPERVISOR, etiqueta: 'Supervisor' },
-  { rol: ROLES.SUPERVISOR_LOCAL, etiqueta: 'Supervisor local' },
-  { rol: ROLES.OBRERO_PAIS, etiqueta: 'Obrero país' },
-  { rol: ROLES.OBRERO_CIUDAD, etiqueta: 'Obrero ciudad' },
-  { rol: ROLES.OBRERO_CAMPO, etiqueta: 'Obrero campo' },
-  { rol: ROLES.ASISTENTE_OOTS, etiqueta: 'Asistente OOTS' },
-  { rol: ROLES.APROBADOR_MULTIMEDIA, etiqueta: 'Aprobador multimedia' },
-  { rol: ROLES.ADMINISTRADOR_MULTIMEDIA, etiqueta: 'Administrador multimedia' },
-  { rol: ROLES.COMITE_RECTOR, etiqueta: 'Comité rector' },
-  { rol: ROLES.AYUDANTE, etiqueta: 'Ayudante' },
-  { rol: ROLES.MULTIMEDIA, etiqueta: 'Multimedia' },
-  { rol: ROLES.USUARIO, etiqueta: 'Usuario' },
-  { rol: ROLES.PRUEBA_INFORMES, etiqueta: 'Prueba informes' },
+  { rol: ROLES.ADMINISTRADOR, clave: 'comun.rol.administrador' },
+  { rol: ROLES.ADMINISTRADOR_PAIS, clave: 'comun.rol.administrador-pais' },
+  { rol: ROLES.SUPERVISOR, clave: 'comun.rol.supervisor' },
+  { rol: ROLES.SUPERVISOR_LOCAL, clave: 'comun.rol.supervisor-local' },
+  { rol: ROLES.OBRERO_PAIS, clave: 'comun.rol.obrero-pais' },
+  { rol: ROLES.OBRERO_CIUDAD, clave: 'comun.rol.obrero-ciudad' },
+  { rol: ROLES.OBRERO_CAMPO, clave: 'comun.rol.obrero-campo' },
+  { rol: ROLES.ASISTENTE_OOTS, clave: 'comun.rol.asistente-oots' },
+  { rol: ROLES.APROBADOR_MULTIMEDIA, clave: 'comun.rol.aprobador-multimedia' },
+  { rol: ROLES.ADMINISTRADOR_MULTIMEDIA, clave: 'comun.rol.administrador-multimedia' },
+  { rol: ROLES.COMITE_RECTOR, clave: 'comun.rol.comite-rector' },
+  { rol: ROLES.AYUDANTE, clave: 'comun.rol.ayudante' },
+  { rol: ROLES.MULTIMEDIA, clave: 'comun.rol.multimedia' },
+  { rol: ROLES.USUARIO, clave: 'comun.rol.usuario' },
+  { rol: ROLES.PRUEBA_INFORMES, clave: 'comun.rol.prueba-informes' },
 ];
 
 const normalizarRol = (rol: string): string =>
@@ -26,11 +28,12 @@ const normalizarRol = (rol: string): string =>
 @Component({
   selector: 'app-rol-usuario',
   standalone: true,
+  imports: [TranslocoPipe],
   template: `
-    @if (rolPrincipal; as rol) {
-      <span class="rol-usuario" [attr.aria-label]="'Rol principal: ' + rol">
+    @if (claveRolPrincipal; as clave) {
+      <span class="rol-usuario" [attr.aria-label]="'comun.rol.principal' | transloco: { rol: (clave | transloco) }">
         <i class="fa fa-id-badge" aria-hidden="true"></i>
-        {{ rol }}
+        {{ clave | transloco }}
       </span>
     }
   `,
@@ -60,8 +63,17 @@ const normalizarRol = (rol: string): string =>
 export class RolUsuarioComponent {
   @Input() permisos: readonly Pick<PermisoModel, 'permiso'>[] | null | undefined;
 
-  get rolPrincipal(): string | undefined {
+  private readonly transloco = inject(TranslocoService);
+
+  /** Clave de traducción de la etiqueta del rol de mayor prioridad. */
+  get claveRolPrincipal(): string | undefined {
     const roles = new Set(this.permisos?.map(({ permiso }) => normalizarRol(permiso)));
-    return ROLES_PRIORIZADOS.find(({ rol }) => roles.has(normalizarRol(rol)))?.etiqueta;
+    return ROLES_PRIORIZADOS.find(({ rol }) => roles.has(normalizarRol(rol)))?.clave;
+  }
+
+  /** Etiqueta visible del rol principal en el idioma activo. */
+  get rolPrincipal(): string | undefined {
+    const clave = this.claveRolPrincipal;
+    return clave ? this.transloco.translate(clave) : undefined;
   }
 }

@@ -192,3 +192,81 @@ a.email:hover {
     background-color: rgba(0, 0, 0, 0.1);
   }
 }
+
+// Pestañas del censo: activos actualmente y feligreses que transcendieron
+.censo-pestanas {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 0;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.censo-pestana {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-bottom: 3px solid transparent;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: transparent;
+  color: #495057;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #1976d2;
+    outline-offset: 2px;
+  }
+
+  &.activa {
+    color: #0d47a1;
+    background-color: #fff;
+    border-color: #dee2e6;
+    border-bottom-color: #1976d2;
+  }
+}
+
+.censo-pestana-conteo {
+  min-width: 2rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background-color: #e9ecef;
+  color: #212529;
+  font-size: 0.85rem;
+  text-align: center;
+
+  .censo-pestana.activa & {
+    background-color: #1976d2;
+    color: #fff;
+  }
+}
+
+.censo-acciones-consulta {
+  white-space: nowrap;
+}
+
+.censo-reactivar {
+  color: #fff;
+}
+
+// En pantallas pequeñas las dos pestañas se reparten el ancho
+@media (max-width: 575.98px) {
+  .censo-pestanas {
+    padding: 0.5rem 0.5rem 0;
+    gap: 0.25rem;
+  }
+
+  .censo-pestana {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0.5rem;
+    font-size: 0.9rem;
+  }
+}

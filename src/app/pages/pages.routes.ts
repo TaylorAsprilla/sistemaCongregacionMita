@@ -7,7 +7,7 @@ const routes: Routes = [
   {
     path: 'sistema',
     component: PagesComponent,
-    title: 'Inicio',
+    title: 'menu.pagina.inicio',
     canActivate: [AuthGuard],
     canMatch: [AuthGuard],
     resolve: { permisos: PermisosResolver },
