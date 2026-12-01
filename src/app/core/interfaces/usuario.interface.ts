@@ -135,7 +135,19 @@ export interface UsuariosPorCongregacionInterface {
   usuarioCongregacionCampo?: usuarioCongregacionCampoInterface[];
   campo: string;
   esJoven: boolean;
-  estado: boolean;
+  /** El servidor envía el estado como texto ('ACTIVO', 'TRANSCENDIO', ...); se conserva boolean por compatibilidad. */
+  estado: boolean | string;
+  /** Solo en la sección de transcendidos: fecha ISO en que se registró, o null si no hay registro. */
+  fechaTranscendio?: string | null;
+}
+
+/** Secciones del censo: feligreses activos actualmente y feligreses que transcendieron. */
+export type EstadoCenso = 'ACTIVO' | 'TRANSCENDIO';
+
+/** Estadística del censo dentro del ámbito de quien consulta. Un transcendido nunca cuenta como activo. */
+export interface ResumenCenso {
+  activos: number;
+  transcendieron: number;
 }
 
 export interface usuarioCongregacionPaisInterface {
@@ -150,6 +162,17 @@ export interface usuarioCongregacionCampoInterface {
 export interface UsuariosPorCongregacionRespuesta {
   totalUsuarios: number;
   usuarios: UsuariosPorCongregacionInterface[];
+  /** Opcionales: un backend anterior no los envía. */
+  estado?: EstadoCenso;
+  resumen?: ResumenCenso;
+}
+
+/** Lista del censo ya normalizada para las pantallas. */
+export interface ListaCenso {
+  totalUsuarios: number;
+  usuarios: UsuariosPorCongregacionInterface[];
+  estado: EstadoCenso;
+  resumen: ResumenCenso | null;
 }
 
 export interface CambioPaginaEvent {

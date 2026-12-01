@@ -18,6 +18,7 @@ import { RouteInfo } from 'src/app/core/interfaces/route-info.interfase';
 import { RolUsuarioComponent } from '../rol-usuario/rol-usuario.component';
 import { AvatarUsuarioComponent } from '../avatar-usuario/avatar-usuario.component';
 import { FotoPerfilDialogoService } from 'src/app/core/services/foto-perfil-dialogo.service';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 declare var $: any;
 
 @Component({
@@ -25,7 +26,17 @@ declare var $: any;
   templateUrl: './sidebar.component.html',
   styleUrls: ['./sidebar.component.scss'],
   standalone: true,
-  imports: [RouterLink, PermisosDirective, NgClass, RouterLinkActive, NgScrollbarModule, RolUsuarioComponent, NumeroMitaPipe, AvatarUsuarioComponent],
+  imports: [
+    RouterLink,
+    PermisosDirective,
+    NgClass,
+    RouterLinkActive,
+    NgScrollbarModule,
+    RolUsuarioComponent,
+    NumeroMitaPipe,
+    AvatarUsuarioComponent,
+    TranslocoPipe,
+  ],
 })
 export class SidebarComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
@@ -33,6 +44,7 @@ export class SidebarComponent implements OnInit {
   private informeService = inject(InformeService);
   private modalService = inject(NgbModal);
   private fotoDialogo = inject(FotoPerfilDialogoService);
+  private transloco = inject(TranslocoService);
 
   /** Abre el selector de fotografía sin navegar al perfil. */
   cambiarFoto(): void {
@@ -53,9 +65,10 @@ export class SidebarComponent implements OnInit {
 
   fotoPerfil: string = '';
 
+  /** Identificador estable (`id`) del menú y del submenú abiertos; el `title` es solo la clave de traducción. */
   showMenu = '';
   showSubMenu = '';
-  sidebarnavItems: any[] = [];
+  sidebarnavItems: RouteInfo[] = [];
 
   get Rutas() {
     return RUTAS;
@@ -88,13 +101,12 @@ export class SidebarComponent implements OnInit {
 
   // End open close
   ngOnInit() {
-    this.sidebarnavItems = ROUTES.filter((sidebarnavItem) => sidebarnavItem);
-
-    this.sidebarnavItems
-      .filter((item) => item.submenu.length > 0)
-      .forEach((item) => {
-        item.submenu.sort((a: any, b: any) => (a.title.toUpperCase() > b.title.toUpperCase() ? 1 : -1));
-      });
+    this.ordenarMenu();
+    // El submenú se ordena por el texto visible: se reordena cuando cambian el idioma o sus traducciones.
+    this.transloco
+      .selectTranslation()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.ordenarMenu());
 
     this.usuario = this.usuarioService.usuario;
     this.multimediaCongregacion = this.usuarioService.multimediaCongregacion;
@@ -127,6 +139,17 @@ export class SidebarComponent implements OnInit {
       this.nombre = congregacion;
       this.email = email;
     }
+  }
+
+  /** Copia el menú con cada submenú ordenado alfabéticamente por su título traducido. */
+  private ordenarMenu(): void {
+    const titulo = (item: RouteInfo) => String(this.transloco.translate(item.title)).toUpperCase();
+
+    this.sidebarnavItems = ROUTES.map((item) =>
+      item.submenu.length > 0
+        ? { ...item, submenu: [...item.submenu].sort((a, b) => (titulo(a) > titulo(b) ? 1 : -1)) }
+        : item,
+    );
   }
 
   private cargarInformeActivoParaMenu(): void {

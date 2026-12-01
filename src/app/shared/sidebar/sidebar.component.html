@@ -7,8 +7,8 @@
         <button
           type="button"
           class="avatar-cambiar"
-          title="Cambiar fotografía"
-          aria-label="Cambiar fotografía"
+          [attr.title]="'comun.usuario.cambiar-fotografia' | transloco"
+          [attr.aria-label]="'comun.usuario.cambiar-fotografia' | transloco"
           (click)="cambiarFoto()"
         >
           <app-avatar-usuario [usuarioId]="usuario.id" [foto]="usuario.foto" [nombre]="nombre" [tamano]="50" />
@@ -24,15 +24,24 @@
       <app-rol-usuario [permisos]="usuario?.usuarioPermiso" />
       @if (usuario) {
         <div>
-          <h5>Número Mita {{ usuario?.id | numeroMita }}</h5>
-          <a [routerLink]="[Rutas.PERFIL, usuario.id]" data-toggle="tooltip" title="Perfil">
-            <i class="fa fa-user"></i> Mi Perfil
+          <h5>{{ 'comun.usuario.numero-mita-valor' | transloco: { numero: (usuario?.id | numeroMita) } }}</h5>
+          <a
+            [routerLink]="[Rutas.PERFIL, usuario.id]"
+            data-toggle="tooltip"
+            [attr.title]="'comun.usuario.perfil' | transloco"
+          >
+            <i class="fa fa-user"></i> {{ 'comun.usuario.mi-perfil' | transloco }}
           </a>
         </div>
       }
       <div>
-        <a (click)="logout()" class="pointer" data-toggle="tooltip" title="Logout">
-          <i class="mdi mdi-power"></i> Cerrar Sesión
+        <a
+          (click)="logout()"
+          class="pointer"
+          data-toggle="tooltip"
+          [attr.title]="'comun.usuario.cerrar-sesion' | transloco"
+        >
+          <i class="mdi mdi-power"></i> {{ 'comun.usuario.cerrar-sesion' | transloco }}
         </a>
       </div>
     </div>
@@ -44,27 +53,27 @@
   <nav class="sidebar-nav mb-5">
     <ul id="sidebarnav">
       <!-- First level menu -->
-      @for (sidebarnavItem of sidebarnavItems; track sidebarnavItem) {
+      @for (sidebarnavItem of sidebarnavItems; track sidebarnavItem.id) {
         <li>
           <ng-container
             class="fondo pointer"
-            [class.active]="showMenu === sidebarnavItem.title"
+            [class.active]="showMenu === sidebarnavItem.id"
             *appPermisos="sidebarnavItem.role"
           >
             @if (sidebarnavItem.extralink === true) {
-              <div class="nav-small-cap pointer">{{ sidebarnavItem.title }}</div>
+              <div class="nav-small-cap pointer">{{ sidebarnavItem.title | transloco }}</div>
             }
             @if (!sidebarnavItem.extralink) {
               <a
                 [routerLink]="sidebarnavItem.path === '' ? null : [sidebarnavItem.path]"
                 [ngClass]="sidebarnavItem.submenu.length === 0 ? '' : [sidebarnavItem.class]"
                 class="pointer"
-                (click)="addExpandClass(sidebarnavItem.title)"
+                (click)="addExpandClass(sidebarnavItem.id)"
               >
                 <i [ngClass]="[sidebarnavItem.icon]"></i>
                 <!-- Nombre -->
                 <span class="hide-menu">
-                  {{ sidebarnavItem.title }}
+                  {{ sidebarnavItem.title | transloco }}
                   <!-- Número -->
                   @if (sidebarnavItem.submenu.length > 0) {
                     <span class="label label-rouded label-themecolor">
@@ -76,12 +85,12 @@
             }
             <!-- Second level menu -->
             @if (sidebarnavItem.submenu.length > 0) {
-              <ul class="collapse" [ngClass]="{ in: showMenu === sidebarnavItem.title }">
-                @for (sidebarnavSubItem of sidebarnavItem.submenu; track sidebarnavSubItem) {
+              <ul class="collapse" [ngClass]="{ in: showMenu === sidebarnavItem.id }">
+                @for (sidebarnavSubItem of sidebarnavItem.submenu; track sidebarnavSubItem.id) {
                   @if (!sidebarnavSubItem.requiresActiveReport || tieneInformeActivo) {
                     <li
                       class=""
-                      [class.active]="showSubMenu === sidebarnavSubItem.title"
+                      [class.active]="showSubMenu === sidebarnavSubItem.id"
                       [routerLinkActive]="sidebarnavSubItem.submenu.length > 0 ? '' : 'active'"
                     >
                       <ng-container *appPermisos="sidebarnavSubItem.role">
@@ -91,17 +100,17 @@
                             [routerLinkActive]="sidebarnavSubItem.submenu.length > 0 ? '' : 'router-link-active'"
                             [ngClass]="[sidebarnavSubItem.class]"
                             class="pointer"
-                            (click)="addActiveClass(sidebarnavSubItem.title)"
+                            (click)="addActiveClass(sidebarnavSubItem.id)"
                           >
                             <i [ngClass]="[sidebarnavSubItem.icon]"></i>
-                            {{ sidebarnavSubItem.title }}
+                            {{ sidebarnavSubItem.title | transloco }}
                           </a>
                         }
                       </ng-container>
                       <!-- Third level menu -->
                       @if (sidebarnavSubItem.submenu.length > 0) {
-                        <ul class="collapse" [ngClass]="{ in: showSubMenu === sidebarnavSubItem.title }">
-                          @for (sidebarnavSubsubItem of sidebarnavSubItem.submenu; track sidebarnavSubsubItem) {
+                        <ul class="collapse" [ngClass]="{ in: showSubMenu === sidebarnavSubItem.id }">
+                          @for (sidebarnavSubsubItem of sidebarnavSubItem.submenu; track sidebarnavSubsubItem.id) {
                             <li routerLinkActive="active" [ngClass]="[sidebarnavSubsubItem.class]">
                               @if (!sidebarnavSubsubItem.extralink) {
                                 <a
@@ -111,7 +120,7 @@
                                   "
                                 >
                                   <i [ngClass]="[sidebarnavSubsubItem.icon]"></i>
-                                  {{ sidebarnavSubsubItem.title }}
+                                  {{ sidebarnavSubsubItem.title | transloco }}
                                 </a>
                               }
                             </li>

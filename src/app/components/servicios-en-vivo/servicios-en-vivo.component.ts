@@ -14,12 +14,15 @@ import {
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { LinkEventoModel, PLATAFORMAENUM, TIPOEVENTO_ID } from 'src/app/core/models/link-evento.model';
 import { SessionMonitorService } from 'src/app/core/services/session-monitor.service';
-import { Subscription, timer } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { EventoEnVivoService } from 'src/app/services/evento-en-vivo/evento-en-vivo.service';
 import { EventoEnVivo } from 'src/app/core/interfaces/evento-en-vivo.interface';
 import { CargandoInformacionComponent } from '../cargando-informacion/cargando-informacion.component';
+import { SondeoVisible, iniciarSondeoVisible } from 'src/app/core/utils/sondeo-visible';
+
+/** Cada cuánto se consulta el número de personas conectadas mientras la pestaña está visible. */
+const INTERVALO_CONECTADOS_MS = 30 * 1000;
 
 @Component({
   selector: 'app-servicios-en-vivo',
@@ -49,6 +52,7 @@ export class ServiciosEnVivoComponent implements OnInit, OnChanges, OnDestroy, A
   multimediaStreamUrl: SafeResourceUrl | undefined;
   sesionesActivas: number = 0;
   sesionesSubscription: Subscription | null = null;
+  private sondeoSesiones: SondeoVisible | null = null;
 
   readonly PLATAFORMA = PLATAFORMAENUM;
   readonly TIPOEVENTO_ID = TIPOEVENTO_ID;
@@ -134,20 +138,25 @@ export class ServiciosEnVivoComponent implements OnInit, OnChanges, OnDestroy, A
   }
 
   cargarSesionesActivas(): void {
-    // Ejecutar inmediatamente y luego cada 30 segundos
-    this.sesionesSubscription = timer(0, 30000) // 0ms inicial, luego cada 30 segundos
-      .pipe(switchMap(() => this.sessionMonitorService.getActiveSessions()))
-      .subscribe({
-        next: (response) => {
-          // Usar el campo currentlyActiveSessions del backend
-          this.sesionesActivas = response.currentlyActiveSessions || 0;
-          this.changeDetectorRef.detectChanges();
-        },
-        error: () => {
-          this.sesionesActivas = 0;
-          this.changeDetectorRef.detectChanges();
-        },
-      });
+    // Inmediatamente y luego cada 30 segundos; en pausa con la pestaña del navegador oculta.
+    this.sondeoSesiones?.detener();
+    this.sondeoSesiones = iniciarSondeoVisible(() => this.consultarSesionesActivas(), INTERVALO_CONECTADOS_MS);
+  }
+
+  /** Solo hace falta el número de conectados: se pide lo mínimo (`limit=1`) para no traer filas. */
+  private consultarSesionesActivas(): void {
+    this.sesionesSubscription?.unsubscribe();
+    this.sesionesSubscription = this.sessionMonitorService.getActiveSessions(1).subscribe({
+      next: (response) => {
+        // Usar el campo currentlyActiveSessions del backend
+        this.sesionesActivas = response?.currentlyActiveSessions || 0;
+        this.changeDetectorRef.detectChanges();
+      },
+      error: () => {
+        this.sesionesActivas = 0;
+        this.changeDetectorRef.detectChanges();
+      },
+    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -182,6 +191,7 @@ export class ServiciosEnVivoComponent implements OnInit, OnChanges, OnDestroy, A
 
   ngOnDestroy(): void {
     window.removeEventListener('resize', this.onResize);
+    this.sondeoSesiones?.detener();
     this.sesionesSubscription?.unsubscribe();
   }
 

@@ -12,13 +12,15 @@ import Swal from 'sweetalert2';
 import { NgClass } from '@angular/common';
 import { DatosQrLogin } from 'src/app/core/interfaces/usuario.interface';
 import { escaparHtml } from 'src/app/core/utils/escapar-html';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { SelectorIdiomaComponent } from 'src/app/shared/selector-idioma/selector-idioma.component';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, NgClass, RouterLink],
+  imports: [FormsModule, ReactiveFormsModule, NgClass, RouterLink, TranslocoPipe, SelectorIdiomaComponent],
 })
 export default class LoginComponent implements OnInit, OnDestroy {
   private router = inject(Router);
@@ -28,6 +30,7 @@ export default class LoginComponent implements OnInit, OnDestroy {
   private sessionMonitorService = inject(SessionMonitorService);
   private ngZone = inject(NgZone);
   private activatedRoute = inject(ActivatedRoute);
+  private transloco = inject(TranslocoService);
 
   usuariosSubscription: Subscription;
   private parametrosSubscription?: Subscription;
@@ -41,11 +44,17 @@ export default class LoginComponent implements OnInit, OnDestroy {
   ticketQr: string | null = null;
   desafioQr: string | null = null;
   mensajeCodigoQr = '';
+  // Nombres propios de los puestos: son el valor que recibe el servidor y no se traducen.
   readonly puestosQr = ['Puesto 1', 'Casa Nueva', 'Finca de Arecibo', 'Finca de Bayamón'];
   showPassword: boolean = false;
 
   get Rutas() {
     return RUTAS;
+  }
+
+  /** Traduce una clave en el idioma activo (los mensajes del servidor se muestran tal cual). */
+  private t(clave: string, parametros?: Record<string, unknown>): string {
+    return this.transloco.translate(clave, parametros);
   }
 
   ngOnInit(): void {
@@ -122,7 +131,11 @@ export default class LoginComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.loading = false;
-        Swal.fire({ icon: 'error', text: err.error?.msg || err.error?.message || 'No fue posible solicitar el código.' });
+        Swal.fire({
+          icon: 'error',
+          text: err.error?.msg || err.error?.message || this.t('auth.qr.error-solicitar'),
+          confirmButtonText: this.t('comun.boton.aceptar'),
+        });
       },
     });
   }
@@ -164,11 +177,11 @@ export default class LoginComponent implements OnInit, OnDestroy {
     const sesionesHTML = sesiones
       .map((sesion: any) => {
         const dispositivo = sesion.device?.tipoDispositivo || 'desconocido';
-        const ubicacion = escaparHtml(
-          `${sesion.sessionLocation?.ciudad || 'Desconocida'}, ${sesion.sessionLocation?.pais || 'Desconocido'}`,
-        );
-        const navegador = escaparHtml(sesion.device?.navegador || 'Navegador');
-        const sistemaOperativo = escaparHtml(sesion.device?.so || 'SO desconocido');
+        const ciudad = sesion.sessionLocation?.ciudad || this.t('auth.sesiones.ciudad-desconocida');
+        const pais = sesion.sessionLocation?.pais || this.t('auth.sesiones.pais-desconocido');
+        const ubicacion = escaparHtml(`${ciudad}, ${pais}`);
+        const navegador = escaparHtml(sesion.device?.navegador || this.t('auth.sesiones.navegador'));
+        const sistemaOperativo = escaparHtml(sesion.device?.so || this.t('auth.sesiones.so-desconocido'));
         const icono = dispositivo === 'mobile' ? '📱' : dispositivo === 'tablet' ? '📲' : '💻';
         return `
           <div style="text-align: left; padding: 8px; margin: 4px 0; background: #f8f9fa; border-left: 3px solid #667eea; border-radius: 4px;">
@@ -180,15 +193,15 @@ export default class LoginComponent implements OnInit, OnDestroy {
       .join('');
 
     Swal.fire({
-      title: '⚠️ Sesiones Activas Detectadas',
+      title: this.t('auth.sesiones.titulo'),
       html: `
         <div style="text-align: left;">
-          <p><strong>Tienes ${sesiones.length} sesión(es) activa(s) en:</strong></p>
+          <p><strong>${escaparHtml(this.t('auth.sesiones.resumen', { cantidad: sesiones.length }))}</strong></p>
           ${sesionesHTML}
           <br>
-          <p style="color: #dc3545;"><strong>¿Deseas cerrar estas sesiones y continuar?</strong></p>
+          <p style="color: #dc3545;"><strong>${escaparHtml(this.t('auth.sesiones.pregunta'))}</strong></p>
           <p style="font-size: 0.9em; color: #6c757d;">
-            Al confirmar, todas las sesiones activas se cerrarán y solo permanecerá esta nueva sesión.
+            ${escaparHtml(this.t('auth.sesiones.aviso'))}
           </p>
         </div>
       `,
@@ -196,8 +209,8 @@ export default class LoginComponent implements OnInit, OnDestroy {
       showCancelButton: true,
       confirmButtonColor: '#667eea',
       cancelButtonColor: '#6c757d',
-      confirmButtonText: 'Sí, cerrar sesiones',
-      cancelButtonText: 'Cancelar',
+      confirmButtonText: this.t('auth.sesiones.confirmar'),
+      cancelButtonText: this.t('comun.boton.cancelar'),
       allowOutsideClick: false,
     }).then((result) => {
       if (result.isConfirmed) {
@@ -227,9 +240,11 @@ export default class LoginComponent implements OnInit, OnDestroy {
           const segundoNombre: string = usuario.segundoNombre ? usuario.segundoNombre : '';
           const primerApellido: string = usuario.primerApellido ? usuario.primerApellido : '';
           const segundoApellido: string = usuario.segundoApellido ? usuario.segundoApellido : '';
-          mensajeBienvenida = `Bienvenido ${primerNombre} ${segundoNombre} ${primerApellido} ${segundoApellido}`;
+          mensajeBienvenida = this.t('auth.login.bienvenida', {
+            nombre: `${primerNombre} ${segundoNombre} ${primerApellido} ${segundoApellido}`,
+          });
         } else if (login.entidadTipo === CONFIGURACION.CONGREGACION) {
-          mensajeBienvenida = `Bienvenido ${usuario.congregacion}`;
+          mensajeBienvenida = this.t('auth.login.bienvenida', { nombre: usuario.congregacion });
         }
 
         if (mensajeBienvenida) {
@@ -250,7 +265,11 @@ export default class LoginComponent implements OnInit, OnDestroy {
         this.router.navigateByUrl(`${RUTAS.SISTEMA}/${RUTAS.INICIO}`);
       },
       (err) => {
-        Swal.fire({ icon: 'error', text: err?.error?.msg ?? 'Ocurrió un error. Por favor, intente nuevamente.' });
+        Swal.fire({
+          icon: 'error',
+          text: err?.error?.msg ?? this.t('comun.error.generico'),
+          confirmButtonText: this.t('comun.boton.aceptar'),
+        });
         this.isLoginFormSubmitted = false;
       },
     );
@@ -283,7 +302,7 @@ export default class LoginComponent implements OnInit, OnDestroy {
       next: (resp) => {
         Swal.fire({
           position: 'bottom-end',
-          text: `Bienvenido ${resp.nombre}`,
+          text: this.t('auth.login.bienvenida', { nombre: resp.nombre }),
           showConfirmButton: false,
           timer: 1500,
         }).then(() => {
@@ -299,7 +318,11 @@ export default class LoginComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.loading = false;
         this.submitted = false;
-        Swal.fire({ icon: 'error', text: err?.error?.msg || err?.error?.message || 'Error al iniciar sesión con QR.' });
+        Swal.fire({
+          icon: 'error',
+          text: err?.error?.msg || err?.error?.message || this.t('auth.qr.error-login'),
+          confirmButtonText: this.t('comun.boton.aceptar'),
+        });
       },
     });
   }
@@ -336,9 +359,9 @@ export default class LoginComponent implements OnInit, OnDestroy {
     // Opción 2: Obtener ubicación del backend y mostrar
     this.userSessionService.getUbicacionSesionActual().subscribe({
       next: (ubicacionInfo: any) => {
-        const ciudad = ubicacionInfo.ciudad || 'Ubicación desconocida';
+        const ciudad = ubicacionInfo.ciudad || this.t('auth.sesiones.ubicacion-desconocida');
         const pais = ubicacionInfo.pais || '';
-        const dispositivo = ubicacionInfo.dispositivo || 'Dispositivo desconocido';
+        const dispositivo = ubicacionInfo.dispositivo || this.t('auth.sesiones.dispositivo-desconocido');
         const ubicacion = pais ? `${ciudad}, ${pais}` : ciudad;
 
         Swal.fire({

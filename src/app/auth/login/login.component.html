@@ -1,11 +1,14 @@
 <section class="login-page" [class.qr-page]="!!ticketQr">
+  <div class="auth-idioma">
+    <app-selector-idioma />
+  </div>
   <div class="container-fluid h-custom">
     <div class="row d-flex justify-content-center align-items-center h-100">
       <div class="col-md-9 col-lg-6 col-xl-5 d-none d-sm-none d-md-none d-lg-block">
         <img
           src="https://mdbcdn.b-cdn.net/img/Photos/new-templates/bootstrap-login-form/draw2.webp"
           class="img-fluid"
-          alt="Sample image"
+          alt=""
         />
       </div>
       <div class="col-md-8 col-lg-6 col-xl-4 offset-xl-1" [class.qr-card]="!!ticketQr">
@@ -21,7 +24,7 @@
         @if (ticketQr && qrLoginForm) {
           <form class="qr-form mt-4" [formGroup]="qrLoginForm" (ngSubmit)="loginConQr()" autocomplete="off">
             <div class="form-outline mb-4">
-              <label for="numeroMitaQr">Número Mita</label>
+              <label for="numeroMitaQr">{{ 'auth.campo.numero-mita' | transloco }}</label>
               <div class="input-group">
                 <input
                   id="numeroMitaQr"
@@ -29,7 +32,7 @@
                   inputmode="numeric"
                   formControlName="numeroMita"
                   class="form-control form-control-lg"
-                  placeholder="Ingresa tu número Mita"
+                  [placeholder]="'auth.qr.numero-mita-placeholder' | transloco"
                   [readOnly]="!!desafioQr || loading"
                   [ngClass]="{
                     'is-invalid':
@@ -44,113 +47,156 @@
                 (submitted && qrLoginForm.get('numeroMita')?.invalid)
               ) {
                 <div class="invalid-feedback d-block mt-1">
-                  <small>Ingrese un número Mita válido.</small>
+                  <small>{{ 'auth.qr.numero-mita-invalido' | transloco }}</small>
                 </div>
               }
             </div>
 
             @if (!desafioQr) {
               <button type="button" class="btn btn-primary w-100" [disabled]="loading" (click)="solicitarCodigoQr()">
-                {{ loading ? 'Procesando...' : 'Solicitar código por correo' }}
+                {{ (loading ? 'auth.qr.procesando' : 'auth.qr.solicitar-codigo') | transloco }}
               </button>
             } @else {
+              <!-- Mensaje devuelto por el servidor: se muestra tal cual. -->
               <p class="qr-notice" role="status">{{ mensajeCodigoQr }}</p>
               <div class="form-outline mb-4">
-                <label for="codigoQr" class="qr-code-label">Código recibido por correo</label>
+                <label for="codigoQr" class="qr-code-label">{{ 'auth.qr.codigo-etiqueta' | transloco }}</label>
                 <div class="qr-code">
-                  <input id="codigoQr" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
-                    aria-describedby="codigoQrAyuda" formControlName="codigo" class="qr-code-input" />
+                  <input
+                    id="codigoQr"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="6"
+                    aria-describedby="codigoQrAyuda"
+                    formControlName="codigo"
+                    class="qr-code-input"
+                  />
                   <div class="qr-code-boxes" aria-hidden="true">
                     @for (indice of [0, 1, 2, 3, 4, 5]; track indice) {
                       <span class="qr-code-digit">{{ qrLoginForm.get('codigo')?.value?.[indice] || '' }}</span>
                     }
                   </div>
                 </div>
-                <small id="codigoQrAyuda" class="qr-help">Válido por 10 minutos. Utilice el correo de esta solicitud.</small>
+                <small id="codigoQrAyuda" class="qr-help">{{ 'auth.qr.codigo-ayuda' | transloco }}</small>
                 @if (qrLoginForm.get('codigo')?.invalid && (submitted || qrLoginForm.get('codigo')?.touched)) {
-                  <small class="text-danger">Ingrese el código de 6 dígitos. Caduca en 10 minutos.</small>
+                  <small class="text-danger">{{ 'auth.qr.codigo-invalido' | transloco }}</small>
                 }
               </div>
               <fieldset class="qr-question mb-4">
-                <legend class="fs-6">Seleccione una opción</legend>
+                <legend class="fs-6">{{ 'auth.qr.tipo-personal' | transloco }}</legend>
                 <div class="qr-choice">
-                  <input id="tipoPersonalGuarda" type="radio" class="form-check-input" formControlName="tipoPersonalQr"
-                    value="guarda" (change)="actualizarTipoPersonal()" />
-                  <label for="tipoPersonalGuarda" class="form-check-label">Guarda</label>
+                  <input
+                    id="tipoPersonalGuarda"
+                    type="radio"
+                    class="form-check-input"
+                    formControlName="tipoPersonalQr"
+                    value="guarda"
+                    (change)="actualizarTipoPersonal()"
+                  />
+                  <label for="tipoPersonalGuarda" class="form-check-label">{{ 'auth.qr.guarda' | transloco }}</label>
                 </div>
                 <div class="qr-choice">
-                  <input id="tipoPersonalCuidadora" type="radio" class="form-check-input" formControlName="tipoPersonalQr"
-                    value="cuidadora" (change)="actualizarTipoPersonal()" />
-                  <label for="tipoPersonalCuidadora" class="form-check-label">Cuidadora</label>
+                  <input
+                    id="tipoPersonalCuidadora"
+                    type="radio"
+                    class="form-check-input"
+                    formControlName="tipoPersonalQr"
+                    value="cuidadora"
+                    (change)="actualizarTipoPersonal()"
+                  />
+                  <label for="tipoPersonalCuidadora" class="form-check-label">{{
+                    'auth.qr.cuidadora' | transloco
+                  }}</label>
                 </div>
                 <div class="qr-choice">
-                  <input id="tipoPersonalNinguno" type="radio" class="form-check-input" formControlName="tipoPersonalQr"
-                    value="ninguno" (change)="actualizarTipoPersonal()" />
-                  <label for="tipoPersonalNinguno" class="form-check-label">Ninguno de los dos</label>
+                  <input
+                    id="tipoPersonalNinguno"
+                    type="radio"
+                    class="form-check-input"
+                    formControlName="tipoPersonalQr"
+                    value="ninguno"
+                    (change)="actualizarTipoPersonal()"
+                  />
+                  <label for="tipoPersonalNinguno" class="form-check-label">{{ 'auth.qr.ninguno' | transloco }}</label>
                 </div>
               </fieldset>
               @if (qrLoginForm.get('tipoPersonalQr')?.value === 'guarda') {
                 <fieldset class="qr-question mb-4">
-                  <legend class="fs-6">¿Está actualmente en turno de guarda?</legend>
+                  <legend class="fs-6">{{ 'auth.qr.en-turno' | transloco }}</legend>
                   <div class="qr-choice">
-                    <input id="enTurnoSi" type="radio" class="form-check-input" formControlName="enTurnoGuarda"
-                      [value]="true" (change)="actualizarPuesto()" />
-                    <label for="enTurnoSi" class="form-check-label">Sí</label>
+                    <input
+                      id="enTurnoSi"
+                      type="radio"
+                      class="form-check-input"
+                      formControlName="enTurnoGuarda"
+                      [value]="true"
+                      (change)="actualizarPuesto()"
+                    />
+                    <label for="enTurnoSi" class="form-check-label">{{ 'comun.si' | transloco }}</label>
                   </div>
                   <div class="qr-choice">
-                    <input id="enTurnoNo" type="radio" class="form-check-input" formControlName="enTurnoGuarda"
-                      [value]="false" (change)="actualizarPuesto()" />
-                    <label for="enTurnoNo" class="form-check-label">No</label>
+                    <input
+                      id="enTurnoNo"
+                      type="radio"
+                      class="form-check-input"
+                      formControlName="enTurnoGuarda"
+                      [value]="false"
+                      (change)="actualizarPuesto()"
+                    />
+                    <label for="enTurnoNo" class="form-check-label">{{ 'comun.no' | transloco }}</label>
                   </div>
                 </fieldset>
                 @if (qrLoginForm.get('enTurnoGuarda')?.value === true) {
                   <div class="mb-4">
-                    <label for="puestoQr">Puesto donde presta servicio</label>
+                    <label for="puestoQr">{{ 'auth.qr.puesto-etiqueta' | transloco }}</label>
                     <select id="puestoQr" formControlName="puesto" class="form-select form-control-lg">
-                      <option value="">Seleccione un puesto</option>
+                      <option value="">{{ 'auth.qr.puesto-seleccione' | transloco }}</option>
+                      <!-- Nombres propios de los puestos: no se traducen (son el valor que recibe el servidor). -->
                       @for (puesto of puestosQr; track puesto) {
                         <option [value]="puesto">{{ puesto }}</option>
                       }
                     </select>
                     @if (submitted && qrLoginForm.get('puesto')?.invalid) {
-                      <small class="text-danger">Seleccione el puesto.</small>
+                      <small class="text-danger">{{ 'auth.qr.puesto-requerido' | transloco }}</small>
                     }
                   </div>
                 }
               }
               @if (guardaFueraDeTurno) {
-                <p class="qr-notice" role="alert">Si es guarda, debe estar actualmente en turno para ingresar mediante QR.</p>
+                <p class="qr-notice" role="alert">{{ 'auth.qr.fuera-de-turno' | transloco }}</p>
               }
-              <button type="submit" class="btn btn-primary btn-lg w-100" [disabled]="loading || qrLoginForm.invalid || guardaFueraDeTurno">
-                {{ loading ? 'Verificando...' : 'Iniciar sesión con QR' }}
+              <button
+                type="submit"
+                class="btn btn-primary btn-lg w-100"
+                [disabled]="loading || qrLoginForm.invalid || guardaFueraDeTurno"
+              >
+                {{ (loading ? 'auth.qr.verificando' : 'auth.qr.iniciar') | transloco }}
               </button>
             }
             <ul class="qr-help qr-access-info mt-3 mb-0">
-              <li>Puedes solicitar hasta <strong>3 códigos cada 15 minutos</strong>.</li>
-              <li>Una vez ingresas correctamente, la sesión QR dura <strong>4 horas</strong>.</li>
+              <li [innerHTML]="'auth.qr.info-cuota' | transloco"></li>
+              <li [innerHTML]="'auth.qr.info-duracion' | transloco"></li>
             </ul>
             <div class="qr-actions mt-3 d-flex gap-2 flex-wrap">
-              <button
-                type="button"
-                class="btn btn-secondary flex-fill"
-                [disabled]="loading"
-                (click)="limpiarQr()"
-              >
-                {{ desafioQr ? 'Solicitar otro código / cambiar número' : 'Limpiar' }}
+              <button type="button" class="btn btn-secondary flex-fill" [disabled]="loading" (click)="limpiarQr()">
+                {{ (desafioQr ? 'auth.qr.otro-codigo' : 'auth.qr.limpiar') | transloco }}
               </button>
-              <a [routerLink]="[Rutas.LOGIN]" class="btn btn-outline-secondary flex-fill">Ingreso con contraseña</a>
+              <a [routerLink]="[Rutas.LOGIN]" class="btn btn-outline-secondary flex-fill">{{
+                'auth.qr.con-contrasena' | transloco
+              }}</a>
             </div>
           </form>
         } @else {
           <form [formGroup]="loginForm" autocomplete="off" class="form-signin">
-            <h2 class="mb-3 text-center">Iniciar Sesión</h2>
+            <h2 class="mb-3 text-center">{{ 'auth.login.titulo' | transloco }}</h2>
 
             <div class="form-outline mb-4">
               <input
                 type="text"
                 formControlName="login"
                 class="form-control form-control-lg"
-                placeholder="Correo electrónico"
+                [placeholder]="'auth.campo.correo' | transloco"
                 [ngClass]="{
                   'is-invalid': isLoginFormSubmitted && loginForm.get('login')?.errors,
                 }"
@@ -158,7 +204,7 @@
 
               @if (isLoginFormSubmitted && loginForm.get('login')?.errors) {
                 <small class="form-text text-danger" class="invalid-feedback">
-                  El correo electrónico es requerido.
+                  {{ 'auth.login.correo-requerido' | transloco }}
                 </small>
               }
             </div>
@@ -169,31 +215,39 @@
                   type="{{ showPassword ? 'text' : 'password' }}"
                   formControlName="password"
                   class="form-control form-control-lg"
-                  placeholder="Contraseña"
+                  [placeholder]="'auth.campo.contrasena' | transloco"
                   [ngClass]="{
                     'is-invalid': isLoginFormSubmitted && loginForm.get('password')?.errors,
                   }"
                 />
-                <span class="input-group-text" (click)="togglePasswordVisibility()">
+                <span
+                  class="input-group-text"
+                  [attr.title]="'auth.login.mostrar-contrasena' | transloco"
+                  (click)="togglePasswordVisibility()"
+                >
                   <i class="feather" [ngClass]="showPassword ? 'fa fa-eye' : 'fa fa-eye-slash'"></i>
                 </span>
               </div>
 
               @if (isLoginFormSubmitted && loginForm.get('password')?.hasError('required')) {
-                <small class="form-text text-danger"> La contraseña es requerida. </small>
+                <small class="form-text text-danger"> {{ 'auth.login.contrasena-requerida' | transloco }} </small>
               }
             </div>
 
             <div class="d-flex justify-content-between align-items-center">
               <div class="form-check mb-0">
                 <input class="form-check-input me-2" type="checkbox" formControlName="remember" id="recordar" />
-                <label class="form-check-label mt-3" for="recordar"> Recordar </label>
+                <label class="form-check-label mt-3" for="recordar"> {{ 'auth.login.recordar' | transloco }} </label>
               </div>
-              <a [routerLink]="[Rutas.RECUPERAR_CUENTA]" class="text-body">¿Has olvidado tu contraseña?</a>
+              <a [routerLink]="[Rutas.RECUPERAR_CUENTA]" class="text-body">{{
+                'auth.login.olvido-contrasena' | transloco
+              }}</a>
             </div>
 
             <div class="text-lg-start mt-4 pt-2">
-              <button type="submit" class="btn btn-primary btn-lg" (click)="login()">Iniciar Sesión</button>
+              <button type="submit" class="btn btn-primary btn-lg" (click)="login()">
+                {{ 'auth.login.boton' | transloco }}
+              </button>
             </div>
           </form>
         }
@@ -201,8 +255,6 @@
     </div>
   </div>
   <div class="login-footer text-center py-4 px-4 px-xl-5 bg-primary">
-    <div class="text-white mb-3 mb-md-0">
-      Congregación Mita Inc. Copyright © {{ obtenerAnioActual() }} Derechos Reservados. Términos y Condiciones
-    </div>
+    <div class="text-white mb-3 mb-md-0">{{ 'comun.pie.derechos' | transloco: { anio: obtenerAnioActual() } }}</div>
   </div>
 </section>

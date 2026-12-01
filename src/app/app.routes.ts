@@ -21,7 +21,7 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    title: 'Página no encontrada',
+    title: 'menu.pagina.pagina-no-encontrada',
     component: NopagefoundComponent,
   },
 ];

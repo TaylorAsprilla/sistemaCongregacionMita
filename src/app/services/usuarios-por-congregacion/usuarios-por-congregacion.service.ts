@@ -3,7 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from 'environment';
 import { map } from 'rxjs/operators';
-import { UsuariosPorCongregacionRespuesta } from 'src/app/core/interfaces/usuario.interface';
+import { EstadoCenso, UsuariosPorCongregacionRespuesta } from 'src/app/core/interfaces/usuario.interface';
+import { normalizarRespuestaCenso, parametroEstadoCenso } from 'src/app/core/utils/censo';
 
 const base_url = environment.base_url;
 
@@ -25,30 +26,24 @@ export class UsuariosPorCongregacionService {
     };
   }
 
-  listarUsuariosPorPais(idUsuario: number) {
+  /** Censo del país a cargo. Con `estado` TRANSCENDIO devuelve la sección de feligreses que transcendieron. */
+  listarUsuariosPorPais(idUsuario: number, estado?: EstadoCenso) {
     return this.httpClient
       .get<UsuariosPorCongregacionRespuesta>(
-        `${base_url}/usuariocongregacion/pais?idUsuario=${idUsuario}`,
+        `${base_url}/usuariocongregacion/pais?idUsuario=${idUsuario}${parametroEstadoCenso(estado)}`,
         this.headers
       )
-      .pipe(
-        map((respuesta) => {
-          return { totalUsuarios: respuesta.totalUsuarios, usuarios: respuesta.usuarios };
-        })
-      );
+      .pipe(map((respuesta) => normalizarRespuestaCenso(respuesta, estado)));
   }
 
-  listarUsuariosPorCongregacion(idUsuario: number) {
+  /** Censo de la congregación a cargo. Con `estado` TRANSCENDIO devuelve la sección de transcendidos. */
+  listarUsuariosPorCongregacion(idUsuario: number, estado?: EstadoCenso) {
     return this.httpClient
       .get<UsuariosPorCongregacionRespuesta>(
-        `${base_url}/usuariocongregacion/congregacion?idUsuario=${idUsuario}`,
+        `${base_url}/usuariocongregacion/congregacion?idUsuario=${idUsuario}${parametroEstadoCenso(estado)}`,
         this.headers
       )
-      .pipe(
-        map((respuesta) => {
-          return { totalUsuarios: respuesta.totalUsuarios, usuarios: respuesta.usuarios };
-        })
-      );
+      .pipe(map((respuesta) => normalizarRespuestaCenso(respuesta, estado)));
   }
 
   listarUsuariosPorCampo(desde: number = 0, idCongregacion: number) {

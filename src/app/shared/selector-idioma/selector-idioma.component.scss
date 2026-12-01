@@ -1,0 +1,76 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+}
+
+.selector-idioma__boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: #233750;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background: rgb(0 0 0 / 6%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+.selector-idioma--cabecera .selector-idioma__boton {
+  color: #fff;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background: rgb(255 255 255 / 15%);
+  }
+}
+
+.selector-idioma__bandera {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 16px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 15%);
+}
+
+.selector-idioma__menu {
+  min-width: 11rem;
+  padding: 0.3rem 0;
+}
+
+.selector-idioma__opcion {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.9rem;
+
+  /* La opción activa se distingue por el fondo, el peso de la letra y la marca. */
+  &.active {
+    background: #edf4fc;
+    color: #245580;
+    font-weight: 600;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #245580;
+    outline-offset: -2px;
+  }
+}
+
+.selector-idioma__marca {
+  margin-left: auto;
+  font-size: 0.75rem;
+}

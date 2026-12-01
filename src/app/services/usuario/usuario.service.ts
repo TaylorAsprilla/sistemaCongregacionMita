@@ -7,6 +7,7 @@ import { catchError, map, tap } from 'rxjs/operators';
 import {
   DatosQrLogin,
   CodigoQrRespuesta,
+  EstadoCenso,
   LoginQrRespuesta,
   ListarUsuario,
   NumeroMitaResponse,
@@ -25,6 +26,8 @@ import { SessionMonitorService } from 'src/app/core/services/session-monitor.ser
 import { ROLES } from 'src/app/routes/menu-items';
 import { NotificacionService } from 'src/app/core/services/notificacion.service';
 import { FotoPerfilService } from 'src/app/core/services/foto-perfil.service';
+import { IdiomaService } from 'src/app/core/services/idioma.service';
+import { normalizarRespuestaCenso, parametroEstadoCenso } from 'src/app/core/utils/censo';
 
 const base_url = environment.base_url;
 @Injectable({
@@ -35,7 +38,7 @@ export class UsuarioService {
   private router = inject(Router);
   private sessionMonitor = inject(SessionMonitorService);
   private ngZone = inject(NgZone);
-  // Inyección diferida: NotificacionService y FotoPerfilService dependen de este servicio.
+  // Inyección diferida: NotificacionService, FotoPerfilService e IdiomaService dependen de este servicio.
   private injector = inject(Injector);
 
   public usuario: UsuarioModel;
@@ -240,6 +243,19 @@ export class UsuarioService {
   }
 
   /**
+   * Sincroniza el idioma de la interfaz con la preferencia del perfil (`idiomaPreferido`, opcional en la
+   * respuesta de login y renew). Solo para usuarios normales; nunca interrumpe el inicio de sesión.
+   * La selección guardada en `localStorage['idioma']` no se borra al cerrar sesión.
+   */
+  private sincronizarIdioma(idiomaPreferido: string | null | undefined, usuarioId: number): void {
+    try {
+      this.injector.get(IdiomaService).sincronizarConPerfil(idiomaPreferido ?? null, usuarioId);
+    } catch (error) {
+      console.warn('No se pudo sincronizar el idioma de la interfaz', error);
+    }
+  }
+
+  /**
    * Verifica si la sesión actual sigue siendo válida en el servidor.
    * Útil para detectar si la sesión fue invalidada por inicio en otro dispositivo.
    *
@@ -403,6 +419,7 @@ export class UsuarioService {
             );
 
             localStorage.setItem('token', respuesta.token);
+            this.sincronizarIdioma(respuesta.idiomaPreferido, id);
 
             return true;
           }
@@ -444,6 +461,7 @@ export class UsuarioService {
           sessionStorage.setItem('segundoApellido', resp.usuario.segundoApellido);
           localStorage.setItem('token', resp.token);
           this.idUsuario = resp.usuario.id;
+          this.sincronizarIdioma(resp.idiomaPreferido, resp.usuario.id);
         }
 
         // Iniciar monitoreo automático de sesión
@@ -508,14 +526,14 @@ export class UsuarioService {
     return this.httpClient.put(`${base_url}/login/crearlogin`, { idUsuario, login, password }, this.headers);
   }
 
-  listarUsuarios(desde: number = 0) {
+  /** Censo general. Con `estado` TRANSCENDIO devuelve la sección de feligreses que transcendieron. */
+  listarUsuarios(desde: number = 0, estado?: EstadoCenso) {
     return this.httpClient
-      .get<UsuariosPorCongregacionRespuesta>(`${base_url}/usuarios?desde=${desde}`, this.headers)
-      .pipe(
-        map((usuariosRespuesta) => {
-          return { totalUsuarios: usuariosRespuesta.totalUsuarios, usuarios: usuariosRespuesta.usuarios };
-        }),
-      );
+      .get<UsuariosPorCongregacionRespuesta>(
+        `${base_url}/usuarios?desde=${desde}${parametroEstadoCenso(estado)}`,
+        this.headers,
+      )
+      .pipe(map((usuariosRespuesta) => normalizarRespuestaCenso(usuariosRespuesta, estado)));
   }
 
   listarTodosLosUsuarios() {
@@ -572,7 +590,8 @@ export class UsuarioService {
     return this.httpClient.put(`${base_url}/usuarios/actualizarpermisos/${id}`, { usuarioPermiso }, this.headers);
   }
 
-  activarUsuario(usuario: UsuarioModel) {
+  /** Devuelve a ACTIVO a un feligrés eliminado o marcado como transcendido. Solo se usa su `id`. */
+  activarUsuario(usuario: Pick<UsuarioModel, 'id'>) {
     return this.httpClient.put(`${base_url}/usuarios/activar/${usuario.id}`, usuario, this.headers);
   }
 }

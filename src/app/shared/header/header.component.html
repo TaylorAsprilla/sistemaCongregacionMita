@@ -21,13 +21,17 @@
       <ul class="navbar-nav me-auto mt-md-0">
         <!-- This is  -->
         <li (click)="toggleSidebar.emit()" class="nav-item m-l-10">
-          <a class="nav-link sidebartoggler waves-effect waves-dark" href="javascript:void(0)"
-            ><i class="ti-menu"></i
+          <a
+            class="nav-link sidebartoggler waves-effect waves-dark"
+            href="javascript:void(0)"
+            role="button"
+            [attr.aria-label]="'comun.cabecera.menu-lateral' | transloco"
+            ><i class="ti-menu" aria-hidden="true"></i
           ></a>
         </li>
 
         <li class="nav-item m-l-10 pointer" (click)="redirigirAInicio()">
-          <span class="nav-link itemMenu"><i class="fa fa-home"></i> Inicio</span>
+          <span class="nav-link itemMenu"><i class="fa fa-home"></i> {{ 'comun.cabecera.inicio' | transloco }}</span>
         </li>
 
         <li
@@ -43,7 +47,7 @@
           ]"
         >
           <a class="nav-link itemMenu" [href]="Rutas.AYUDA" target="_blank">
-            <i class="fa fa-question-circle"></i> Ayuda
+            <i class="fa fa-question-circle"></i> {{ 'comun.cabecera.ayuda' | transloco }}
           </a>
         </li>
       </ul>
@@ -53,6 +57,10 @@
       <!-- ============================================================== -->
 
       <ul class="navbar-nav ms-auto my-lg-0">
+        <!-- Idioma de la interfaz (también disponible para sesiones QR y de congregación) -->
+        <li class="nav-item d-flex align-items-center">
+          <app-selector-idioma variante="cabecera" />
+        </li>
         <!-- Centro de notificaciones (no aplica a sesiones QR) -->
         @if (usuario && !isQrLogin) {
           <li app-notificaciones-campana></li>
@@ -68,6 +76,7 @@
             data-toggle="dropdown"
             aria-haspopup="true"
             aria-expanded="false"
+            [attr.aria-label]="'comun.cabecera.menu-usuario' | transloco"
           >
             @if (usuario) {
               <app-avatar-usuario [usuarioId]="usuario.id" [foto]="usuario.foto" [nombre]="nombre" [tamano]="50" />
@@ -86,8 +95,8 @@
                         <button
                           type="button"
                           class="avatar-cambiar"
-                          title="Cambiar fotografía"
-                          aria-label="Cambiar fotografía"
+                          [attr.title]="'comun.usuario.cambiar-fotografia' | transloco"
+                          [attr.aria-label]="'comun.usuario.cambiar-fotografia' | transloco"
                           (click)="cambiarFoto()"
                         >
                           <app-avatar-usuario [usuarioId]="usuario.id" [foto]="usuario.foto" [nombre]="nombre" [tamano]="70" />
@@ -112,7 +121,7 @@
                           <p class="text-muted">{{ numeroCelular }}</p></a
                         >
                         <a class="informacion">
-                          <p class="text-muted"><b>Número Mita: </b>{{ usuario?.id | numeroMita }}</p></a
+                          <p class="text-muted"><b>{{ 'comun.usuario.numero-mita' | transloco }} </b>{{ usuario?.id | numeroMita }}</p></a
                         >
                       </div>
                     }
@@ -123,27 +132,31 @@
                 <div>
                   <li role="separator" class="divider"></li>
                   <li>
-                    <a [routerLink]="['/', Rutas.SISTEMA, Rutas.PERFIL, usuario.id]"> <i class="ti-user"></i> Perfil</a>
+                    <a [routerLink]="['/', Rutas.SISTEMA, Rutas.PERFIL, usuario.id]"> <i class="ti-user"></i> {{ 'comun.usuario.perfil' | transloco }}</a>
                   </li>
                 </div>
               }
               @if (!isQrLogin) {
                 <li role="separator" class="divider"></li>
                 <li>
-                  <a [routerLink]="['/', Rutas.SISTEMA, Rutas.RESET_PASSWORD_USUARIO]"> <i class="fa fa-lock"></i> Cambiar Contraseña</a>
+                  <a [routerLink]="['/', Rutas.SISTEMA, Rutas.RESET_PASSWORD_USUARIO]">
+                    <i class="fa fa-lock"></i> {{ 'comun.usuario.cambiar-contrasena' | transloco }}</a
+                  >
                 </li>
                 <li role="separator" class="divider"></li>
               }
               @if (usuario) {
                 <div>
                   <li *appPermisos="[Roles.OBRERO_CIUDAD, Roles.OBRERO_CAMPO]">
-                    <a [routerLink]="['/', Rutas.SISTEMA, Rutas.MIS_INFORMES]"> <i class="ti-wallet"></i> Mis informes</a>
+                    <a [routerLink]="['/', Rutas.SISTEMA, Rutas.MIS_INFORMES]">
+                      <i class="ti-wallet"></i> {{ 'comun.usuario.mis-informes' | transloco }}</a
+                    >
                   </li>
                   <li role="separator" class="divider"></li>
                 </div>
               }
               <li>
-                <a (click)="logout()" class="pointer"> <i class="fa fa-power-off"></i> Cerrar Sesión</a>
+                <a (click)="logout()" class="pointer"> <i class="fa fa-power-off"></i> {{ 'comun.usuario.cerrar-sesion' | transloco }}</a>
               </li>
             </ul>
           </div>

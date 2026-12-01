@@ -10,7 +10,7 @@ import { ValidarEmailComponent } from './solicitudes-multimedia/validar-email/va
 const routes: Routes = [
   {
     path: RUTAS.SOLICITUD,
-    title: 'Solicitar acceso a servicios en línea',
+    title: 'menu.pagina.solicitar-acceso-a-servicios-en-linea',
     component: CrearSolicitudMultimediaComponent,
     resolve: {
       nacionalidad: NacionalidadResolver,
@@ -22,7 +22,7 @@ const routes: Routes = [
   {
     path: 'validaremail/:id',
     component: ValidarEmailComponent,
-    title: 'Verificar correo electrónico',
+    title: 'menu.pagina.verificar-correo-electronico',
   },
 ];
 

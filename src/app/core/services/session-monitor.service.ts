@@ -1,12 +1,16 @@
 import { Injectable, Injector, inject, OnDestroy } from '@angular/core';
-import { HttpClient, HttpContext } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { interval, Observable, Subscription } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { environment } from 'environment';
 import { RUTAS } from 'src/app/routes/menu-items';
 import Swal from 'sweetalert2';
-import { ActiveSessionsResponse } from 'src/app/core/interfaces/active-sessions.interface';
+import {
+  ActiveSessionsResponse,
+  CerrarSesionResponse,
+  FiltrosSesiones,
+} from 'src/app/core/interfaces/active-sessions.interface';
 import { SKIP_LOADING } from '../interceptors/loading/loading.interceptor';
 import { escaparHtml } from '../utils/escapar-html';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
@@ -245,15 +249,33 @@ export class SessionMonitorService implements OnDestroy {
   }
 
   /**
-   * Obtiene todas las sesiones activas en el sistema.
+   * Obtiene los contadores de sesiones de todo el sistema y, para la administración de multimedia,
+   * una página del listado. No dispara el indicador de carga global.
    *
-   * @param limit - Número máximo de sesiones a retornar (default: 50)
+   * @param limit - Número máximo de sesiones a retornar (default: 50; el servidor admite hasta 100)
    * @param offset - Número de sesiones a saltar para paginación (default: 0)
-   * @returns Observable con la respuesta que contiene las sesiones activas
+   * @param filtros - `tipo` (NORMAL | QR) y `estado` (ACTIVAS | CERRADAS); sin `estado` llegan mezcladas
    */
-  getActiveSessions(limit: number = 50, offset: number = 0): Observable<ActiveSessionsResponse> {
-    const url = `${base_url}/login/active-sessions?limit=${limit}&offset=${offset}`;
-    return this.httpClient.get<ActiveSessionsResponse>(url, this.httpOptions);
+  getActiveSessions(
+    limit: number = 50,
+    offset: number = 0,
+    filtros: FiltrosSesiones = {},
+  ): Observable<ActiveSessionsResponse> {
+    let params = new HttpParams().set('limit', limit).set('offset', offset);
+    if (filtros.tipo) params = params.set('tipo', filtros.tipo);
+    if (filtros.estado) params = params.set('estado', filtros.estado);
+    return this.httpClient.get<ActiveSessionsResponse>(`${base_url}/login/active-sessions`, {
+      ...this.httpOptions,
+      params,
+    });
+  }
+
+  /**
+   * Cierra una sesión abierta (NORMAL o QR) desde el monitoreo de sesiones.
+   * Solo la administración de multimedia; el servidor rechaza la sesión de quien lo pide.
+   */
+  cerrarSesionPorAdministracion(sessionId: string): Observable<CerrarSesionResponse> {
+    return this.httpClient.post<CerrarSesionResponse>(`${base_url}/login/close-session`, { sessionId }, this.headers);
   }
 
   /**

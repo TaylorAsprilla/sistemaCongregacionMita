@@ -1001,3 +1001,214 @@
     }
   }
 }
+
+// ========== PESTAÑAS (mismo patrón que el censo: Activos / Transcendieron) ==========
+.sesiones-pestanas {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem 0;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.sesiones-pestana {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-bottom: 3px solid transparent;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: transparent;
+  color: #495057;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #1976d2;
+    outline-offset: 2px;
+  }
+
+  &.activa {
+    color: #0d47a1;
+    background-color: #fff;
+    border-color: #dee2e6;
+    border-bottom-color: #1976d2;
+  }
+}
+
+.sesiones-pestana-conteo,
+.sesiones-filtro-conteo {
+  min-width: 2rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background-color: #e9ecef;
+  color: #212529;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.sesiones-pestana.activa .sesiones-pestana-conteo,
+.sesiones-filtro.activo .sesiones-filtro-conteo {
+  background-color: #1976d2;
+  color: #fff;
+}
+
+.sesiones-panel {
+  padding-top: 1rem;
+}
+
+// ========== FILTRO POR TIPO ==========
+.sesiones-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1rem;
+}
+
+.sesiones-filtros-titulo {
+  color: #64748b;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.sesiones-filtro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  color: #495057;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #f1f5f9;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #1976d2;
+    outline-offset: 2px;
+  }
+
+  &.activo {
+    border-color: #1976d2;
+    background-color: #e3f2fd;
+    color: #0d47a1;
+  }
+}
+
+// ========== AVISOS Y ESTADOS DE FILA ==========
+.aviso-actualizacion {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid #ffe69c;
+  border-radius: 8px;
+  background: #fff3cd;
+  color: #664d03;
+  font-size: 0.875rem;
+}
+
+.tipo-sesion {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  background: #e9ecef;
+  color: #343a40;
+  font-size: 0.7rem;
+  font-weight: 600;
+
+  &.tipo-qr {
+    background: #ede7f6;
+    color: #4527a0;
+  }
+}
+
+.estado-cerrada {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #e9ecef;
+  color: #495057;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sesion-propia {
+  color: #64748b;
+  font-size: 0.8rem;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+// ========== CERRAR SESIÓN ==========
+.btn-cerrar-sesion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+// En la tabla basta el icono (el nombre accesible va en aria-label); en las tarjetas se muestra el texto.
+.celda-acciones .btn-cerrar-sesion-texto {
+  display: none;
+}
+
+.card-acciones {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e2e8f0;
+
+  .btn-cerrar-sesion {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+// En pantallas pequeñas las dos pestañas se reparten el ancho
+@media (max-width: 575.98px) {
+  .sesiones-pestanas {
+    padding: 0.5rem 0.5rem 0;
+    gap: 0.25rem;
+  }
+
+  .sesiones-pestana {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0.5rem;
+    font-size: 0.85rem;
+    line-height: 1.2;
+  }
+
+  .sesiones-filtros {
+    padding: 0 0.5rem;
+  }
+
+  .sesiones-filtros-titulo {
+    flex-basis: 100%;
+  }
+
+  .sesiones-filtro {
+    flex: 1 1 0;
+    min-height: 44px;
+  }
+}

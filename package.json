@@ -16,6 +16,8 @@
     "deploy-front:qa": "rm -rf dist && ng build --configuration qa --base-href && aws s3 sync dist s3://qa-sistemacmi --acl public-read",
     "test": "ng test",
     "lint": "eslint \"src/**/*.{ts,html}\" --fix",
+    "i18n:verificar": "node scripts/verificar-traducciones.js",
+    "i18n:version": "node scripts/verificar-traducciones.js --actualizar-version",
     "e2e": "ng e2e",
     "prepare": "husky install"
   },
@@ -36,6 +38,7 @@
     "@angular/youtube-player": "^20.1.5",
     "@fortawesome/fontawesome-free": "^7.0.0",
     "@iplab/ngx-file-upload": "^20.0.0",
+    "@jsverse/transloco": "^8.4.0",
     "@mattlewis92/dom-autoscroller": "^2.4.2",
     "@ng-bootstrap/ng-bootstrap": "^19.0.1",
     "@ngrx/store": "^20.0.0",

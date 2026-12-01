@@ -1,12 +1,48 @@
-/**
- * Interfaz para la respuesta de sesiones activas
- */
-export interface ActiveSessionsResponse {
-  ok: boolean;
-  totalSessions: number;
+/** Filtro por tipo de sesión que acepta el servidor. */
+export type TipoSesion = 'NORMAL' | 'QR';
+
+/** Filtro por estado: abiertas en este momento o cerradas en las últimas 48 horas. */
+export type EstadoSesiones = 'ACTIVAS' | 'CERRADAS';
+
+export interface FiltrosSesiones {
+  tipo?: TipoSesion;
+  estado?: EstadoSesiones;
+}
+
+/** Contadores reales de todo el sistema (no dependen de la página ni de los filtros). */
+export interface ContadoresSesiones {
+  /** Sesiones abiertas y sin vencer en este momento. */
   currentlyActiveSessions: number;
+  /** Un servidor antiguo no los envía. */
+  activeNormalSessions?: number;
+  activeQrSessions?: number;
+  /** Sesiones cerradas en las últimas 48 horas. */
   inactiveSessions: number;
+  /** Abiertas más cerradas recientes. */
+  totalSessions: number;
+}
+
+/**
+ * Respuesta de `GET /login/active-sessions`.
+ *
+ * Quien no pertenece a la administración de multimedia recibe solo los contadores (`sessions: []`).
+ * `totalFiltrado`, `filtros`, `limit` y `offset` son opcionales: un servidor antiguo no los envía.
+ */
+export interface ActiveSessionsResponse extends ContadoresSesiones {
+  ok: boolean;
   sessions: ActiveSession[];
+  /** Total de sesiones que cumplen los filtros: es la base de la paginación. */
+  totalFiltrado?: number;
+  filtros?: FiltrosSesiones;
+  limit?: number;
+  offset?: number;
+}
+
+/** Respuesta de `POST /login/close-session`. */
+export interface CerrarSesionResponse {
+  ok: boolean;
+  msg?: string;
+  code?: string;
 }
 
 /**
@@ -14,6 +50,8 @@ export interface ActiveSessionsResponse {
  */
 export interface ActiveSession {
   sessionId: string;
+  /** Un servidor antiguo puede no enviarlo. */
+  sessionType?: TipoSesion;
   isActive: boolean;
   isCurrentlyActive: boolean;
   isExpired: boolean;

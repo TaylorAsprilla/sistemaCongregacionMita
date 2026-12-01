@@ -1,0 +1,59 @@
+{
+  "si": "Sí",
+  "no": "No",
+  "boton": {
+    "aceptar": "Aceptar",
+    "cancelar": "Cancelar",
+    "enviar": "Enviar",
+    "continuar": "Continuar"
+  },
+  "idioma": {
+    "etiqueta": "Idioma: {{idioma}}",
+    "seleccionar": "Seleccionar idioma"
+  },
+  "cabecera": {
+    "inicio": "Inicio",
+    "ayuda": "Ayuda",
+    "menu-lateral": "Mostrar u ocultar el menú",
+    "menu-usuario": "Menú de usuario"
+  },
+  "usuario": {
+    "perfil": "Perfil",
+    "mi-perfil": "Mi Perfil",
+    "cambiar-contrasena": "Cambiar Contraseña",
+    "mis-informes": "Mis informes",
+    "cerrar-sesion": "Cerrar Sesión",
+    "cambiar-fotografia": "Cambiar fotografía",
+    "numero-mita": "Número Mita:",
+    "numero-mita-valor": "Número Mita {{numero}}"
+  },
+  "rol": {
+    "principal": "Rol principal: {{rol}}",
+    "administrador": "Administrador",
+    "administrador-pais": "Administrador país",
+    "supervisor": "Supervisor",
+    "supervisor-local": "Supervisor local",
+    "obrero-pais": "Obrero país",
+    "obrero-ciudad": "Obrero ciudad",
+    "obrero-campo": "Obrero campo",
+    "asistente-oots": "Asistente OOTS",
+    "aprobador-multimedia": "Aprobador multimedia",
+    "administrador-multimedia": "Administrador multimedia",
+    "comite-rector": "Comité rector",
+    "ayudante": "Ayudante",
+    "multimedia": "Multimedia",
+    "usuario": "Usuario",
+    "prueba-informes": "Prueba informes"
+  },
+  "pie": {
+    "derechos": "Congregación Mita Inc. Copyright © {{anio}} Derechos Reservados. Términos y Condiciones"
+  },
+  "no-encontrada": {
+    "titulo": "¡Página no encontrada!",
+    "mensaje": "Lo sentimos, pero la página que busca no existe o no se puede encontrar",
+    "ir-inicio": "Ir al Inicio"
+  },
+  "error": {
+    "generico": "Ocurrió un error. Por favor, intente nuevamente."
+  }
+}

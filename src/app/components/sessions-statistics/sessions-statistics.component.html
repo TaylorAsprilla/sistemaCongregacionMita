@@ -1,114 +1,149 @@
 <div class="statistics-container">
-  <!-- Stats Cards -->
-  <div class="stats-grid">
-    <div *ngFor="let stat of statsCards" class="stat-card" [style.border-left-color]="stat.color">
-      <div class="stat-icon" [style.background-color]="stat.color + '15'">
-        <i class="fas" [ngClass]="stat.icon" [style.color]="stat.color"></i>
+  <!-- Totales de todo el sistema: contadores del servidor -->
+  @if (mostrarTotales) {
+    <section class="stats-totales" aria-label="Totales de todo el sistema">
+      <h4 class="stats-heading">
+        <i class="fas fa-server" aria-hidden="true"></i>
+        Todo el sistema
+      </h4>
+      <div class="stats-grid">
+        <div *ngFor="let stat of totalesCards" class="stat-card" [style.border-left-color]="stat.color">
+          <div class="stat-icon" [style.background-color]="stat.color + '15'">
+            <i class="fas" [ngClass]="stat.icon" [style.color]="stat.color" aria-hidden="true"></i>
+          </div>
+          <div class="stat-content">
+            <p class="stat-value">{{ stat.value | number }}</p>
+            <p class="stat-title">{{ stat.title }}</p>
+          </div>
+        </div>
       </div>
-      <div class="stat-content">
-        <h4 class="stat-value">{{ stat.value }}</h4>
-        <p class="stat-title">{{ stat.title }}</p>
-        <span *ngIf="stat.percentage !== undefined" class="stat-percentage"> {{ stat.percentage }}% del total </span>
-      </div>
-    </div>
-  </div>
+    </section>
+  }
 
-  <!-- Charts Section -->
-  <div class="charts-section" *ngIf="sessions.length > 0">
-    <!-- Entity Distribution (Usuario vs Congregación) -->
-    <div class="chart-card">
-      <div class="chart-header">
-        <h4 class="chart-title">
-          <i class="fas fa-users"></i>
-          Usuarios Activos vs Congregaciones Activas
-        </h4>
-      </div>
-      <div class="chart-container">
-        <ngx-charts-pie-chart
-          [results]="entityChartData"
-          [view]="view"
-          [legend]="showLegend"
-          [legendPosition]="legendPosition"
-          [labels]="showLabels"
-          [doughnut]="isDoughnut"
-          (select)="onSelect($event)"
-        >
-        </ngx-charts-pie-chart>
-      </div>
-    </div>
+  <!-- Datos que solo se pueden calcular con la lista recibida (una página filtrada) -->
+  @if (mostrarPagina) {
+    <section class="stats-pagina" aria-label="Sesiones mostradas en esta página">
+      <h4 class="stats-heading">
+        <i class="fas fa-chart-pie" aria-hidden="true"></i>
+        Sesiones mostradas en esta página
+      </h4>
+      <p class="stats-nota">
+        <i class="fas fa-info-circle" aria-hidden="true"></i>
+        Las siguientes cifras y gráficos corresponden únicamente a las sesiones mostradas en esta página ({{
+          lista.length | number
+        }}), no a todo el sistema.
+      </p>
 
-    <!-- Device Distribution -->
-    <div class="chart-card">
-      <div class="chart-header">
-        <h4 class="chart-title">
-          <i class="fas fa-chart-pie"></i>
-          Distribución por Dispositivo - Activos
-        </h4>
-      </div>
-      <div class="chart-container">
-        <ngx-charts-pie-chart
-          [results]="deviceChartData"
-          [view]="view"
-          [legend]="showLegend"
-          [legendPosition]="legendPosition"
-          [labels]="showLabels"
-          [doughnut]="isDoughnut"
-          (select)="onSelect($event)"
-        >
-        </ngx-charts-pie-chart>
-      </div>
-    </div>
+      @if (lista.length > 0) {
+        <div class="stats-grid stats-grid-pagina">
+          <div *ngFor="let stat of statsCards" class="stat-card" [style.border-left-color]="stat.color">
+            <div class="stat-icon" [style.background-color]="stat.color + '15'">
+              <i class="fas" [ngClass]="stat.icon" [style.color]="stat.color" aria-hidden="true"></i>
+            </div>
+            <div class="stat-content">
+              <p class="stat-value">{{ stat.value | number }}</p>
+              <p class="stat-title">{{ stat.title }}</p>
+            </div>
+          </div>
+        </div>
 
-    <!-- Country Distribution -->
-    <div class="chart-card">
-      <div class="chart-header">
-        <h4 class="chart-title">
-          <i class="fas fa-chart-bar"></i>
-          Top 5 Países - Sesiones Activas
-        </h4>
-      </div>
-      <div class="chart-container">
-        <ngx-charts-bar-vertical
-          [results]="countryChartData"
-          [view]="view"
-          [xAxis]="true"
-          [yAxis]="true"
-          [showXAxisLabel]="false"
-          [showYAxisLabel]="false"
-          [gradient]="true"
-          (select)="onSelect($event)"
-        >
-        </ngx-charts-bar-vertical>
-      </div>
-    </div>
+        <div class="charts-section">
+          <!-- Personas y congregaciones -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <h5 class="chart-title">
+                <i class="fas fa-users" aria-hidden="true"></i>
+                Personas y congregaciones
+              </h5>
+              <p class="chart-alcance">Sesiones mostradas en esta página</p>
+            </div>
+            <div class="chart-container">
+              <ngx-charts-pie-chart
+                [results]="entityChartData"
+                [view]="view"
+                [legend]="showLegend"
+                [legendPosition]="legendPosition"
+                [labels]="showLabels"
+                [doughnut]="isDoughnut"
+              >
+              </ngx-charts-pie-chart>
+            </div>
+          </div>
 
-    <!-- Browser Distribution -->
-    <div class="chart-card">
-      <div class="chart-header">
-        <h4 class="chart-title">
-          <i class="fas fa-globe"></i>
-          Navegadores Más Usados - Activos
-        </h4>
-      </div>
-      <div class="chart-container">
-        <ngx-charts-bar-horizontal
-          [results]="browserChartData"
-          [view]="view"
-          [scheme]="colorScheme"
-          [yAxis]="true"
-          [showXAxisLabel]="false"
-          [showYAxisLabel]="false"
-          [gradient]="true"
-          (select)="onSelect($event)"
-        >
-        </ngx-charts-bar-horizontal>
-      </div>
-    </div>
-  </div>
+          <!-- Dispositivo -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <h5 class="chart-title">
+                <i class="fas fa-chart-pie" aria-hidden="true"></i>
+                Distribución por dispositivo
+              </h5>
+              <p class="chart-alcance">Sesiones mostradas en esta página</p>
+            </div>
+            <div class="chart-container">
+              <ngx-charts-pie-chart
+                [results]="deviceChartData"
+                [view]="view"
+                [legend]="showLegend"
+                [legendPosition]="legendPosition"
+                [labels]="showLabels"
+                [doughnut]="isDoughnut"
+              >
+              </ngx-charts-pie-chart>
+            </div>
+          </div>
 
-  <!-- Empty State -->
-  <div class="empty-charts" *ngIf="sessions.length === 0">
-    <i class="fas fa-chart-line"></i>
-    <p>No hay datos suficientes para mostrar gráficos</p>
-  </div>
+          <!-- País -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <h5 class="chart-title">
+                <i class="fas fa-chart-bar" aria-hidden="true"></i>
+                Países con más sesiones (hasta 5)
+              </h5>
+              <p class="chart-alcance">Sesiones mostradas en esta página</p>
+            </div>
+            <div class="chart-container">
+              <ngx-charts-bar-vertical
+                [results]="countryChartData"
+                [view]="view"
+                [xAxis]="true"
+                [yAxis]="true"
+                [showXAxisLabel]="false"
+                [showYAxisLabel]="false"
+                [gradient]="true"
+              >
+              </ngx-charts-bar-vertical>
+            </div>
+          </div>
+
+          <!-- Navegador -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <h5 class="chart-title">
+                <i class="fas fa-globe" aria-hidden="true"></i>
+                Navegadores más usados (hasta 5)
+              </h5>
+              <p class="chart-alcance">Sesiones mostradas en esta página</p>
+            </div>
+            <div class="chart-container">
+              <ngx-charts-bar-horizontal
+                [results]="browserChartData"
+                [view]="view"
+                [scheme]="colorScheme"
+                [yAxis]="true"
+                [showXAxisLabel]="false"
+                [showYAxisLabel]="false"
+                [gradient]="true"
+              >
+              </ngx-charts-bar-horizontal>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="empty-charts">
+          <i class="fas fa-chart-line" aria-hidden="true"></i>
+          <p>No hay sesiones en esta página para mostrar gráficos.</p>
+        </div>
+      }
+    </section>
+  }
 </div>

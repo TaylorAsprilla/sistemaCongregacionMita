@@ -43,9 +43,10 @@ búsquedas, enlaces, datos enviados a la API ni correos del backend.
 
 ### Títulos de las páginas
 
-Las rutas definen `title` con el nombre de cada página. `PageTitleStrategy`
-aplica el formato `Página | CMAR LIVE` y antepone `PRUEBAS · ` cuando
-`environment.production` es falso. El login distingue `Acceso QR` si recibe
+Las rutas definen `title` con la clave de traducción del nombre de cada página
+(`menu.pagina.*`). `PageTitleStrategy` la traduce, aplica el formato
+`Página | CMAR LIVE`, antepone `PRUEBAS · ` cuando `environment.production` es falso
+y recalcula el título al cambiar de idioma. El login distingue `Acceso QR` si recibe
 un ticket e `Iniciar sesión` en caso contrario. Los títulos no incluyen
 nombres de usuarios, identificadores, tickets ni tokens.
 Las migas de navegación conservan sus datos visuales y no modifican el título
@@ -130,6 +131,42 @@ lugar que dibuja avatares: muestra la foto o las iniciales y se actualiza al ins
 
 ```powershell
 npm test -- --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.foto-perfil.spec.json --include=src/app/core/utils/foto-perfil.spec.ts --include=src/app/core/services/foto-perfil.service.spec.ts --include=src/app/shared/avatar-usuario/avatar-usuario.component.spec.ts --include=src/app/components/foto-perfil-editor/foto-perfil-editor.component.spec.ts --include=src/app/shared/header/header.component.spec.ts
+```
+
+## Idiomas de la interfaz
+
+La interfaz está disponible en español (`es`, por defecto y de respaldo), inglés (`en`), francés (`fr`) e
+italiano (`it`) con [Transloco](https://jsverse.gitbook.io/transloco). El selector (`<app-selector-idioma>`)
+está en la cabecera y en las pantallas de acceso; el cambio es inmediato, sin recargar ni cerrar sesión.
+En esta primera entrega están traducidos la cabecera, el menú lateral, los títulos de página, el pie, las
+pantallas de autenticación y la página 404. El resto de los módulos sigue en español.
+
+- Textos: `src/assets/i18n/{es,en,fr,it}/{comun,menu,auth}.json`, con las mismas claves en los cuatro idiomas.
+  `comun` y `menu` se cargan al inicio; `auth` es el scope de las rutas de autenticación.
+- Claves por significado, en minúsculas con guiones y puntos (`comun.boton.cancelar`, `menu.censo`,
+  `auth.login.titulo`) y parámetros con nombre (`{{nombre}}`). No concatenar trozos de frases.
+- El `title` de cada ruta y de cada entrada de `menu-items.ts` es una clave (`menu.pagina.*`, `menu.*`).
+  El menú lateral identifica sus entradas por `id`, no por el texto.
+- Una clave que falte en un idioma se muestra en español.
+- `IdiomaService` resuelve el idioma en este orden: selección manual (`localStorage['idioma']`, se conserva
+  al cerrar sesión), idioma del perfil (`idiomaPreferido` en las respuestas de `POST /login` y
+  `GET /login/renew`), idioma del navegador y español. Al cambiarlo con sesión de usuario envía
+  `PUT /preferencias/idioma`; si el backend aún no lo admite, el cambio local se mantiene.
+- No se traducen los mensajes del servidor, los nombres propios, «CMAR LIVE», «Congregación Mita» ni los
+  nombres de permiso. El glosario propuesto está en `docs/GLOSARIO-IDIOMAS.md`.
+
+Después de editar cualquier archivo de traducción:
+
+```powershell
+npm run i18n:version     # recalcula la versión anticaché (los assets no llevan hash)
+npm run i18n:verificar   # falla si faltan o sobran claves, si difieren los parámetros o si el código usa una clave inexistente
+```
+
+Los specs de componentes con textos traducidos importan `proveerTranslocoPruebas()`
+(`src/app/testing/transloco-testing.ts`).
+
+```powershell
+npm test -- --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.idiomas.spec.json --include=src/app/core/services/idioma.service.spec.ts --include=src/app/shared/selector-idioma/selector-idioma.component.spec.ts --include=src/app/services/usuario/usuario.service.idioma.spec.ts --include=src/app/core/services/page-title.strategy.spec.ts --include=src/app/shared/sidebar/sidebar.component.spec.ts
 ```
 
 ## Running end-to-end tests

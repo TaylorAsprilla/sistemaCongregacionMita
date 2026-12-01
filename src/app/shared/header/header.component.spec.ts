@@ -6,7 +6,9 @@ import { UsuarioService } from 'src/app/services/usuario/usuario.service';
 import { UsuarioModel } from 'src/app/core/models/usuario.model';
 import { ROLES, RUTAS } from 'src/app/routes/menu-items';
 import { HeaderComponent } from './header.component';
+import { TranslocoService } from '@jsverse/transloco';
 import { FotoPerfilDialogoService } from 'src/app/core/services/foto-perfil-dialogo.service';
+import { proveerTranslocoPruebas } from 'src/app/testing/transloco-testing';
 
 describe('HeaderComponent enlaces de usuario', () => {
   let fixture: ComponentFixture<HeaderComponent>;
@@ -17,7 +19,7 @@ describe('HeaderComponent enlaces de usuario', () => {
     usuario = { id: 7, primerNombre: 'Prueba', usuarioPermiso: [] };
     logout.calls.reset();
     await TestBed.configureTestingModule({
-      imports: [HeaderComponent],
+      imports: [HeaderComponent, proveerTranslocoPruebas()],
       providers: [
         provideRouter([]),
         provideHttpClient(),
@@ -68,6 +70,25 @@ describe('HeaderComponent enlaces de usuario', () => {
     expect(boton.closest('a')).toBeNull();
     boton.click();
     expect(abrirSelector).toHaveBeenCalledTimes(1);
+  });
+
+  it('ofrece el selector de idioma antes de la campana de notificaciones', () => {
+    renderizar();
+    const elementos = Array.from(fixture.nativeElement.querySelectorAll('ul.ms-auto > li')) as HTMLElement[];
+    expect(elementos[0].querySelector('app-selector-idioma')).not.toBeNull();
+    expect(elementos[1].hasAttribute('app-notificaciones-campana')).toBeTrue();
+  });
+
+  it('traduce la cabecera y el menu de usuario al cambiar de idioma, sin cambiar los destinos', () => {
+    renderizar();
+    TestBed.inject(TranslocoService).setActiveLang('en');
+    fixture.detectChanges();
+
+    expect(enlace('Profile')?.getAttribute('href')).toBe(`/sistema/${RUTAS.PERFIL}/7`);
+    expect(enlace('Change Password')?.getAttribute('href')).toBe(`/sistema/${RUTAS.RESET_PASSWORD_USUARIO}`);
+    expect(enlace('Sign Out')).toBeDefined();
+    expect(enlace('Cerrar Sesión')).toBeUndefined();
+    expect(fixture.nativeElement.querySelector('.itemMenu').textContent.trim()).toBe('Home');
   });
 
   it('Cerrar sesion ejecuta el cierre existente', () => {

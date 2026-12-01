@@ -32,3 +32,11 @@
   width: 50%;
   text-align: center;
 }
+
+/* Selector de idioma para usuarios sin sesión: esquina superior derecha, sin desplazar el formulario. */
+.auth-idioma {
+  position: absolute;
+  top: 0.75rem;
+  right: 1rem;
+  z-index: 10;
+}

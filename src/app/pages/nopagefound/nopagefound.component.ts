@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { RUTAS } from 'src/app/routes/menu-items';
 
 @Component({
@@ -6,6 +7,7 @@ import { RUTAS } from 'src/app/routes/menu-items';
   templateUrl: './nopagefound.component.html',
   styleUrls: ['./nopagefound.component.css'],
   standalone: true,
+  imports: [TranslocoPipe],
 })
 export class NopagefoundComponent {
   fecha = new Date();

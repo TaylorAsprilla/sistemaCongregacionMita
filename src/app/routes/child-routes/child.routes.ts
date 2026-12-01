@@ -89,13 +89,13 @@ export const childRoutes: Routes = [
   // notificaciones y perfil.
   {
     path: 'inicio',
-    title: 'Inicio',
+    title: 'menu.pagina.inicio',
     component: InicioComponent,
     data: { titulo: 'Censo' },
   },
   {
     path: RUTAS.SESIONES_ACTIVAS,
-    title: 'Sesiones activas',
+    title: 'menu.pagina.sesiones-activas',
     component: SesionesActivasComponent,
     canActivate: [RolesGuard],
     data: {
@@ -107,7 +107,7 @@ export const childRoutes: Routes = [
   // Administración
   {
     path: RUTAS.USUARIOS,
-    title: 'Usuarios registrados',
+    title: 'menu.pagina.usuarios-registrados',
     loadComponent: () => import('src/app/pages/administracion/usuario/usuarios/usuarios.component'),
     canActivate: [RolesGuard],
     data: {
@@ -117,7 +117,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.AYUDA,
-    title: 'Ayuda',
+    title: 'menu.pagina.ayuda',
     loadComponent: () => import('src/app/pages/ayuda/ayuda.component'),
     canActivate: [RolesGuard],
     data: {
@@ -137,7 +137,7 @@ export const childRoutes: Routes = [
   },
   {
     path: `${RUTAS.USUARIOS}/:id`,
-    title: 'Registro de usuario',
+    title: 'menu.pagina.registro-de-usuario',
     loadComponent: () => import('src/app/pages/administracion/usuario/registrar-usuario/registrar-usuario.component'),
     canActivate: [RolesGuard],
     data: {
@@ -171,7 +171,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.USUARIOS_AYUDANTE,
-    title: 'Censo de ayudante',
+    title: 'menu.pagina.censo-de-ayudante',
     loadComponent: () => import('src/app/pages/ayudantes/censo-ayudante/censo-ayudante.component'),
     canActivate: [RolesGuard],
     data: {
@@ -181,7 +181,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.CENSO,
-    title: 'Censo',
+    title: 'menu.pagina.censo',
     loadComponent: () => import('src/app/pages/obreros/censo-obrero/censo-obrero.component'),
     canActivate: [RolesGuard],
     data: {
@@ -199,7 +199,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.PERMISOS,
-    title: 'Asignar permisos',
+    title: 'menu.pagina.asignar-permisos',
     loadComponent: () => import('src/app/pages/administracion/asignar-permisos/asignar-permisos.component'),
     canActivate: [RolesGuard],
     data: {
@@ -208,14 +208,14 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.RESET_PASSWORD_USUARIO,
-    title: 'Cambiar contraseña de usuario',
+    title: 'menu.pagina.cambiar-contrasena-de-usuario',
     loadComponent: () =>
       import('src/app/pages/administracion/usuario/cambiar-password-usuario/cambiar-password-usuario.component'),
   },
 
   {
     path: RUTAS.USUARIOS_SUPERVISOR,
-    title: 'Censo de supervisión',
+    title: 'menu.pagina.censo-de-supervision',
     loadComponent: () => import('src/app/pages/obreros/censo-supervisor/censo-supervisor.component'),
     canActivate: [RolesGuard],
     data: {
@@ -225,7 +225,7 @@ export const childRoutes: Routes = [
 
   {
     path: `${RUTAS.CONFIRMAR_REGISTRO}/:id`,
-    title: 'Confirmar registro',
+    title: 'menu.pagina.confirmar-registro',
     loadComponent: () =>
       import('src/app/pages/administracion/usuario/confirmacion-de-registro/confirmacion-de-registro.component'),
     // Se llega desde el registro de usuario: mismos roles que `usuarios/:id`.
@@ -249,7 +249,7 @@ export const childRoutes: Routes = [
     loadComponent: () => import('src/app/pages/administracion/reportes/reporte-general/reporte-general.component'),
     canActivate: [RolesGuard],
     path: RUTAS.REPORTE_GENERAL,
-    title: 'Reporte general del censo',
+    title: 'menu.pagina.reporte-general-del-censo',
     data: {
       role: [ROLES.ADMINISTRADOR, ROLES.ASISTENTE_OOTS],
     },
@@ -260,7 +260,7 @@ export const childRoutes: Routes = [
       import('src/app/pages/administracion/reportes/reporte-congregacion/reporte-congregacion.component'),
     canActivate: [RolesGuard],
     path: RUTAS.REPORTE_CONGREGACION,
-    title: 'Reporte por congregación',
+    title: 'menu.pagina.reporte-por-congregacion',
     data: {
       role: [ROLES.ADMINISTRADOR, ROLES.ASISTENTE_OOTS],
     },
@@ -273,20 +273,20 @@ export const childRoutes: Routes = [
       ),
     canActivate: [RolesGuard],
     path: RUTAS.DASHBOARD_SUPERVISION,
-    title: 'Panel de supervisión',
+    title: 'menu.pagina.panel-de-supervision',
     data: {
       role: [ROLES.ADMINISTRADOR],
     },
   },
   {
     path: RUTAS.NOTIFICACIONES,
-    title: 'Mis notificaciones',
+    title: 'menu.pagina.mis-notificaciones',
     loadComponent: () =>
       import('src/app/pages/notificaciones/notificaciones.component').then((m) => m.NotificacionesComponent),
   },
   {
     path: RUTAS.MINISTERIOS,
-    title: 'Ministerios',
+    title: 'menu.pagina.ministerios',
     component: MinisteriosComponent,
     canActivate: [RolesGuard],
     data: {
@@ -295,7 +295,7 @@ export const childRoutes: Routes = [
   },
   {
     path: `${RUTAS.MINISTERIOS}/:id`,
-    title: 'Configurar ministerio',
+    title: 'menu.pagina.configurar-ministerio',
     component: CrearMinisterioComponent,
     canActivate: [RolesGuard],
     resolve: { ministerio: MinisterioResolver },
@@ -304,7 +304,7 @@ export const childRoutes: Routes = [
 
   {
     path: RUTAS.PAISES,
-    title: 'Países',
+    title: 'menu.pagina.paises',
     component: PaisesComponent,
     canActivate: [RolesGuard],
     data: {
@@ -321,7 +321,7 @@ export const childRoutes: Routes = [
   },
   {
     path: `${RUTAS.PAISES}/:id`,
-    title: 'Configurar país',
+    title: 'menu.pagina.configurar-pais',
     component: CrearPaisComponent,
     canActivate: [RolesGuard],
     resolve: { divisas: DivisasResolver, obrero: ObreroResolver },
@@ -338,7 +338,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.CONGREGACIONES,
-    title: 'Congregaciones',
+    title: 'menu.pagina.congregaciones',
     component: CongregacionesComponent,
     canActivate: [RolesGuard],
     data: {
@@ -357,7 +357,7 @@ export const childRoutes: Routes = [
   },
   {
     path: `${RUTAS.CONGREGACIONES}/:id`,
-    title: 'Configurar congregación',
+    title: 'menu.pagina.configurar-congregacion',
     component: CrearCongregacionComponent,
     canActivate: [RolesGuard],
     data: {
@@ -376,7 +376,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.CAMPOS,
-    title: 'Campos',
+    title: 'menu.pagina.campos',
     component: CamposComponent,
     canActivate: [RolesGuard],
     data: {
@@ -395,7 +395,7 @@ export const childRoutes: Routes = [
   },
   {
     path: `${RUTAS.CAMPOS}/:id`,
-    title: 'Configurar campo',
+    title: 'menu.pagina.configurar-campo',
     component: CrearCampoComponent,
     canActivate: [RolesGuard],
     data: {
@@ -414,7 +414,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.MENSAJES_INFORMATIVOS,
-    title: 'Mensajes informativos',
+    title: 'menu.pagina.mensajes-informativos',
     component: MensajesInformativosComponent,
     canActivate: [RolesGuard],
     data: {
@@ -424,7 +424,7 @@ export const childRoutes: Routes = [
   },
   {
     path: `${RUTAS.MENSAJES_INFORMATIVOS}/:id`,
-    title: 'Configurar mensaje informativo',
+    title: 'menu.pagina.configurar-mensaje-informativo',
     component: CrearMensajeInformativoComponent,
     canActivate: [RolesGuard],
     data: {
@@ -434,7 +434,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.TIPO_DE_DOCUMENTO,
-    title: 'Tipos de documento',
+    title: 'menu.pagina.tipos-de-documento',
     component: TiposDeDocumentosComponent,
     canActivate: [RolesGuard],
     data: {
@@ -444,7 +444,7 @@ export const childRoutes: Routes = [
   },
   {
     path: `${RUTAS.TIPO_DE_DOCUMENTO}/:id`,
-    title: 'Configurar tipo de documento',
+    title: 'menu.pagina.configurar-tipo-de-documento',
     component: CrearTipoDocumentoComponent,
     canActivate: [RolesGuard],
     data: {
@@ -454,7 +454,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.CREAR_TIPO_ACTIVIDAD_ECONOMICA,
-    title: 'Tipos de actividad económica',
+    title: 'menu.pagina.tipos-de-actividad-economica',
     component: TipoActividadEconomicaComponent,
     canActivate: [RolesGuard],
     data: {
@@ -473,7 +473,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.INFORME_ACTIVIDAD_ECONOMICA,
-    title: 'Actividades económicas',
+    title: 'menu.pagina.actividades-economicas',
     component: ActividadEconomicaComponent,
     canActivate: [RolesGuard],
     data: {
@@ -493,7 +493,7 @@ export const childRoutes: Routes = [
   // Configuracion
   {
     path: RUTAS.OPCION_DE_TRANSPORTE,
-    title: 'Opciones de transporte',
+    title: 'menu.pagina.opciones-de-transporte',
     component: OpcionDeTransporteComponent,
     canActivate: [RolesGuard],
     data: {
@@ -502,7 +502,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.GENERO,
-    title: 'Géneros',
+    title: 'menu.pagina.generos',
     component: GeneroComponent,
     canActivate: [RolesGuard],
     data: {
@@ -511,7 +511,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.ESTADO_CIVIL,
-    title: 'Estados civiles',
+    title: 'menu.pagina.estados-civiles',
     component: EstadoCivilComponent,
     canActivate: [RolesGuard],
     data: {
@@ -520,7 +520,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.GRADO_ALCANZADO,
-    title: 'Grados académicos',
+    title: 'menu.pagina.grados-academicos',
     component: GradoAlcanzadoComponent,
     canActivate: [RolesGuard],
     data: {
@@ -529,7 +529,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.ROL_EN_CASA,
-    title: 'Roles en el hogar',
+    title: 'menu.pagina.roles-en-el-hogar',
     component: RolEnCasaComponent,
     canActivate: [RolesGuard],
     data: {
@@ -538,7 +538,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.CATEGORIA_PROFESION,
-    title: 'Categorías de profesión',
+    title: 'menu.pagina.categorias-de-profesion',
     component: CategoriaProfesionComponent,
     canActivate: [RolesGuard],
     data: {
@@ -547,7 +547,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.VOLUNTARIO,
-    title: 'Voluntariado',
+    title: 'menu.pagina.voluntariado',
     component: VoluntarioComponent,
     canActivate: [RolesGuard],
     data: {
@@ -556,7 +556,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.TIPO_DE_ESTUDIO,
-    title: 'Tipos de estudio',
+    title: 'menu.pagina.tipos-de-estudio',
     component: TipoDeEstudioComponent,
     canActivate: [RolesGuard],
     data: {
@@ -565,7 +565,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.RAZON_DE_SOLICITUD,
-    title: 'Razones de solicitud',
+    title: 'menu.pagina.razones-de-solicitud',
     component: RazonDeSolicitudComponent,
     canActivate: [RolesGuard],
     data: {
@@ -574,7 +574,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.PARENTESCO,
-    title: 'Parentescos',
+    title: 'menu.pagina.parentescos',
     component: ParentescoComponent,
     canActivate: [RolesGuard],
     data: {
@@ -584,7 +584,7 @@ export const childRoutes: Routes = [
 
   {
     path: RUTAS.GENERAR_QR,
-    title: 'Generar código QR',
+    title: 'menu.pagina.generar-codigo-qr',
     loadComponent: () => import('src/app/pages/accesosQr/qr-code-generator/qr-code-generator.component'),
     canActivate: [RolesGuard],
     data: {
@@ -594,7 +594,7 @@ export const childRoutes: Routes = [
 
   {
     path: RUTAS.LISTAR_ACCESOS_QR,
-    title: 'Historial de accesos QR',
+    title: 'menu.pagina.historial-de-accesos-qr',
     loadComponent: () => import('src/app/pages/accesosQr/listado-accesos-qr/listado-accesos-qr.component'),
     canActivate: [RolesGuard],
     data: {
@@ -604,7 +604,7 @@ export const childRoutes: Routes = [
 
   {
     path: RUTAS.GRUPO_GEMELOS,
-    title: 'Grupos de gemelos',
+    title: 'menu.pagina.grupos-de-gemelos',
     loadComponent: () => import('src/app/pages/administracion/grupoDeGemelos/grupo-gemelos/grupo-gemelos.component'),
     canActivate: [RolesGuard],
     data: {
@@ -614,7 +614,7 @@ export const childRoutes: Routes = [
 
   {
     path: RUTAS.VER_GRUPO_DE_GEMELOS,
-    title: 'Detalle del grupo de gemelos',
+    title: 'menu.pagina.detalle-del-grupo-de-gemelos',
     loadComponent: () =>
       import('src/app/pages/administracion/grupoDeGemelos/ver-grupo-de-gemelos/ver-grupo-de-gemelos.component'),
     canActivate: [RolesGuard],
@@ -626,7 +626,7 @@ export const childRoutes: Routes = [
   // Perfil - OPTIMIZADO: Usa un único resolver con caché en lugar de 13 resolvers individuales
   {
     path: `${RUTAS.PERFIL}/:id`,
-    title: 'Perfil de usuario',
+    title: 'menu.pagina.perfil-de-usuario',
     component: PerfilComponent,
     resolve: {
       perfilData: PerfilOptimizadoResolver,
@@ -635,7 +635,7 @@ export const childRoutes: Routes = [
   // Informes
   {
     path: RUTAS.CREAR_TIPO_ACTIVIDAD,
-    title: 'Tipos de actividad eclesiástica',
+    title: 'menu.pagina.tipos-de-actividad-eclesiastica',
     component: CrearActividadComponent,
     canActivate: [RolesGuard],
     data: {
@@ -645,7 +645,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.CREAR_CAMPO,
-    title: 'Crear campo',
+    title: 'menu.pagina.crear-campo',
     component: CrearCampoComponent,
     // Sin entrada de menú: mismos roles que `campos/:id` (mismo componente).
     canActivate: [RolesGuard],
@@ -664,7 +664,7 @@ export const childRoutes: Routes = [
 
   {
     path: RUTAS.CREAR_PAIS,
-    title: 'Crear país',
+    title: 'menu.pagina.crear-pais',
     component: CrearPaisComponent,
     // Sin entrada de menú: mismos roles que `paises/:id` (mismo componente).
     canActivate: [RolesGuard],
@@ -680,7 +680,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.CREAR_ESTATUS,
-    title: 'Estados de informe',
+    title: 'menu.pagina.estados-de-informe',
     component: CrearStatusComponent,
     canActivate: [RolesGuard],
     data: {
@@ -689,7 +689,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.INFORME_ACTIVIDADES_ECLESIASTICAS,
-    title: 'Informe de actividades eclesiásticas',
+    title: 'menu.pagina.informe-de-actividades-eclesiasticas',
     component: InformeActividadesComponent,
     canActivate: [RolesGuard],
     data: {
@@ -698,7 +698,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.INFORME_DIEZMOS,
-    title: 'Informe de diezmos',
+    title: 'menu.pagina.informe-de-diezmos',
     component: InformeDiezmosComponent,
     canActivate: [RolesGuard],
     data: {
@@ -707,7 +707,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.INFORME_LOGROS,
-    title: 'Informe de logros',
+    title: 'menu.pagina.informe-de-logros',
     component: InformeLogrosComponent,
     canActivate: [RolesGuard],
     data: {
@@ -716,7 +716,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.METAS,
-    title: 'Informe de metas',
+    title: 'menu.pagina.informe-de-metas',
     component: InformeMetasComponent,
     canActivate: [RolesGuard],
     data: {
@@ -725,7 +725,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.INFORME_VISITAS,
-    title: 'Informe de visitas',
+    title: 'menu.pagina.informe-de-visitas',
     component: InformeVisitasComponent,
     canActivate: [RolesGuard],
     data: {
@@ -734,7 +734,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.SITUACION_VISITA,
-    title: 'Situaciones de visita',
+    title: 'menu.pagina.situaciones-de-visita',
     component: InformeSituacionVisitaComponent,
     canActivate: [RolesGuard],
     data: {
@@ -743,7 +743,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.INFORME_ASPECTO_ESPIRITUAL,
-    title: 'Informe del aspecto espiritual',
+    title: 'menu.pagina.informe-del-aspecto-espiritual',
     component: InformeAspectoEspiritualComponent,
     canActivate: [RolesGuard],
     data: {
@@ -752,7 +752,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.ASUNTO_PENDIENTE,
-    title: 'Asuntos pendientes',
+    title: 'menu.pagina.asuntos-pendientes',
     component: InformeAsuntoPendienteComponent,
     canActivate: [RolesGuard],
     data: {
@@ -762,7 +762,7 @@ export const childRoutes: Routes = [
   // informes pagina principal
   {
     path: RUTAS.INFORME,
-    title: 'Informe de congregación',
+    title: 'menu.pagina.informe-de-congregacion',
     component: InformeComponent,
     canActivate: [RolesGuard],
     data: {
@@ -771,7 +771,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.VER_INFORME,
-    title: 'Consultar informe',
+    title: 'menu.pagina.consultar-informe',
     component: VerInformeComponent,
     canActivate: [RolesGuard],
     data: {
@@ -780,7 +780,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.MIS_INFORMES,
-    title: 'Mis informes anteriores',
+    title: 'menu.pagina.mis-informes-anteriores',
     loadComponent: () =>
       import('src/app/pages/informes/mis-informes/mis-informes.component').then((m) => m.MisInformesComponent),
     canActivate: [RolesGuard],
@@ -791,7 +791,7 @@ export const childRoutes: Routes = [
   },
   {
     path: `${RUTAS.VER_INFORME}/:id`,
-    title: 'Detalle del informe',
+    title: 'menu.pagina.detalle-del-informe',
     component: VerInformeComponent,
     // Unión de las entradas que enlazan aquí: informe propio, mis informes, ver informes del país y dashboards.
     canActivate: [RolesGuard],
@@ -810,7 +810,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.VER_INFORMES_PAIS,
-    title: 'Informes del país',
+    title: 'menu.pagina.informes-del-pais',
     component: VerInformesPaisComponent,
     canActivate: [RolesGuard],
     resolve: {
@@ -825,7 +825,7 @@ export const childRoutes: Routes = [
   },
   {
     path: `${RUTAS.SOLICITUD_MULTIMEDIA}/:id`,
-    title: 'Solicitud de acceso a servicios en línea',
+    title: 'menu.pagina.solicitud-de-acceso-a-servicios-en-linea',
     component: CrearSolicitudMultimediaComponent,
     // Unión de las dos entradas "Nueva Solicitud" (menús Multimedia y Multimedia LIVE).
     canActivate: [RolesGuard],
@@ -853,7 +853,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.SOLICITUDES_MULTIMEDIA,
-    title: 'Solicitudes de acceso',
+    title: 'menu.pagina.solicitudes-de-acceso',
     component: SolicitudMultimediaComponent,
     // Entrada del menú Multimedia más APROBADOR MULTIMEDIA, que llega desde sus notificaciones de solicitudes.
     canActivate: [RolesGuard],
@@ -868,7 +868,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.SOLICITUDES_MULTIMEDIA_PENDIENTES,
-    title: 'Solicitudes de acceso pendientes',
+    title: 'menu.pagina.solicitudes-de-acceso-pendientes',
     component: SolicitudesPendienteComponent,
     canActivate: [RolesGuard],
     data: {
@@ -888,7 +888,7 @@ export const childRoutes: Routes = [
   },
   {
     path: `${RUTAS.EVENTOS}/:id`,
-    title: 'Configurar evento multimedia',
+    title: 'menu.pagina.configurar-evento-multimedia',
     component: ConfigurarEventosComponent,
     canActivate: [RolesGuard],
     data: {
@@ -897,7 +897,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.EVENTOS,
-    title: 'Eventos multimedia',
+    title: 'menu.pagina.eventos-multimedia',
     component: EventosBibliotecaComponent,
     canActivate: [RolesGuard],
     data: {
@@ -906,7 +906,7 @@ export const childRoutes: Routes = [
   },
   {
     path: `${RUTAS.CONFIGURAR_SERVICIOS_Y_VIGILIAS}/:id`,
-    title: 'Editar servicio o vigilia',
+    title: 'menu.pagina.editar-servicio-o-vigilia',
     component: ConfigurarEventosComponent,
     canActivate: [RolesGuard],
     data: {
@@ -915,7 +915,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.CONFIGURAR_SERVICIOS_Y_VIGILIAS,
-    title: 'Configurar servicios y vigilias',
+    title: 'menu.pagina.configurar-servicios-y-vigilias',
     component: ConfigurarEventosComponent,
     canActivate: [RolesGuard],
     data: {
@@ -924,7 +924,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.BIBLIOTECA_SERVICIOS,
-    title: 'Biblioteca de servicios',
+    title: 'menu.pagina.biblioteca-de-servicios',
     component: ServiciosComponent,
     canActivate: [RolesGuard],
     data: {
@@ -944,7 +944,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.AGREGAR_BIBLIOTECA,
-    title: 'Agregar a la biblioteca',
+    title: 'menu.pagina.agregar-a-la-biblioteca',
     component: AgregarBibliotecaComponent,
     canActivate: [RolesGuard],
     data: {
@@ -955,7 +955,7 @@ export const childRoutes: Routes = [
 
   {
     path: RUTAS.EVENTOS_EN_VIVO,
-    title: 'Eventos en vivo',
+    title: 'menu.pagina.eventos-en-vivo',
     component: EventosEnVivoComponent,
     canActivate: [RolesGuard],
     data: {
@@ -972,7 +972,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.DASHBOARD_OBRERO,
-    title: 'Panel del obrero',
+    title: 'menu.pagina.panel-del-obrero',
     loadComponent: () =>
       import('src/app/pages/dashboard-obrero/dashboard-obrero.component').then((m) => m.DashboardObreroComponent),
     canActivate: [RolesGuard],
@@ -991,7 +991,7 @@ export const childRoutes: Routes = [
   },
   {
     path: RUTAS.DASHBOARD_INFORMES_OBRERO,
-    title: 'Panel de informes de la congregación',
+    title: 'menu.pagina.panel-de-informes-de-la-congregacion',
     loadComponent: () =>
       import(
         'src/app/pages/administracion/reportes/dashboard-supervision/dashboard-supervision.component'

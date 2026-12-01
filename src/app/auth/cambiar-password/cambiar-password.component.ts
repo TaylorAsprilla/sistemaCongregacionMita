@@ -12,19 +12,22 @@ import { RUTAS } from 'src/app/routes/menu-items';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
 import Swal from 'sweetalert2';
 import { quitarEtiquetasHtml } from 'src/app/core/utils/escapar-html';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { SelectorIdiomaComponent } from 'src/app/shared/selector-idioma/selector-idioma.component';
 
 @Component({
   selector: 'app-cambiar-password',
   templateUrl: './cambiar-password.component.html',
   styleUrls: ['./cambiar-password.component.scss'],
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, RouterLink],
+  imports: [FormsModule, ReactiveFormsModule, RouterLink, TranslocoPipe, SelectorIdiomaComponent],
 })
 export default class CambiarPasswordComponent implements OnInit {
   private router = inject(Router);
   private formBuilder = inject(FormBuilder);
   private usuarioservice = inject(UsuarioService);
   private activatedRouter = inject(ActivatedRoute);
+  private transloco = inject(TranslocoService);
 
   passwordForm: FormGroup;
   formSubmitted: boolean = false;
@@ -84,7 +87,9 @@ export default class CambiarPasswordComponent implements OnInit {
           Swal.fire({
             title: 'CMAR LIVE',
             icon: 'warning',
+            // Mensaje del servidor: se muestra tal cual.
             text: respuesta?.msg ?? '',
+            confirmButtonText: this.transloco.translate('comun.boton.aceptar'),
           }).then((result) => {
             if (result.isConfirmed) {
               this.router.navigateByUrl(`${RUTAS.LOGIN}`);
@@ -96,7 +101,8 @@ export default class CambiarPasswordComponent implements OnInit {
             title: 'CMAR LIVE',
             icon: 'warning',
             // El mensaje del servidor puede traer etiquetas: se muestra como texto plano.
-            text: quitarEtiquetasHtml(err?.error?.msg) || 'Ocurrió un error. Por favor, intente nuevamente.',
+            text: quitarEtiquetasHtml(err?.error?.msg) || this.transloco.translate('comun.error.generico'),
+            confirmButtonText: this.transloco.translate('comun.boton.aceptar'),
           }).then((result) => {
             if (result.isConfirmed) {
               this.router.navigateByUrl(`${RUTAS.LOGIN}`);

@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/app/core/utils/sondeo-visible.spec.ts",
+    "src/app/core/utils/token-sesion.spec.ts",
+    "src/app/core/services/session-monitor.service.sesiones.spec.ts",
+    "src/app/components/active-sessions-viewer/active-sessions-viewer.component.spec.ts",
+    "src/app/components/active-sessions-viewer/active-sessions-viewer-foto.spec.ts",
+    "src/app/components/sessions-statistics/sessions-statistics.component.spec.ts",
+    "src/app/pages/sesiones-activas/sesiones-activas.component.spec.ts",
+    "src/app/components/servicios-en-vivo/servicios-en-vivo-sesiones.spec.ts",
+    "src/app/components/servicios-en-vivo/servicios-en-vivo.component.spec.ts",
+    "src/**/*.d.ts"
+  ]
+}

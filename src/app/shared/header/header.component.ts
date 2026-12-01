@@ -14,6 +14,8 @@ import { NumeroMitaPipe } from 'src/app/pipes/numeroMita/numero-mita.pipe';
 import { AvatarUsuarioComponent } from '../avatar-usuario/avatar-usuario.component';
 import { FotoPerfilDialogoService } from 'src/app/core/services/foto-perfil-dialogo.service';
 import { NotificacionesCampanaComponent } from '../notificaciones-campana/notificaciones-campana.component';
+import { SelectorIdiomaComponent } from '../selector-idioma/selector-idioma.component';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 declare var $: any;
 
@@ -22,7 +24,20 @@ declare var $: any;
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
   standalone: true,
-  imports: [FormsModule, NgbDropdown, NgbDropdownToggle, NgbDropdownMenu, RouterLink, PermisosDirective, RolUsuarioComponent, NumeroMitaPipe, AvatarUsuarioComponent, NotificacionesCampanaComponent],
+  imports: [
+    FormsModule,
+    NgbDropdown,
+    NgbDropdownToggle,
+    NgbDropdownMenu,
+    RouterLink,
+    PermisosDirective,
+    RolUsuarioComponent,
+    NumeroMitaPipe,
+    AvatarUsuarioComponent,
+    NotificacionesCampanaComponent,
+    SelectorIdiomaComponent,
+    TranslocoPipe,
+  ],
 })
 export class HeaderComponent implements OnInit {
   private usuarioService = inject(UsuarioService);
