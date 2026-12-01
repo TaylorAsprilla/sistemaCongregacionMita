@@ -258,3 +258,66 @@
     }
   }
 }
+
+// ========== SECCIONES: TODO EL SISTEMA / PÁGINA VISIBLE ==========
+.stats-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #1e293b;
+
+  i {
+    color: #667eea;
+  }
+}
+
+.stats-pagina {
+  margin-top: 2rem;
+}
+
+// Aviso visible: estas cifras no son de todo el sistema
+.stats-nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #b6d4fe;
+  border-radius: 8px;
+  background: #e7f1ff;
+  color: #084298;
+  font-size: 0.875rem;
+
+  i {
+    margin-top: 0.2rem;
+  }
+}
+
+.stats-grid-pagina {
+  grid-template-columns: repeat(6, 1fr) !important;
+
+  @media (max-width: 1400px) {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+.chart-alcance {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+// Los gráficos tienen un ancho fijo: en pantallas estrechas se desplazan dentro de su tarjeta
+@media (max-width: 576px) {
+  .chart-container {
+    overflow-x: auto;
+    justify-content: flex-start !important;
+  }
+}
