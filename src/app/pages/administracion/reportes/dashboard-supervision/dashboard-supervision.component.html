@@ -85,27 +85,6 @@
       }
 
       @if (resumen(); as r) {
-        @if (r.contexto.coberturaTemporal; as cobertura) {
-          <div class="alert alert-info" role="status">
-            <strong>Cobertura desde el tercer trimestre de 2026 (julio–septiembre).</strong>
-            {{ cobertura.mensaje }}
-            Los informes abiertos contienen datos provisionales. “—” significa sin información registrada,
-            no cero actividad. La asistencia acumulada cuenta participaciones, no personas únicas.
-          </div>
-        }
-        @if (r.contexto.integridad; as integridad) {
-          @if (integridad.informesSinAmbitoHistorico || integridad.informesSinAmbitoComparacion) {
-            <div class="alert alert-warning" role="status">
-              <strong>Histórico pendiente de conciliación.</strong>
-              Hay {{ integridad.informesSinAmbitoPeriodo }} informe(s) sin Congregación identificada en el periodo seleccionado,
-              {{ integridad.informesSinAmbitoComparacion }} en el de comparación y
-              {{ integridad.informesSinAmbitoHistorico }} en el rango histórico mostrado.
-              Son conteos globales: no se pueden asignar al filtro geográfico sin revisar cada informe.
-              Esos registros no se incluyen en los indicadores ni en las gráficas; los datos mostrados pueden ser parciales.
-              Una Congregación sin informe identificado no necesariamente tiene una entrega pendiente.
-            </div>
-          }
-        }
         <!-- Resumen ejecutivo -->
         <section class="mb-3" aria-labelledby="tituloCobertura" [hidden]="pestana() === 'informes' || r.contexto.coberturaTemporal?.sinCobertura || r.contexto.integridad?.informesSinAmbitoPeriodo">
           <h2 id="tituloCobertura" class="visually-hidden">Cobertura de informes</h2>
