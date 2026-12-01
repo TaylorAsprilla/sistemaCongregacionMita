@@ -6,13 +6,17 @@ import { EntregaPais } from 'src/app/core/interfaces/dashboard-supervision.inter
 type OrdenEntrega = 'PORCENTAJE_DESC' | 'PORCENTAJE_ASC' | 'NOMBRE' | 'TOTAL';
 
 interface Segmento {
-  clave: 'entregados' | 'enElaboracion' | 'pendientes' | 'sinObrero';
+  clave: 'entregados' | 'enElaboracion' | 'pendientes';
   etiqueta: string;
   clase: string;
 }
 
 /**
  * Barras apiladas (100 %) por país con el estado del informe trimestral de sus Congregaciones Ciudad.
+ *
+ * Solo se muestran las congregaciones con obrero a cargo: las que no tienen obrero no pueden
+ * entregar informe y no aportan a este indicador. Un país sin ninguna congregación con obrero
+ * no aparece.
  */
 @Component({
   selector: 'app-entrega-paises',
@@ -29,7 +33,6 @@ export class EntregaPaisesComponent {
     { clave: 'entregados', etiqueta: 'Entregado', clase: 'seg-entregado' },
     { clave: 'enElaboracion', etiqueta: 'En elaboración', clase: 'seg-elaboracion' },
     { clave: 'pendientes', etiqueta: 'Pendiente', clase: 'seg-pendiente' },
-    { clave: 'sinObrero', etiqueta: 'Sin obrero', clase: 'seg-sin-obrero' },
   ];
 
   readonly ordenes: { valor: OrdenEntrega; etiqueta: string }[] = [
@@ -41,17 +44,20 @@ export class EntregaPaisesComponent {
 
   orden = signal<OrdenEntrega>('PORCENTAJE_DESC');
 
+  /** Países con al menos una Congregación Ciudad con obrero a cargo. */
+  private paisesConObrero = computed(() => this.paises().filter((p) => this.esperadas(p) > 0));
+
   filas = computed(() => {
-    const lista = [...this.paises()];
+    const lista = [...this.paisesConObrero()];
     const pct = (p: EntregaPais) => p.porcentajeConInforme ?? -1;
     const nombre = (a: EntregaPais, b: EntregaPais) => a.pais.localeCompare(b.pais, 'es');
     switch (this.orden()) {
       case 'PORCENTAJE_DESC':
-        return lista.sort((a, b) => pct(b) - pct(a) || b.total - a.total || nombre(a, b));
+        return lista.sort((a, b) => pct(b) - pct(a) || this.esperadas(b) - this.esperadas(a) || nombre(a, b));
       case 'PORCENTAJE_ASC':
-        return lista.sort((a, b) => pct(a) - pct(b) || b.total - a.total || nombre(a, b));
+        return lista.sort((a, b) => pct(a) - pct(b) || this.esperadas(b) - this.esperadas(a) || nombre(a, b));
       case 'TOTAL':
-        return lista.sort((a, b) => b.total - a.total || nombre(a, b));
+        return lista.sort((a, b) => this.esperadas(b) - this.esperadas(a) || nombre(a, b));
       default:
         return lista.sort(nombre);
     }
@@ -68,7 +74,7 @@ export class EntregaPaisesComponent {
       sinObrero: 0,
       porcentajeConInforme: null,
     };
-    for (const p of this.paises()) {
+    for (const p of this.paisesConObrero()) {
       t.total += p.total;
       t.entregados += p.entregados;
       t.enElaboracion += p.enElaboracion;
@@ -81,15 +87,17 @@ export class EntregaPaisesComponent {
   });
 
   ancho(p: EntregaPais, s: Segmento): number {
-    return p.total > 0 ? (p[s.clave] / p.total) * 100 : 0;
+    const base = this.esperadas(p);
+    return base > 0 ? (p[s.clave] / base) * 100 : 0;
   }
 
   conInforme(p: EntregaPais): number {
     return p.entregados + p.enElaboracion;
   }
 
+  /** Congregaciones Ciudad con obrero a cargo: las únicas que se muestran. */
   esperadas(p: EntregaPais): number {
-    return p.total - p.sinObrero;
+    return p.total - (p.sinObrero ?? 0);
   }
 
   descripcion(p: EntregaPais): string {

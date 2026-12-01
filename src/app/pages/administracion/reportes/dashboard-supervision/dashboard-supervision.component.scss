@@ -13,6 +13,12 @@ $azul: #1976d2;
   }
 }
 
+/* El tema global pinta de blanco todos los iconos `i.fas` (style.scss): en las pestañas,
+   con fondo claro, quedaban invisibles. */
+.pestanas-supervision .nav-link i {
+  color: $azul;
+}
+
 .supervision {
   max-width: 1600px;
   font-family: "Segoe UI", Arial, sans-serif;
