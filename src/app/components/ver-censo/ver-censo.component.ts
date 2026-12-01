@@ -39,6 +39,7 @@ import { environment } from 'src/environments/environment';
 import { AvatarUsuarioComponent } from 'src/app/shared/avatar-usuario/avatar-usuario.component';
 import { FotoPerfilService } from 'src/app/core/services/foto-perfil.service';
 import { esFotoGestionada, iniciales } from 'src/app/core/utils/foto-perfil';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-ver-censo',
@@ -645,7 +646,7 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
         // Con foto se muestra la fotografía circular; sin ella, las iniciales (igual que el avatar global).
         ...(fotoUrl
           ? { imageUrl: fotoUrl, imageWidth: 110, imageHeight: 110, imageAlt: `Fotografía de ${nombre}` }
-          : { iconHtml: `<span class="swal-iniciales">${this.escaparHtml(iniciales(nombre))}</span>` }),
+          : { iconHtml: `<span class="swal-iniciales">${escaparHtml(iniciales(nombre))}</span>` }),
         customClass: { image: 'swal-foto-usuario', icon: 'border-0' },
         text: `${nombre}`,
         html: ` <table class="table table-hover text-start">
@@ -659,109 +660,109 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
                   <tbody>
                   <tr>
                       <td class="col-md-5"># Mita:</td>
-                      <td class="col-md-7">${numeroMita}</td>
+                      <td class="col-md-7">${escaparHtml(numeroMita)}</td>
                     </tr>
                     <tr>
                       <td class="col-md-5">Nombre:</td>
-                      <td class="col-md-7">${nombre}</td>
+                      <td class="col-md-7">${escaparHtml(nombre)}</td>
                     </tr>
                     <tr>
                       <td class="col-md-5">Apodo:</td>
-                      <td class="col-md-7">${apodo}</td>
+                      <td class="col-md-7">${escaparHtml(apodo)}</td>
                     </tr>
                     <tr>
                       <td class="col-md-5">Email:</td>
                       <td class="col-md-7">
-                      ${email}
+                      ${escaparHtml(email)}
                       </td>
                     </tr>
                     <tr>
                     <td class="col-md-5">Género:</td>
-                      <td class="col-md-7">${genero}</td>
+                      <td class="col-md-7">${escaparHtml(genero)}</td>
                     </tr>
                      <tr>
                       <td class="col-md-5">Estado Civil:</td>
-                      <td class="col-md-7">${estadoCivil}</td>
+                      <td class="col-md-7">${escaparHtml(estadoCivil)}</td>
                     </tr>
                     <tr>
                       <td class="col-md-5">País de Nacimiento:</td>
-                      <td class="col-md-7">${nacionalidad}</td>
+                      <td class="col-md-7">${escaparHtml(nacionalidad)}</td>
                     </tr>
                     <tr>
                       <td class="col-md-5">Rol en Casa:</td>
-                      <td class="col-md-7">${rolEnCasa}</td>
+                      <td class="col-md-7">${escaparHtml(rolEnCasa)}</td>
                     </tr>
                     <tr>
                       <td class="col-md-5">Celular:</td>
-                      <td class="col-md-7">${celular}</td>
+                      <td class="col-md-7">${escaparHtml(celular)}</td>
                     </tr>
                      <tr>
                       <td class="col-md-5">Teléfono de la Casa:</td>
-                      <td class="col-md-7">${telefonoCasa}</td>
+                      <td class="col-md-7">${escaparHtml(telefonoCasa)}</td>
                     </tr>
                      <tr>
                       <td class="col-md-5">Dirección de Residencia:</td>
-                      <td class="col-md-7">${direccion}</td>
+                      <td class="col-md-7">${escaparHtml(direccion)}</td>
                     </tr>
                      <tr>
                       <td class="col-md-5">Dirección Postal:</td>
-                      <td class="col-md-7">${direccionPostal}</td>
+                      <td class="col-md-7">${escaparHtml(direccionPostal)}</td>
                     </tr>
                      <tr>
                       <td class="col-md-5">¿Cuál es el grado académico más alto alcanzado?:</td>
-                      <td class="col-md-7">${gradoAcademico}</td>
+                      <td class="col-md-7">${escaparHtml(gradoAcademico)}</td>
                     </tr>
                      <tr>
                       <td class="col-md-5">Profesión y/o Ocupación:</td>
-                      <td class="col-md-7">${ocupacion}</td>
+                      <td class="col-md-7">${escaparHtml(ocupacion)}</td>
                     </tr>
                       <tr>
                       <td class="col-md-5">Especialización de empleo:</td>
-                      <td class="col-md-7">${especializacionEmpleo}</td>
+                      <td class="col-md-7">${escaparHtml(especializacionEmpleo)}</td>
                     </tr>
                     <tr>
                       <td class="col-md-5">Informacion eclesiástica:</td>
-                      <td class="col-md-7">${tipoMiembro}</td>
+                      <td class="col-md-7">${escaparHtml(tipoMiembro)}</td>
                     </tr>
                      <tr>
                       <td class="col-md-5">Es Joven:</td>
-                      <td class="col-md-7">${esjoven}</td>
+                      <td class="col-md-7">${escaparHtml(esjoven)}</td>
                     </tr>
                     <tr>
                       <td class="col-md-5">Ministerios:</td>
-                      <td class="col-md-7">${ministerio}</td>
+                      <td class="col-md-7">${escaparHtml(ministerio)}</td>
                     </tr>
                     <tr>
                       <td class="col-md-5">Voluntariados:</td>
-                      <td class="col-md-7">${voluntario}</td>
+                      <td class="col-md-7">${escaparHtml(voluntario)}</td>
                     </tr>
                     <tr>
                       <td class="col-md-5">Congregación País:</td>
-                      <td class="col-md-7">${congregacionPais}</td>
+                      <td class="col-md-7">${escaparHtml(congregacionPais)}</td>
                     </tr>
                     <tr>
                       <td class="col-md-5">Congregación Ciudad:</td>
-                      <td class="col-md-7">${congreacionCiudad}</td>
+                      <td class="col-md-7">${escaparHtml(congreacionCiudad)}</td>
                     </tr>
                     <tr>
                       <td class="col-md-5">Congregación Campo:</td>
-                      <td class="col-md-7">${congregacionCampo}</td>
+                      <td class="col-md-7">${escaparHtml(congregacionCampo)}</td>
                     </tr>
                     <tr>
                       <td class="col-md-5">Año que conoció la iglesia:</td>
-                      <td class="col-md-7">${anoConocimiento}</td>
+                      <td class="col-md-7">${escaparHtml(anoConocimiento)}</td>
                     </tr>
                     <tr>
                       <td class="col-md-5">Tipo de Documento:</td>
-                      <td class="col-md-7">${tipoDeDocumento}</td>
+                      <td class="col-md-7">${escaparHtml(tipoDeDocumento)}</td>
                     </tr>
                     <tr>
                       <td class="col-md-5">Número de Documento:</td>
-                      <td class="col-md-7">${numeroDocumento}</td>
+                      <td class="col-md-7">${escaparHtml(numeroDocumento)}</td>
                     </tr>
                      <tr>
                       <td class="col-md-5">Fecha de Nacimiento:</td>
-                      <td class="col-md-7">${fechaDeNacimiento}</td>
+                      <td class="col-md-7">${escaparHtml(fechaDeNacimiento)}</td>
                     </tr>
                   </tbody>
                 </table>`,
@@ -781,10 +782,6 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
     return this.fotoPerfilService.resolverUrl(id, foto);
   }
 
-  private escaparHtml(texto: string): string {
-    return texto.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
-  }
-
   transferirUsuarioHandler(id: number): void {
     Swal.fire({
       title: 'Transferir Feligrés',
@@ -794,7 +791,7 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
           <select id="swalPais" class="form-select">
             <option value="">Seleccione País</option>
             <option value="${CONGREGACION_ID.SIN_CONGREGACION_PAIS}">Sin Congregación País</option>
-            ${this.paises.map((pais) => `<option value="${pais.id}">${pais.pais}</option>`).join('')}
+            ${this.paises.map((pais) => `<option value="${pais.id}">${escaparHtml(pais.pais)}</option>`).join('')}
           </select>
         </div>
         <div class="form-group mb-3">
@@ -828,7 +825,7 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
             <option value="${CONGREGACION_ID.SIN_CONGREGACION_CIUDAD}">Sin Congregación Ciudad</option>
           `;
           congregacionesFiltradas.forEach((c) => {
-            congregacionSelect.innerHTML += `<option value="${c.id}">${c.congregacion}</option>`;
+            congregacionSelect.innerHTML += `<option value="${c.id}">${escaparHtml(c.congregacion)}</option>`;
           });
           campoSelect.innerHTML = `
             <option value="">Seleccione Campo</option>
@@ -845,7 +842,7 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
             <option value="${CONGREGACION_ID.SIN_CONGREGACION_CAMPO}">Sin Campo</option>
           `;
           camposFiltrados.forEach((c) => {
-            campoSelect.innerHTML += `<option value="${c.id}">${c.campo}</option>`;
+            campoSelect.innerHTML += `<option value="${c.id}">${escaparHtml(c.campo)}</option>`;
           });
         });
       },

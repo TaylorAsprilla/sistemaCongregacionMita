@@ -19,6 +19,7 @@ import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { CongregacionService } from 'src/app/services/congregacion/congregacion.service';
 import { AvatarUsuarioComponent } from 'src/app/shared/avatar-usuario/avatar-usuario.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-campos',
@@ -109,7 +110,11 @@ export class CamposComponent implements OnInit {
     }).then((result) => {
       if (result.isConfirmed) {
         this.campoService.eliminarCampo(campo).subscribe((campoEliminado) => {
-          Swal.fire('¡Deshabilitado!', `El campo ${campo.campo} fue deshabilitado correctamente`, 'success');
+          Swal.fire(
+            '¡Deshabilitado!',
+            `El campo ${escaparHtml(campo.campo)} fue deshabilitado correctamente`,
+            'success',
+          );
 
           this.cargarCampos();
         });
@@ -130,7 +135,7 @@ export class CamposComponent implements OnInit {
     }).then((result) => {
       if (result.isConfirmed) {
         this.campoService.activarCampo(campo).subscribe((campoActivo) => {
-          Swal.fire('¡Activado!', `El campo ${campo.campo} fue activado correctamente`, 'success');
+          Swal.fire('¡Activado!', `El campo ${escaparHtml(campo.campo)} fue activado correctamente`, 'success');
 
           this.cargarCampos();
         });

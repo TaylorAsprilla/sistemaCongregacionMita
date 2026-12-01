@@ -16,6 +16,7 @@ import { ESTADO_SOLICITUD_MULTIMEDIA_ENUM } from 'src/app/core/enums/solicitudMu
 import { AccesoMultimediaService } from 'src/app/services/acceso-multimedia/acceso-multimedia.service';
 import { denegarSolicitudMultimediaInterface } from 'src/app/core/models/solicitud-multimedia.model';
 import { generate } from 'generate-password-browser';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-solicitud-multimedia',
@@ -71,7 +72,7 @@ export class SolicitudMultimediaComponent implements OnInit, OnDestroy {
 
     Swal.fire({
       title: 'CMAR LIVE',
-      html: `Desea crear acceso a CMAR LIVE al usuario <b>${nombreCompleto}</b>`,
+      html: `Desea crear acceso a CMAR LIVE al usuario <b>${escaparHtml(nombreCompleto)}</b>`,
       showCancelButton: true,
       confirmButtonText: 'Sí',
       cancelButtonText: 'Cancelar',
@@ -82,11 +83,11 @@ export class SolicitudMultimediaComponent implements OnInit, OnDestroy {
     }).then(async (result) => {
       if (result.isConfirmed) {
         const { value: formValues } = await Swal.fire({
-          title: `Credenciales para ${nombreCompleto}`,
+          title: `Credenciales para ${escaparHtml(nombreCompleto)}`,
           html: `
               <div class="form-group">
                 <label class="input-group obligatorio">Login:</label>
-                <input type="text" id="login" name="login" class="form-control" value="${loginDefault}" required />
+                <input type="text" id="login" name="login" class="form-control" value="${escaparHtml(loginDefault)}" required />
               </div>
               <div class="form-group">
                 <label class="input-group obligatorio">Tiempo de aprobación:</label>
@@ -135,14 +136,16 @@ export class SolicitudMultimediaComponent implements OnInit, OnDestroy {
               if (!!errores) {
                 Object.entries(errores).forEach(([key, value]) => {
                   if (typeof value === 'object' && value !== null && 'msg' in value) {
-                    listaErrores.push('° ' + (value as { msg: string })['msg'] + '<br>');
+                    listaErrores.push('° ' + escaparHtml((value as { msg: string })['msg']) + '<br>');
                   }
                 });
               }
 
               Swal.fire({
                 icon: 'error',
-                html: listaErrores.join('') ? `${listaErrores.join('')}` : error.error.msg,
+                html: listaErrores.join('')
+                  ? `${listaErrores.join('')}`
+                  : escaparHtml(error?.error?.msg ?? 'Ocurrió un error. Por favor, intente nuevamente.'),
               });
             }
           );
@@ -163,7 +166,7 @@ export class SolicitudMultimediaComponent implements OnInit, OnDestroy {
       cancelButtonText: 'Cancelar',
       icon: 'question',
       html: `
-        <p>¿Está seguro de que desea denegar el acceso a CMAR LIVE al usuario <b>${nombre}</b>?</p>
+        <p>¿Está seguro de que desea denegar el acceso a CMAR LIVE al usuario <b>${escaparHtml(nombre)}</b>?</p>
         <p><small>Ingrese a continuación el motivo de la negación. Este será enviado al usuario por correo electrónico.</small></p>
         <textarea id="motivo" class="swal2-textarea" placeholder="Escriba aquí el motivo de la negación"></textarea>
       `,
@@ -187,8 +190,8 @@ export class SolicitudMultimediaComponent implements OnInit, OnDestroy {
             title: 'Solicitud Denegada - CMAR LIVE',
             icon: 'warning',
             html: `
-              <p>La solicitud de acceso a CMAR LIVE del usuario <b>${nombre}</b> ha sido denegada.</p>
-              <p><b>Motivo:</b> ${motivo}</p>
+              <p>La solicitud de acceso a CMAR LIVE del usuario <b>${escaparHtml(nombre)}</b> ha sido denegada.</p>
+              <p><b>Motivo:</b> ${escaparHtml(motivo)}</p>
             `,
           });
           this.cargarTodasLasSolicitudes();
@@ -207,7 +210,7 @@ export class SolicitudMultimediaComponent implements OnInit, OnDestroy {
       cancelButtonText: 'Cancelar',
       showCloseButton: true,
       icon: 'question',
-      html: `Desea eliminar la solicitud de acceso a CMAR LIVE del usuario ${nombre}`,
+      html: `Desea eliminar la solicitud de acceso a CMAR LIVE del usuario ${escaparHtml(nombre)}`,
     }).then((result) => {
       if (result.isConfirmed) {
         this.solicitudMultimediaService
@@ -232,7 +235,7 @@ export class SolicitudMultimediaComponent implements OnInit, OnDestroy {
 
     Swal.fire({
       title: 'CMAR LIVE',
-      html: `Desea extender el acceso a CMAR LIVE al usuario <b>${nombreCompleto}</b>`,
+      html: `Desea extender el acceso a CMAR LIVE al usuario <b>${escaparHtml(nombreCompleto)}</b>`,
       showCancelButton: true,
       confirmButtonText: 'Sí',
       cancelButtonText: 'Cancelar',
@@ -243,11 +246,11 @@ export class SolicitudMultimediaComponent implements OnInit, OnDestroy {
     }).then(async (result) => {
       if (result.isConfirmed) {
         const { value: formValues } = await Swal.fire({
-          title: `Extender acceso a ${nombreCompleto}`,
+          title: `Extender acceso a ${escaparHtml(nombreCompleto)}`,
           html: `
           <div class="form-group">
             <label class="input-group obligatorio">Login:</label>
-            <input type="text" id="login" name="login" class="form-control" value="${loginDefault}" required />
+            <input type="text" id="login" name="login" class="form-control" value="${escaparHtml(loginDefault)}" required />
           </div>
           <div class="form-group">
             <label class="input-group obligatorio">Tiempo de aprobación a partir de hoy:</b></label>
@@ -297,14 +300,16 @@ export class SolicitudMultimediaComponent implements OnInit, OnDestroy {
                   if (typeof value === 'object' && value !== null && 'msg' in value) {
                     const msg = (value as { msg: string })['msg'];
                     if (!listaErrores.includes(msg)) {
-                      listaErrores.push('° ' + msg + '<br>');
+                      listaErrores.push('° ' + escaparHtml(msg) + '<br>');
                     }
                   }
                 });
               }
               Swal.fire({
                 icon: 'error',
-                html: listaErrores.length > 0 ? listaErrores.join('') : error?.error?.msg || 'Error desconocido',
+                html: listaErrores.length > 0
+                  ? listaErrores.join('')
+                  : escaparHtml(error?.error?.msg || 'Error desconocido'),
               });
             },
           });
@@ -341,7 +346,7 @@ export class SolicitudMultimediaComponent implements OnInit, OnDestroy {
     Swal.fire({
       title: 'Error',
       icon: 'error',
-      html: `Ocurrió un error al cargar las solicitudes de acceso a CMAR LIVE. <br> ${error.error.msg}`,
+      html: `Ocurrió un error al cargar las solicitudes de acceso a CMAR LIVE. <br> ${escaparHtml(error?.error?.msg)}`,
     });
   }
 }

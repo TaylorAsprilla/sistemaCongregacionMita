@@ -10,6 +10,7 @@ import { CurrencyPipe } from '@angular/common';
 import { MESES, MesItem, getNombreMes, obtenerMesesTrimestreActual } from 'src/app/core/constants/meses.constant';
 import Swal from 'sweetalert2';
 import { ContextoInformeComponent } from 'src/app/components/contexto-informe/contexto-informe.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-informe-diezmos',
@@ -180,7 +181,7 @@ export class InformeDiezmosComponent implements OnInit, OnDestroy {
 
     if (errores) {
       Object.entries(errores).forEach(([key, value]) => {
-        listaErrores.push('° ' + value['msg'] + '<br>');
+        listaErrores.push('° ' + escaparHtml(value['msg']) + '<br>');
       });
     }
 
@@ -190,7 +191,7 @@ export class InformeDiezmosComponent implements OnInit, OnDestroy {
       html:
         listaErrores.length > 0
           ? listaErrores.join('')
-          : error.error?.msg || 'Ocurrió un error al procesar la solicitud',
+          : escaparHtml(error.error?.msg || 'Ocurrió un error al procesar la solicitud'),
     });
   }
 

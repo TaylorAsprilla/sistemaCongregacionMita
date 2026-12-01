@@ -7,6 +7,7 @@ import { GeneroService } from 'src/app/services/genero/genero.service';
 import Swal from 'sweetalert2';
 
 import { CargandoInformacionComponent } from '../../../components/cargando-informacion/cargando-informacion.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-genero',
@@ -64,7 +65,11 @@ export class GeneroComponent implements OnInit, OnDestroy {
       };
       this.generoService.actualizarGenero(data).subscribe(
         (generoActivo: GeneroModel) => {
-          Swal.fire('Actualizado!', `El género <b>${generoNombre}</b> se actualizó correctamente`, 'success');
+          Swal.fire(
+            'Actualizado!',
+            `El género <b>${escaparHtml(generoNombre)}</b> se actualizó correctamente`,
+            'success',
+          );
 
           this.cargarGeneros();
         },
@@ -74,7 +79,7 @@ export class GeneroComponent implements OnInit, OnDestroy {
           Swal.fire({
             title: 'Error al actualizar voluntariado',
             icon: 'error',
-            html: `${errores?.msg}`,
+            text: errores?.msg ?? 'Ocurrió un error. Por favor, intente nuevamente.',
           });
         }
       );
@@ -94,7 +99,11 @@ export class GeneroComponent implements OnInit, OnDestroy {
     }).then((result) => {
       if (result.isConfirmed) {
         this.generoService.eliminarGenero(genero).subscribe(() => {
-          Swal.fire('¡Deshabilitado!', `El género ${genero.genero} fue deshabilitado correctamente`, 'success');
+          Swal.fire(
+            '¡Deshabilitado!',
+            `El género ${escaparHtml(genero.genero)} fue deshabilitado correctamente`,
+            'success',
+          );
 
           this.cargarGeneros();
         });
@@ -115,7 +124,7 @@ export class GeneroComponent implements OnInit, OnDestroy {
     }).then((result) => {
       if (result.isConfirmed) {
         this.generoService.activarGenero(genero).subscribe((generoActivo: GeneroModel) => {
-          Swal.fire('¡Activado!', `El género ${genero.genero} fue activado correctamente`, 'success');
+          Swal.fire('¡Activado!', `El género ${escaparHtml(genero.genero)} fue activado correctamente`, 'success');
 
           this.cargarGeneros();
         });
@@ -134,11 +143,11 @@ export class GeneroComponent implements OnInit, OnDestroy {
 
     if (genero) {
       this.generoService.crearGenero(genero).subscribe((generoActivo: GeneroModel) => {
-        Swal.fire('Creado!', `El Género ${genero.tipoTransporte} fue creado correctamente`, 'success');
+        Swal.fire('Creado!', `El Género ${escaparHtml(genero.tipoTransporte)} fue creado correctamente`, 'success');
 
         this.cargarGeneros();
       });
-      Swal.fire(`${genero} Creado!`);
+      Swal.fire(`${escaparHtml(genero)} Creado!`);
     }
   }
 }

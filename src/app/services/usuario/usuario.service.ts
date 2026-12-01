@@ -1,6 +1,6 @@
 import Swal from 'sweetalert2';
 import { HttpClient } from '@angular/common/http';
-import { EventEmitter, Injectable, inject } from '@angular/core';
+import { Injectable, Injector, NgZone, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
@@ -23,6 +23,8 @@ import { configuracion } from 'src/environments/config/configuration';
 import { CongregacionTransferirFeligresInterface } from 'src/app/core/interfaces/congregacion.interface';
 import { SessionMonitorService } from 'src/app/core/services/session-monitor.service';
 import { ROLES } from 'src/app/routes/menu-items';
+import { NotificacionService } from 'src/app/core/services/notificacion.service';
+import { FotoPerfilService } from 'src/app/core/services/foto-perfil.service';
 
 const base_url = environment.base_url;
 @Injectable({
@@ -32,21 +34,31 @@ export class UsuarioService {
   private httpClient = inject(HttpClient);
   private router = inject(Router);
   private sessionMonitor = inject(SessionMonitorService);
+  private ngZone = inject(NgZone);
+  // Inyección diferida: NotificacionService y FotoPerfilService dependen de este servicio.
+  private injector = inject(Injector);
 
   public usuario: UsuarioModel;
   public idUsuario: number;
   public multimediaCongregacion: MultimediaCongregacionModel;
   public nombreQR: string;
 
-  private inactiveTimeout: any;
-  public timeRemaining: EventEmitter<number> = new EventEmitter<number>();
+  private inactiveTimeout: ReturnType<typeof setTimeout> | null = null;
+  private ultimaReprogramacion = 0;
+  /** La actividad del usuario reprograma el temporizador como mucho una vez en este intervalo. */
+  private readonly INTERVALO_REPROGRAMACION_MS = 5000;
   private readonly INACTIVE_TIMEOUT_MS: number = configuracion.inactividad.INACTIVE_TIMEOUT_MS;
   private readonly timerModal: number = configuracion.inactividad.TIMER_MODEL;
 
   constructor() {
     this.resetInactiveTimer();
-    window.addEventListener('mousemove', () => this.resetInactiveTimer());
-    window.addEventListener('keypress', () => this.resetInactiveTimer());
+
+    // Fuera de la zona de Angular: mover el ratón o teclear no debe disparar detección de cambios.
+    this.ngZone.runOutsideAngular(() => {
+      const registrarActividad = () => this.registrarActividad();
+      window.addEventListener('mousemove', registrarActividad, { passive: true });
+      window.addEventListener('keypress', registrarActividad, { passive: true });
+    });
   }
 
   get token(): string {
@@ -82,7 +94,7 @@ export class UsuarioService {
   }
 
   get role() {
-    return this.usuario.usuarioPermiso.map((permiso) => {
+    return (this.usuario?.usuarioPermiso ?? []).map((permiso) => {
       return permiso.permiso;
     });
   }
@@ -107,26 +119,28 @@ export class UsuarioService {
     };
   }
 
+  /** Actividad del usuario (ratón o teclado): reprograma el temporizador con limitación de frecuencia. */
+  private registrarActividad(): void {
+    if (Date.now() - this.ultimaReprogramacion < this.INTERVALO_REPROGRAMACION_MS) {
+      return;
+    }
+    this.resetInactiveTimer();
+  }
+
   resetInactiveTimer(): void {
+    this.ultimaReprogramacion = Date.now();
+
     if (this.inactiveTimeout !== null) {
       clearTimeout(this.inactiveTimeout);
     }
-    this.inactiveTimeout = setTimeout(() => {
-      this.showSessionExpirationAlert(); // Llama a la función en lugar de pasarla como referencia
-    }, this.INACTIVE_TIMEOUT_MS);
 
-    this.startCountdown();
-  }
-
-  startCountdown(): void {
-    let remainingTime = this.INACTIVE_TIMEOUT_MS;
-    const countdownInterval = setInterval(() => {
-      remainingTime -= 1000;
-      if (remainingTime <= 0) {
-        clearInterval(countdownInterval);
-      }
-      this.timeRemaining.emit(remainingTime);
-    }, 1000);
+    // Un único temporizador pendiente, creado fuera de la zona; el aviso sí se muestra dentro de ella.
+    this.ngZone.runOutsideAngular(() => {
+      this.inactiveTimeout = setTimeout(() => {
+        this.inactiveTimeout = null;
+        this.ngZone.run(() => this.showSessionExpirationAlert());
+      }, this.INACTIVE_TIMEOUT_MS);
+    });
   }
 
   showSessionExpirationAlert(): void {
@@ -207,7 +221,22 @@ export class UsuarioService {
     localStorage.removeItem('permissions');
     sessionStorage.removeItem('isQRLogin');
     sessionStorage.clear();
-    this.router.navigateByUrl('/login');
+    // El estado en memoria se limpia al terminar la navegación para no dejar sin datos a la pantalla saliente.
+    this.router.navigateByUrl('/login').finally(() => this.limpiarEstadoSesion());
+  }
+
+  /**
+   * Limpia el estado en memoria de la sesión (usuario, congregación, datos QR, notificaciones y caché de
+   * fotografías). Lo usan todos los caminos de cierre de sesión. No toca localStorage ni sessionStorage.
+   */
+  limpiarEstadoSesion(): void {
+    this.usuario = null;
+    this.multimediaCongregacion = null;
+    this.nombreQR = '';
+    this.idUsuario = null;
+
+    this.injector.get(NotificacionService).reiniciar();
+    this.injector.get(FotoPerfilService).limpiarCache();
   }
 
   /**
@@ -265,6 +294,8 @@ export class UsuarioService {
 
             const nombre = sessionStorage.getItem('nombre') || '';
             this.nombreQR = nombre;
+            // Una sesión QR nunca tiene usuario: no conservar el de una sesión anterior.
+            this.usuario = null;
 
             this.multimediaCongregacion = new MultimediaCongregacionModel(
               id,

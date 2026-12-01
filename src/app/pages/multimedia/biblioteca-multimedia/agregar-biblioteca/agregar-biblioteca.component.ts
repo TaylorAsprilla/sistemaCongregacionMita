@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { LinkEventoModel, TIPOEVENTO_ID } from 'src/app/core/models/link-evento.model';
 import { LinkEventosService } from 'src/app/services/link-eventos/link-eventos.service';
 import Swal from 'sweetalert2';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-agregar-biblioteca',
@@ -143,7 +144,11 @@ export class AgregarBibliotecaComponent implements OnInit, OnDestroy {
       if (result.isConfirmed) {
         this.linkEventosService.eliminarEvento(evento).subscribe({
           next: () => {
-            Swal.fire('¡Eliminado!', `El evento "${evento.titulo}" fue eliminado correctamente`, 'success');
+            Swal.fire(
+              '¡Eliminado!',
+              `El evento "${escaparHtml(evento.titulo)}" fue eliminado correctamente`,
+              'success',
+            );
             this.cargarEventos();
           },
           error: () => Swal.fire('Error', 'No se pudo eliminar el evento', 'error'),

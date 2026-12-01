@@ -5,6 +5,7 @@ import Swal from 'sweetalert2';
 import { UserSessionService } from 'src/app/services/user-session/user-session.service';
 import { UserSessionInterface, UserSessionDisplayInterface } from 'src/app/core/interfaces/user-session.interface';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 /**
  * Componente para mostrar y gestionar el historial de sesiones del usuario.
@@ -87,8 +88,8 @@ export class HistorialSesionesComponent implements OnInit, OnDestroy {
       title: '¿Cerrar esta sesión?',
       html: `
         <p>Se cerrará la sesión iniciada desde:</p>
-        <p><strong>${sesion.dispositivo}</strong></p>
-        <p>${sesion.ubicacion}</p>
+        <p><strong>${escaparHtml(sesion.dispositivo)}</strong></p>
+        <p>${escaparHtml(sesion.ubicacion)}</p>
       `,
       icon: 'question',
       showCancelButton: true,

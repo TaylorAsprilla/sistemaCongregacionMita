@@ -1,4 +1,4 @@
-import { Injectable, inject, OnDestroy } from '@angular/core';
+import { Injectable, Injector, inject, OnDestroy } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { interval, Observable, Subscription } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
@@ -8,6 +8,8 @@ import { RUTAS } from 'src/app/routes/menu-items';
 import Swal from 'sweetalert2';
 import { ActiveSessionsResponse } from 'src/app/core/interfaces/active-sessions.interface';
 import { SKIP_LOADING } from '../interceptors/loading/loading.interceptor';
+import { escaparHtml } from '../utils/escapar-html';
+import { UsuarioService } from 'src/app/services/usuario/usuario.service';
 
 const base_url = environment.base_url;
 
@@ -30,6 +32,8 @@ const base_url = environment.base_url;
 export class SessionMonitorService implements OnDestroy {
   private httpClient = inject(HttpClient);
   private router = inject(Router);
+  // Inyección diferida: UsuarioService depende de este servicio.
+  private injector = inject(Injector);
 
   private monitoringSubscription: Subscription | null = null;
   private isMonitoring: boolean = false;
@@ -164,19 +168,19 @@ export class SessionMonitorService implements OnDestroy {
       title: '🔒 Sesión Cerrada',
       html: `
         <div style="text-align: left;">
-          <p><strong>${mensaje}</strong></p>
+          <p><strong>${escaparHtml(mensaje)}</strong></p>
           <br>
 
           <!-- Ubicación -->
           <div style="background: #f8f9fa; padding: 12px; border-radius: 6px; border-left: 4px solid #667eea; margin-bottom: 12px;">
             <p style="margin: 0;"><strong>📍 Nueva ubicación:</strong></p>
-            <p style="margin: 4px 0; color: #495057;">${ubicacionCompleta}</p>
+            <p style="margin: 4px 0; color: #495057;">${escaparHtml(ubicacionCompleta)}</p>
           </div>
 
           <!-- Dispositivo -->
           <div style="background: #f8f9fa; padding: 12px; border-radius: 6px; border-left: 4px solid #764ba2; margin-bottom: 12px;">
             <p style="margin: 0;"><strong>${iconoDispositivo} Dispositivo:</strong></p>
-            <p style="margin: 4px 0; color: #495057;">${navegador} en ${sistemaOperativo}</p>
+            <p style="margin: 4px 0; color: #495057;">${escaparHtml(navegador)} en ${escaparHtml(sistemaOperativo)}</p>
           </div>
 
           ${
@@ -185,7 +189,7 @@ export class SessionMonitorService implements OnDestroy {
           <!-- Información adicional -->
           <div style="background: #fff3cd; padding: 10px; border-radius: 6px; margin-bottom: 12px;">
             <p style="margin: 0; font-size: 0.85em; color: #856404;">
-              <strong>IP:</strong> ${ip}${isp ? ` (${isp})` : ''}
+              <strong>IP:</strong> ${escaparHtml(ip)}${isp ? ` (${escaparHtml(isp)})` : ''}
             </p>
           </div>
           `
@@ -209,7 +213,7 @@ export class SessionMonitorService implements OnDestroy {
       localStorage.removeItem('menu');
       localStorage.removeItem('permissions');
       sessionStorage.clear();
-      this.router.navigateByUrl('/login');
+      this.router.navigateByUrl('/login').finally(() => this.injector.get(UsuarioService).limpiarEstadoSesion());
     });
   }
 

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
 
+import { permisosDeSesion, tienePermiso } from 'src/app/core/utils/permisos.utils';
 import { RUTAS } from 'src/app/routes/menu-items';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
 
@@ -16,20 +17,13 @@ export class RolesGuard {
   }
 
   checkUserLogin(route: ActivatedRouteSnapshot): boolean {
-    let tienePermiso = false;
-    const permisos = this.usuarioService.role;
-    for (let [index, permiso] of route.data['role'].entries()) {
-      const permisosUsuario = permisos.find((permisoAEncontrar: string) => permiso.toUpperCase() === permisoAEncontrar);
+    // Misma regla que PermisosDirective: las sesiones de congregación o QR no tienen `usuario`.
+    const permisos = permisosDeSesion(this.usuarioService.usuario, this.usuarioService.multimediaCongregacion);
+    const autorizado = tienePermiso(permisos, route.data?.['role'] ?? []);
 
-      if (permisosUsuario) {
-        tienePermiso = true;
-        break;
-      }
-    }
-
-    if (!tienePermiso) {
+    if (!autorizado) {
       this.router.navigateByUrl(`${RUTAS.SISTEMA}/${RUTAS.INICIO}`);
     }
-    return tienePermiso;
+    return autorizado;
   }
 }

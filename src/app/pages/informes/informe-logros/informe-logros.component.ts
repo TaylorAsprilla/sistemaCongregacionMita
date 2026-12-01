@@ -11,6 +11,7 @@ import { LocalDatePipe } from 'src/app/pipes/localDate/local-date.pipe';
 import { obtenerFechaInicialPeriodoInforme, obtenerFechasPeriodoInforme } from 'src/app/core/utils/periodo-informe';
 import Swal from 'sweetalert2';
 import { ContextoInformeComponent } from 'src/app/components/contexto-informe/contexto-informe.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-informe-logros',
@@ -210,7 +211,7 @@ export class InformeLogrosComponent implements OnInit {
     }
 
     const listaErrores = Object.values(errores)
-      .map((value) => `° ${value.msg}`)
+      .map((value) => `° ${escaparHtml(value.msg)}`)
       .join('<br>');
 
     Swal.fire({

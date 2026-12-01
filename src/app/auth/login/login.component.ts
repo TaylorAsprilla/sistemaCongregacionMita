@@ -11,6 +11,7 @@ import { SessionMonitorService } from 'src/app/core/services/session-monitor.ser
 import Swal from 'sweetalert2';
 import { NgClass } from '@angular/common';
 import { DatosQrLogin } from 'src/app/core/interfaces/usuario.interface';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-login',
@@ -163,11 +164,15 @@ export default class LoginComponent implements OnInit, OnDestroy {
     const sesionesHTML = sesiones
       .map((sesion: any) => {
         const dispositivo = sesion.device?.tipoDispositivo || 'desconocido';
-        const ubicacion = `${sesion.sessionLocation?.ciudad || 'Desconocida'}, ${sesion.sessionLocation?.pais || 'Desconocido'}`;
+        const ubicacion = escaparHtml(
+          `${sesion.sessionLocation?.ciudad || 'Desconocida'}, ${sesion.sessionLocation?.pais || 'Desconocido'}`,
+        );
+        const navegador = escaparHtml(sesion.device?.navegador || 'Navegador');
+        const sistemaOperativo = escaparHtml(sesion.device?.so || 'SO desconocido');
         const icono = dispositivo === 'mobile' ? '📱' : dispositivo === 'tablet' ? '📲' : '💻';
         return `
           <div style="text-align: left; padding: 8px; margin: 4px 0; background: #f8f9fa; border-left: 3px solid #667eea; border-radius: 4px;">
-            ${icono} <strong>${sesion.device?.navegador || 'Navegador'}</strong> - ${sesion.device?.so || 'SO desconocido'}<br>
+            ${icono} <strong>${navegador}</strong> - ${sistemaOperativo}<br>
             <small style="color: #6c757d;">📍 ${ubicacion}</small>
           </div>
         `;
@@ -245,7 +250,7 @@ export default class LoginComponent implements OnInit, OnDestroy {
         this.router.navigateByUrl(`${RUTAS.SISTEMA}/${RUTAS.INICIO}`);
       },
       (err) => {
-        Swal.fire({ icon: 'error', html: `${err.error.msg}` });
+        Swal.fire({ icon: 'error', text: err?.error?.msg ?? 'Ocurrió un error. Por favor, intente nuevamente.' });
         this.isLoginFormSubmitted = false;
       },
     );
@@ -321,7 +326,7 @@ export default class LoginComponent implements OnInit, OnDestroy {
     if (!mostrarUbicacion) {
       Swal.fire({
         position: 'bottom-end',
-        html: mensajeBienvenida,
+        text: mensajeBienvenida,
         showConfirmButton: false,
         timer: 1500,
       });
@@ -339,12 +344,12 @@ export default class LoginComponent implements OnInit, OnDestroy {
         Swal.fire({
           position: 'top-end',
           icon: 'success',
-          title: mensajeBienvenida,
+          title: escaparHtml(mensajeBienvenida),
           html: `
             <div class="text-start">
               <small class="text-muted">
-                <i class="fas fa-map-marker-alt me-2"></i>${ubicacion}<br>
-                <i class="fas fa-laptop me-2"></i>${dispositivo}
+                <i class="fas fa-map-marker-alt me-2"></i>${escaparHtml(ubicacion)}<br>
+                <i class="fas fa-laptop me-2"></i>${escaparHtml(dispositivo)}
               </small>
             </div>
           `,
@@ -358,7 +363,7 @@ export default class LoginComponent implements OnInit, OnDestroy {
         console.warn('No se pudo obtener la ubicación de la sesión:', error);
         Swal.fire({
           position: 'bottom-end',
-          html: mensajeBienvenida,
+          text: mensajeBienvenida,
           showConfirmButton: false,
           timer: 1500,
         });

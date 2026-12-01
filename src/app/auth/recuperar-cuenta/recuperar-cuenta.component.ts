@@ -36,7 +36,7 @@ export default class RecuperarCuentaComponent implements OnInit {
         Swal.fire({
           title: 'CMAR LIVE',
           icon: 'warning',
-          html: `${respuesta.msg}`,
+          text: respuesta?.msg ?? '',
         }).then((result) => {
           if (result.isConfirmed) {
             this.router.navigateByUrl(`${RUTAS.LOGIN}`);
@@ -45,11 +45,11 @@ export default class RecuperarCuentaComponent implements OnInit {
       },
 
       (error) => {
-        let errores = error.error.msg;
+        let errores = error?.error?.msg;
 
         Swal.fire({
           icon: 'info',
-          html: `${errores}`,
+          text: errores ?? 'Ocurrió un error. Por favor, intente nuevamente.',
         });
       }
     );

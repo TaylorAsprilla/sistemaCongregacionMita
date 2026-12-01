@@ -19,6 +19,7 @@ import { ExportarExcelService } from 'src/app/services/exportar-excel/exportar-e
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AvatarUsuarioComponent } from 'src/app/shared/avatar-usuario/avatar-usuario.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-paises',
@@ -121,7 +122,7 @@ export class PaisesComponent implements OnInit, OnDestroy {
     }).then((result) => {
       if (result.isConfirmed) {
         this.paisService.eliminarPais(pais).subscribe(() => {
-          Swal.fire('¡Deshabilitado!', `El país ${pais.pais} fue deshabilitado correctamente`, 'success');
+          Swal.fire('¡Deshabilitado!', `El país ${escaparHtml(pais.pais)} fue deshabilitado correctamente`, 'success');
 
           this.cargarPaises();
         });
@@ -142,7 +143,7 @@ export class PaisesComponent implements OnInit, OnDestroy {
     }).then((result) => {
       if (result.isConfirmed) {
         this.paisService.activarPais(pais).subscribe((paisActivo: CongregacionPaisModel) => {
-          Swal.fire('¡Activado!', `El país ${pais.pais} fue activado correctamente`, 'success');
+          Swal.fire('¡Activado!', `El país ${escaparHtml(pais.pais)} fue activado correctamente`, 'success');
 
           this.cargarPaises();
         });

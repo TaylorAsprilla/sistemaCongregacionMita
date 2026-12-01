@@ -13,6 +13,7 @@ import Swal from 'sweetalert2';
 import { ContextoInformeComponent } from 'src/app/components/contexto-informe/contexto-informe.component';
 import { LocalDatePipe } from 'src/app/pipes/localDate/local-date.pipe';
 import { obtenerFechaInicialPeriodoInforme, obtenerFechasPeriodoInforme } from 'src/app/core/utils/periodo-informe';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-informes-actividades',
@@ -200,7 +201,7 @@ export class InformeActividadesComponent implements OnInit, OnDestroy {
 
     if (errores) {
       Object.entries(errores).forEach(([key, value]) => {
-        listaErrores.push('° ' + value['msg'] + '<br>');
+        listaErrores.push('° ' + escaparHtml(value['msg']) + '<br>');
       });
     }
 

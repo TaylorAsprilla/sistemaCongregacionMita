@@ -12,6 +12,7 @@ import { InformeService } from 'src/app/services/informe/informe.service';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
 import Swal from 'sweetalert2';
 import { ContextoInformeComponent } from 'src/app/components/contexto-informe/contexto-informe.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-informe-aspecto-espiritual',
@@ -197,7 +198,7 @@ export class InformeAspectoEspiritualComponent implements OnInit {
       Swal.fire({ title: titulo, text: mensajeExtra || 'Ocurrió un error inesperado', icon: 'error' });
       return;
     }
-    const lista = Object.values(errores).map((e) => `° ${e.msg}<br>`);
+    const lista = Object.values(errores).map((e) => `° ${escaparHtml(e.msg)}<br>`);
     Swal.fire({ title: titulo, icon: 'error', html: lista.join('') });
   }
 }

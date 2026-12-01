@@ -6,6 +6,7 @@ import { EstatusModel } from 'src/app/core/models/estatus.model';
 import { RUTAS } from 'src/app/routes/menu-items';
 import { EstatusService } from 'src/app/services/estatus/estatus.service';
 import Swal from 'sweetalert2';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-crear-status',
@@ -44,7 +45,7 @@ export class CrearStatusComponent implements OnInit {
 
     this.estatusService.crearEstatus(estatusNuevo).subscribe(
       (estatusCreado: any) => {
-        Swal.fire('El estatus fue creado', `${estatusCreado.tipoStatusCreado.status}`, 'success');
+        Swal.fire('El estatus fue creado', `${escaparHtml(estatusCreado.tipoStatusCreado.status)}`, 'success');
         this.resetFormulario();
         this.cargarListaEstatus();
       },
@@ -53,7 +54,7 @@ export class CrearStatusComponent implements OnInit {
         const listaErrores: string[] = [];
 
         Object.entries(errores).forEach(([key, value]) => {
-          listaErrores.push('° ' + value['msg'] + '<br>');
+          listaErrores.push('° ' + escaparHtml(value['msg']) + '<br>');
         });
 
         Swal.fire({

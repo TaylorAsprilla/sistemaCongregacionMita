@@ -6,6 +6,7 @@ import { RolCasaService } from 'src/app/services/rol-casa/rol-casa.service';
 import Swal from 'sweetalert2';
 
 import { CargandoInformacionComponent } from '../../../components/cargando-informacion/cargando-informacion.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-rol-en-casa',
@@ -62,7 +63,11 @@ export class RolEnCasaComponent implements OnInit, OnDestroy {
       };
       this.rolCasaService.actualizarRolCasa(data).subscribe(
         (rolCasaActivo: RolCasaModel) => {
-          Swal.fire('Actualizado!', `El Rol en Casa ${rolCasaNombre.rolCasa} se actualizó correctamente`, 'success');
+          Swal.fire(
+            'Actualizado!',
+            `El Rol en Casa ${escaparHtml(rolCasaNombre.rolCasa)} se actualizó correctamente`,
+            'success',
+          );
           this.cargarRolCasas();
         },
         (error) => {
@@ -71,7 +76,7 @@ export class RolEnCasaComponent implements OnInit, OnDestroy {
           Swal.fire({
             title: 'Error al actualizar',
             icon: 'error',
-            html: `${errores?.msg}`,
+            text: errores?.msg ?? 'Ocurrió un error. Por favor, intente nuevamente.',
           });
         }
       );
@@ -91,7 +96,11 @@ export class RolEnCasaComponent implements OnInit, OnDestroy {
     }).then((result) => {
       if (result.isConfirmed) {
         this.rolCasaService.eliminarRolCasa(rolCasa).subscribe((rolCasaEliminado: RolCasaModel) => {
-          Swal.fire('¡Deshabilitado!', `El género ${rolCasa.rolCasa} fue deshabilitado correctamente`, 'success');
+          Swal.fire(
+            '¡Deshabilitado!',
+            `El género ${escaparHtml(rolCasa.rolCasa)} fue deshabilitado correctamente`,
+            'success',
+          );
 
           this.cargarRolCasas();
         });
@@ -112,7 +121,7 @@ export class RolEnCasaComponent implements OnInit, OnDestroy {
     }).then((result) => {
       if (result.isConfirmed) {
         this.rolCasaService.activarRolCasa(rolCasa).subscribe((rolCasaActivo: RolCasaModel) => {
-          Swal.fire('¡Activado!', `El género ${rolCasa.rolCasa} fue activado correctamente`, 'success');
+          Swal.fire('¡Activado!', `El género ${escaparHtml(rolCasa.rolCasa)} fue activado correctamente`, 'success');
 
           this.cargarRolCasas();
         });
@@ -131,7 +140,11 @@ export class RolEnCasaComponent implements OnInit, OnDestroy {
 
     if (rolCasa) {
       this.rolCasaService.crearRolCasa(rolCasa).subscribe((rolCasaActivo: RolCasaModel) => {
-        Swal.fire('Creado!', `El Rol en Casa ${rolCasa.tipoTransporte} fue creado correctamente`, 'success');
+        Swal.fire(
+          'Creado!',
+          `El Rol en Casa ${escaparHtml(rolCasa.tipoTransporte)} fue creado correctamente`,
+          'success',
+        );
 
         this.cargarRolCasas();
       });

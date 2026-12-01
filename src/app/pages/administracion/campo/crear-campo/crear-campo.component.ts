@@ -8,6 +8,7 @@ import { UsuarioModel } from 'src/app/core/models/usuario.model';
 import { RUTAS } from 'src/app/routes/menu-items';
 import { CampoService } from 'src/app/services/campo/campo.service';
 import Swal from 'sweetalert2';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-crear-campo',
@@ -86,7 +87,7 @@ export class CrearCampoComponent implements OnInit, OnDestroy {
           Swal.fire({
             title: 'Campo Actualizado',
             icon: 'success',
-            html: `El campo ${campo.campoActualizado.campo} se actualizó correctamente`,
+            html: `El campo ${escaparHtml(campo.campoActualizado.campo)} se actualizó correctamente`,
           });
           this.resetFormulario();
           this.cargarCampos();
@@ -94,7 +95,7 @@ export class CrearCampoComponent implements OnInit, OnDestroy {
         error: (error) => {
           const errores = error.error.errors;
           const listaErrores = Object.values(errores)
-            .map((err: any) => `° ${err.msg}<br>`)
+            .map((err: any) => `° ${escaparHtml(err.msg)}<br>`)
             .join('');
           Swal.fire({
             title: 'Error al actualizar campo',
@@ -109,7 +110,7 @@ export class CrearCampoComponent implements OnInit, OnDestroy {
           Swal.fire({
             title: 'Campo Creado',
             icon: 'success',
-            html: `El campo ${campoCreado.campo.campo} se creó correctamente`,
+            html: `El campo ${escaparHtml(campoCreado.campo.campo)} se creó correctamente`,
           });
           this.resetFormulario();
           this.cargarCampos();
@@ -117,7 +118,7 @@ export class CrearCampoComponent implements OnInit, OnDestroy {
         error: (error) => {
           const errores = error.error.errors;
           const listaErrores = Object.values(errores)
-            .map((err: any) => `° ${err.msg}<br>`)
+            .map((err: any) => `° ${escaparHtml(err.msg)}<br>`)
             .join('');
           Swal.fire({
             title: 'Error al crear campo',
@@ -144,7 +145,7 @@ export class CrearCampoComponent implements OnInit, OnDestroy {
           const listaErrores: string[] = [];
 
           Object.entries(errores).forEach(([key, value]) => {
-            listaErrores.push('° ' + value['msg'] + '<br>');
+            listaErrores.push('° ' + escaparHtml(value['msg']) + '<br>');
           });
 
           Swal.fire({

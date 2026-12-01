@@ -1,8 +1,7 @@
 import { Directive, Input, OnInit, TemplateRef, ViewContainerRef, inject } from '@angular/core';
 import { MultimediaCongregacionModel } from 'src/app/core/models/acceso-multimedia.model';
-import { PermisoModel } from 'src/app/core/models/permisos.model';
 import { UsuarioModel } from 'src/app/core/models/usuario.model';
-import { ROLES } from 'src/app/routes/menu-items';
+import { permisosDeSesion, tienePermiso } from 'src/app/core/utils/permisos.utils';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
 
 @Directive({
@@ -42,33 +41,7 @@ export class PermisosDirective implements OnInit {
   }
 
   private validarPermisos(): boolean {
-    let tienePermiso = false;
-
-    if (this.usuario || this.multimediaCongregacion) {
-      for (let [index, permiso] of this.permisos.entries()) {
-        //TODO Solo tienen permiso Multimedia los que solicitaron acceso a CMAR.live
-        if (!this.usuario?.usuarioPermiso && permiso === ROLES.MULTIMEDIA) {
-          tienePermiso = true;
-
-          break;
-        } else {
-          // Normalizar ambos strings: uppercase y trim
-          const permisoNormalizado = permiso.toUpperCase().trim();
-
-          const permisosUsuario = this.usuario?.usuarioPermiso.find((permisosUsuario: PermisoModel) => {
-            const permisoUsuarioNormalizado = permisosUsuario.permiso.toUpperCase().trim();
-
-            return permisoUsuarioNormalizado === permisoNormalizado;
-          });
-
-          if (permisosUsuario) {
-            tienePermiso = true;
-
-            break;
-          }
-        }
-      }
-    }
-    return tienePermiso;
+    // Regla compartida con RolesGuard (ver core/utils/permisos.utils.ts).
+    return tienePermiso(permisosDeSesion(this.usuario, this.multimediaCongregacion), this.permisos);
   }
 }

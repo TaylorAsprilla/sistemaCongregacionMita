@@ -14,6 +14,7 @@ import { LocalDatePipe } from 'src/app/pipes/localDate/local-date.pipe';
 import { obtenerFechaInicialPeriodoInforme, obtenerFechasPeriodoInforme } from 'src/app/core/utils/periodo-informe';
 import Swal from 'sweetalert2';
 import { ContextoInformeComponent } from 'src/app/components/contexto-informe/contexto-informe.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-actividad-economica',
@@ -130,14 +131,16 @@ export class ActividadEconomicaComponent implements OnInit, OnDestroy {
 
         if (errores) {
           Object.entries(errores).forEach(([key, value]) => {
-            listaErrores.push('° ' + value['msg'] + '<br>');
+            listaErrores.push('° ' + escaparHtml(value['msg']) + '<br>');
           });
         }
 
         Swal.fire({
           title: 'Error al crear la Actividad Económica',
           icon: 'error',
-          html: listaErrores.length > 0 ? `${listaErrores.join('')}` : error.error?.msg || 'Ocurrió un error',
+          html: listaErrores.length > 0
+            ? `${listaErrores.join('')}`
+            : escaparHtml(error.error?.msg || 'Ocurrió un error'),
         });
       },
     );

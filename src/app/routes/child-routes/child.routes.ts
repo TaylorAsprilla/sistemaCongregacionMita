@@ -71,7 +71,22 @@ import { SolicitudesPendienteComponent } from 'src/app/pages/multimedia/solicitu
 import { PerfilOptimizadoResolver } from 'src/app/resolvers/perfil-optimizado/perfil-optimizado.resolver';
 import { SesionesActivasComponent } from 'src/app/pages/sesiones-activas/sesiones-activas.component';
 
+// Roles tomados de las entradas de `menu-items.ts` (fuente de verdad) que se repiten en varias rutas.
+const ROLES_CONFIGURACION = [ROLES.ADMINISTRADOR, ROLES.ASISTENTE_OOTS];
+const ROLES_CONFIGURACION_INFORMES = [ROLES.ADMINISTRADOR, ROLES.SUPERVISOR, ROLES.SUPERVISOR_LOCAL, ROLES.OBRERO_PAIS];
+// Entradas "Generar Informe" y "Ver Informe"; cubren también los editores de sección a los que se llega desde ellas.
+const ROLES_INFORME_PROPIO = [
+  ROLES.ADMINISTRADOR,
+  ROLES.PRUEBA_INFORMES,
+  ROLES.OBRERO_PAIS,
+  ROLES.OBRERO_CIUDAD,
+  ROLES.OBRERO_CONGREGACION,
+  ROLES.OBRERO_CAMPO,
+];
+
 export const childRoutes: Routes = [
+  // Sin RolesGuard a propósito (cualquier sesión autenticada): inicio, cambio de contraseña propia,
+  // notificaciones y perfil.
   {
     path: 'inicio',
     title: 'Inicio',
@@ -186,6 +201,10 @@ export const childRoutes: Routes = [
     path: RUTAS.PERMISOS,
     title: 'Asignar permisos',
     loadComponent: () => import('src/app/pages/administracion/asignar-permisos/asignar-permisos.component'),
+    canActivate: [RolesGuard],
+    data: {
+      role: [ROLES.ADMINISTRADOR, ROLES.ASISTENTE_OOTS],
+    },
   },
   {
     path: RUTAS.RESET_PASSWORD_USUARIO,
@@ -209,6 +228,21 @@ export const childRoutes: Routes = [
     title: 'Confirmar registro',
     loadComponent: () =>
       import('src/app/pages/administracion/usuario/confirmacion-de-registro/confirmacion-de-registro.component'),
+    // Se llega desde el registro de usuario: mismos roles que `usuarios/:id`.
+    canActivate: [RolesGuard],
+    data: {
+      role: [
+        ROLES.ADMINISTRADOR,
+        ROLES.ADMINISTRADOR_PAIS,
+        ROLES.SUPERVISOR,
+        ROLES.SUPERVISOR_LOCAL,
+        ROLES.OBRERO_PAIS,
+        ROLES.OBRERO_CIUDAD,
+        ROLES.OBRERO_CAMPO,
+        ROLES.ASISTENTE_OOTS,
+        ROLES.AYUDANTE,
+      ],
+    },
   },
 
   {
@@ -254,13 +288,18 @@ export const childRoutes: Routes = [
     path: RUTAS.MINISTERIOS,
     title: 'Ministerios',
     component: MinisteriosComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_CONFIGURACION,
+    },
   },
   {
     path: `${RUTAS.MINISTERIOS}/:id`,
     title: 'Configurar ministerio',
     component: CrearMinisterioComponent,
+    canActivate: [RolesGuard],
     resolve: { ministerio: MinisterioResolver },
-    data: { titulo: 'Crear Ministerio' },
+    data: { titulo: 'Crear Ministerio', role: ROLES_CONFIGURACION },
   },
 
   {
@@ -358,6 +397,7 @@ export const childRoutes: Routes = [
     path: `${RUTAS.CAMPOS}/:id`,
     title: 'Configurar campo',
     component: CrearCampoComponent,
+    canActivate: [RolesGuard],
     data: {
       titulo: 'Campos',
       role: [
@@ -396,12 +436,20 @@ export const childRoutes: Routes = [
     path: RUTAS.TIPO_DE_DOCUMENTO,
     title: 'Tipos de documento',
     component: TiposDeDocumentosComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_CONFIGURACION,
+    },
     resolve: { pais: PaisResolver },
   },
   {
     path: `${RUTAS.TIPO_DE_DOCUMENTO}/:id`,
     title: 'Configurar tipo de documento',
     component: CrearTipoDocumentoComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_CONFIGURACION,
+    },
     resolve: { pais: PaisResolver },
   },
   {
@@ -447,51 +495,91 @@ export const childRoutes: Routes = [
     path: RUTAS.OPCION_DE_TRANSPORTE,
     title: 'Opciones de transporte',
     component: OpcionDeTransporteComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: [ROLES.ADMINISTRADOR],
+    },
   },
   {
     path: RUTAS.GENERO,
     title: 'Géneros',
     component: GeneroComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_CONFIGURACION,
+    },
   },
   {
     path: RUTAS.ESTADO_CIVIL,
     title: 'Estados civiles',
     component: EstadoCivilComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_CONFIGURACION,
+    },
   },
   {
     path: RUTAS.GRADO_ALCANZADO,
     title: 'Grados académicos',
     component: GradoAlcanzadoComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_CONFIGURACION,
+    },
   },
   {
     path: RUTAS.ROL_EN_CASA,
     title: 'Roles en el hogar',
     component: RolEnCasaComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_CONFIGURACION,
+    },
   },
   {
     path: RUTAS.CATEGORIA_PROFESION,
     title: 'Categorías de profesión',
     component: CategoriaProfesionComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_CONFIGURACION,
+    },
   },
   {
     path: RUTAS.VOLUNTARIO,
     title: 'Voluntariado',
     component: VoluntarioComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_CONFIGURACION,
+    },
   },
   {
     path: RUTAS.TIPO_DE_ESTUDIO,
     title: 'Tipos de estudio',
     component: TipoDeEstudioComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: [ROLES.ADMINISTRADOR, ROLES.ASISTENTE_OOTS],
+    },
   },
   {
     path: RUTAS.RAZON_DE_SOLICITUD,
     title: 'Razones de solicitud',
     component: RazonDeSolicitudComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: [ROLES.ADMINISTRADOR],
+    },
   },
   {
     path: RUTAS.PARENTESCO,
     title: 'Parentescos',
     component: ParentescoComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: [ROLES.ADMINISTRADOR],
+    },
   },
 
   {
@@ -549,74 +637,146 @@ export const childRoutes: Routes = [
     path: RUTAS.CREAR_TIPO_ACTIVIDAD,
     title: 'Tipos de actividad eclesiástica',
     component: CrearActividadComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_CONFIGURACION_INFORMES,
+    },
     resolve: { seccionInforme: SeccionInformeResolver },
   },
   {
     path: RUTAS.CREAR_CAMPO,
     title: 'Crear campo',
     component: CrearCampoComponent,
+    // Sin entrada de menú: mismos roles que `campos/:id` (mismo componente).
+    canActivate: [RolesGuard],
+    data: {
+      role: [
+        ROLES.ADMINISTRADOR,
+        ROLES.SUPERVISOR,
+        ROLES.SUPERVISOR_LOCAL,
+        ROLES.OBRERO_PAIS,
+        ROLES.OBRERO_CIUDAD,
+        ROLES.OBRERO_CAMPO,
+        ROLES.ASISTENTE_OOTS,
+      ],
+    },
   },
 
   {
     path: RUTAS.CREAR_PAIS,
     title: 'Crear país',
     component: CrearPaisComponent,
+    // Sin entrada de menú: mismos roles que `paises/:id` (mismo componente).
+    canActivate: [RolesGuard],
+    data: {
+      role: [
+        ROLES.ADMINISTRADOR,
+        ROLES.ADMINISTRADOR_PAIS,
+        ROLES.SUPERVISOR,
+        ROLES.SUPERVISOR_LOCAL,
+        ROLES.ASISTENTE_OOTS,
+      ],
+    },
   },
   {
     path: RUTAS.CREAR_ESTATUS,
     title: 'Estados de informe',
     component: CrearStatusComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_CONFIGURACION_INFORMES,
+    },
   },
   {
     path: RUTAS.INFORME_ACTIVIDADES_ECLESIASTICAS,
     title: 'Informe de actividades eclesiásticas',
     component: InformeActividadesComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_INFORME_PROPIO,
+    },
   },
   {
     path: RUTAS.INFORME_DIEZMOS,
     title: 'Informe de diezmos',
     component: InformeDiezmosComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_INFORME_PROPIO,
+    },
   },
   {
     path: RUTAS.INFORME_LOGROS,
     title: 'Informe de logros',
     component: InformeLogrosComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_INFORME_PROPIO,
+    },
   },
   {
     path: RUTAS.METAS,
     title: 'Informe de metas',
     component: InformeMetasComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_INFORME_PROPIO,
+    },
   },
   {
     path: RUTAS.INFORME_VISITAS,
     title: 'Informe de visitas',
     component: InformeVisitasComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_INFORME_PROPIO,
+    },
   },
   {
     path: RUTAS.SITUACION_VISITA,
     title: 'Situaciones de visita',
     component: InformeSituacionVisitaComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_INFORME_PROPIO,
+    },
   },
   {
     path: RUTAS.INFORME_ASPECTO_ESPIRITUAL,
     title: 'Informe del aspecto espiritual',
     component: InformeAspectoEspiritualComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_INFORME_PROPIO,
+    },
   },
   {
     path: RUTAS.ASUNTO_PENDIENTE,
     title: 'Asuntos pendientes',
     component: InformeAsuntoPendienteComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_INFORME_PROPIO,
+    },
   },
   // informes pagina principal
   {
     path: RUTAS.INFORME,
     title: 'Informe de congregación',
     component: InformeComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_INFORME_PROPIO,
+    },
   },
   {
     path: RUTAS.VER_INFORME,
     title: 'Consultar informe',
     component: VerInformeComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_INFORME_PROPIO,
+    },
   },
   {
     path: RUTAS.MIS_INFORMES,
@@ -633,6 +793,20 @@ export const childRoutes: Routes = [
     path: `${RUTAS.VER_INFORME}/:id`,
     title: 'Detalle del informe',
     component: VerInformeComponent,
+    // Unión de las entradas que enlazan aquí: informe propio, mis informes, ver informes del país y dashboards.
+    canActivate: [RolesGuard],
+    data: {
+      role: [
+        ROLES.ADMINISTRADOR,
+        ROLES.PRUEBA_INFORMES,
+        ROLES.SUPERVISOR,
+        ROLES.SUPERVISOR_LOCAL,
+        ROLES.OBRERO_PAIS,
+        ROLES.OBRERO_CIUDAD,
+        ROLES.OBRERO_CONGREGACION,
+        ROLES.OBRERO_CAMPO,
+      ],
+    },
   },
   {
     path: RUTAS.VER_INFORMES_PAIS,
@@ -653,6 +827,20 @@ export const childRoutes: Routes = [
     path: `${RUTAS.SOLICITUD_MULTIMEDIA}/:id`,
     title: 'Solicitud de acceso a servicios en línea',
     component: CrearSolicitudMultimediaComponent,
+    // Unión de las dos entradas "Nueva Solicitud" (menús Multimedia y Multimedia LIVE).
+    canActivate: [RolesGuard],
+    data: {
+      role: [
+        ROLES.ADMINISTRADOR,
+        ROLES.ADMINISTRADOR_PAIS,
+        ROLES.SUPERVISOR,
+        ROLES.SUPERVISOR_LOCAL,
+        ROLES.OBRERO_PAIS,
+        ROLES.OBRERO_CIUDAD,
+        ROLES.OBRERO_CAMPO,
+        ROLES.ADMINISTRADOR_MULTIMEDIA,
+      ],
+    },
     resolve: {
       nacionalidad: NacionalidadResolver,
       congregacion: CongregacionResolver,
@@ -667,6 +855,12 @@ export const childRoutes: Routes = [
     path: RUTAS.SOLICITUDES_MULTIMEDIA,
     title: 'Solicitudes de acceso',
     component: SolicitudMultimediaComponent,
+    // Entrada del menú Multimedia más APROBADOR MULTIMEDIA, que llega desde sus notificaciones de solicitudes.
+    canActivate: [RolesGuard],
+    data: {
+      // Listado global: el backend solo lo entrega a la administración de multimedia.
+      role: [ROLES.ADMINISTRADOR, ROLES.ADMINISTRADOR_MULTIMEDIA],
+    },
     resolve: {
       tipoMiembro: TipoMiembroResolver,
       nacionalidad: NacionalidadResolver,
@@ -676,6 +870,17 @@ export const childRoutes: Routes = [
     path: RUTAS.SOLICITUDES_MULTIMEDIA_PENDIENTES,
     title: 'Solicitudes de acceso pendientes',
     component: SolicitudesPendienteComponent,
+    canActivate: [RolesGuard],
+    data: {
+      // Pantalla del aprobador: destino de las notificaciones de solicitudes.
+      role: [
+        ROLES.ADMINISTRADOR_PAIS,
+        ROLES.OBRERO_PAIS,
+        ROLES.OBRERO_CIUDAD,
+        ROLES.OBRERO_CAMPO,
+        ROLES.APROBADOR_MULTIMEDIA,
+      ],
+    },
     resolve: {
       tipoMiembro: TipoMiembroResolver,
       nacionalidad: NacionalidadResolver,
@@ -685,11 +890,19 @@ export const childRoutes: Routes = [
     path: `${RUTAS.EVENTOS}/:id`,
     title: 'Configurar evento multimedia',
     component: ConfigurarEventosComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: [ROLES.ADMINISTRADOR, ROLES.ADMINISTRADOR_MULTIMEDIA],
+    },
   },
   {
     path: RUTAS.EVENTOS,
     title: 'Eventos multimedia',
     component: EventosBibliotecaComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: [ROLES.ADMINISTRADOR, ROLES.ADMINISTRADOR_MULTIMEDIA],
+    },
   },
   {
     path: `${RUTAS.CONFIGURAR_SERVICIOS_Y_VIGILIAS}/:id`,
@@ -713,6 +926,21 @@ export const childRoutes: Routes = [
     path: RUTAS.BIBLIOTECA_SERVICIOS,
     title: 'Biblioteca de servicios',
     component: ServiciosComponent,
+    canActivate: [RolesGuard],
+    data: {
+      role: [
+        ROLES.ADMINISTRADOR,
+        ROLES.ADMINISTRADOR_PAIS,
+        ROLES.SUPERVISOR,
+        ROLES.SUPERVISOR_LOCAL,
+        ROLES.ASISTENTE_OOTS,
+        ROLES.OBRERO_PAIS,
+        ROLES.OBRERO_CIUDAD,
+        ROLES.OBRERO_CAMPO,
+        ROLES.ADMINISTRADOR_MULTIMEDIA,
+        ROLES.MULTIMEDIA,
+      ],
+    },
   },
   {
     path: RUTAS.AGREGAR_BIBLIOTECA,

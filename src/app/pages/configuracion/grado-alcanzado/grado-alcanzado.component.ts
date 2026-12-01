@@ -6,6 +6,7 @@ import { GradoAcademicoService } from 'src/app/services/grado-academico/grado-ac
 import Swal from 'sweetalert2';
 
 import { CargandoInformacionComponent } from '../../../components/cargando-informacion/cargando-informacion.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-grado-alcanzado',
@@ -66,7 +67,11 @@ export class GradoAlcanzadoComponent implements OnInit, OnDestroy {
       this.gradoAcademicoService
         .actualizarGradoAcademico(data)
         .subscribe((gradoAcademicoActivo: GradoAcademicoModel) => {
-          Swal.fire('Actualizado!', `El grado académico ${gradoAcademicoNombre} se actualizó correctamente`, 'success');
+          Swal.fire(
+            'Actualizado!',
+            `El grado académico ${escaparHtml(gradoAcademicoNombre)} se actualizó correctamente`,
+            'success',
+          );
 
           this.cargarGradosAcademicos();
         });
@@ -88,7 +93,7 @@ export class GradoAlcanzadoComponent implements OnInit, OnDestroy {
         this.gradoAcademicoService.eliminarGradoAcademico(gradoAcademico).subscribe(() => {
           Swal.fire(
             '¡Deshabilitado!',
-            `El género ${gradoAcademico.gradoAcademico} fue deshabilitado correctamente`,
+            `El género ${escaparHtml(gradoAcademico.gradoAcademico)} fue deshabilitado correctamente`,
             'success'
           );
 
@@ -112,7 +117,11 @@ export class GradoAlcanzadoComponent implements OnInit, OnDestroy {
       if (result.isConfirmed) {
         this.gradoAcademicoService.activarGradoAcademico(gradoAcademico).subscribe(
           (gradoAcademicoActivo: GradoAcademicoModel) => {
-            Swal.fire('¡Activado!', `El género ${gradoAcademico.gradoAcademico} fue activado correctamente`, 'success');
+            Swal.fire(
+              '¡Activado!',
+              `El género ${escaparHtml(gradoAcademico.gradoAcademico)} fue activado correctamente`,
+              'success',
+            );
 
             this.cargarGradosAcademicos();
           },
@@ -122,7 +131,7 @@ export class GradoAlcanzadoComponent implements OnInit, OnDestroy {
             Swal.fire({
               title: 'Error al actualizar voluntariado',
               icon: 'error',
-              html: `${errores?.msg}`,
+              text: errores?.msg ?? 'Ocurrió un error. Por favor, intente nuevamente.',
             });
           }
         );
@@ -145,7 +154,7 @@ export class GradoAlcanzadoComponent implements OnInit, OnDestroy {
         .subscribe((gradoAcademicoActivo: GradoAcademicoModel) => {
           Swal.fire(
             'Creado!',
-            `El Grado Académico ${gradoAcademico.tipoTransporte} fue creado correctamente`,
+            `El Grado Académico ${escaparHtml(gradoAcademico.tipoTransporte)} fue creado correctamente`,
             'success'
           );
 

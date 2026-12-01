@@ -5,6 +5,7 @@ import { catchError, throwError } from 'rxjs';
 import Swal from 'sweetalert2';
 import { SessionErrorCode, SessionErrorResponse, getSessionErrorMessage } from '../../enums/session-error.enum';
 import { RUTAS } from 'src/app/routes/menu-items';
+import { UsuarioService } from 'src/app/services/usuario/usuario.service';
 
 /**
  * Interceptor funcional para manejar errores de sesión invalidada.
@@ -33,6 +34,7 @@ import { RUTAS } from 'src/app/routes/menu-items';
  */
 export const sessionInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
+  const usuarioService = inject(UsuarioService);
 
   // Excluir endpoints de monitoreo de sesión que manejan sus propios errores 401
   const excludedEndpoints = ['/login/active-sessions', '/login/check-session', '/login/check-sessions-before-login'];
@@ -60,7 +62,7 @@ export const sessionInterceptor: HttpInterceptorFn = (req, next) => {
 
         // Verificar si es un error de sesión con código específico
         if (errorResponse?.code && Object.values(SessionErrorCode).includes(errorResponse.code)) {
-          handleSessionError(errorResponse.code, router, errorResponse);
+          handleSessionError(errorResponse.code, router, usuarioService, errorResponse);
 
           // No propagar el error después de manejarlo
           // (opcional: puedes propagar si necesitas que otros interceptores lo procesen)
@@ -77,16 +79,21 @@ export const sessionInterceptor: HttpInterceptorFn = (req, next) => {
 /**
  * Maneja el error de sesión: muestra mensaje, limpia storage y redirige
  */
-function handleSessionError(code: SessionErrorCode, router: Router, errorResponse?: SessionErrorResponse): void {
+function handleSessionError(
+  code: SessionErrorCode,
+  router: Router,
+  usuarioService: UsuarioService,
+  errorResponse?: SessionErrorResponse,
+): void {
   // Para SESSION_NOT_FOUND y NO_TOKEN, redirigir directamente sin mostrar modal
   if (code === SessionErrorCode.SESSION_NOT_FOUND || code === SessionErrorCode.NO_TOKEN) {
-    clearSessionAndRedirect(router, code);
+    clearSessionAndRedirect(router, usuarioService, code);
     return;
   }
 
   // Para SESSION_REPLACED sin información de nueva sesión, redirigir directamente
   if (code === SessionErrorCode.SESSION_REPLACED && !errorResponse?.newSessionInfo) {
-    clearSessionAndRedirect(router, code);
+    clearSessionAndRedirect(router, usuarioService, code);
     return;
   }
 
@@ -124,14 +131,14 @@ function handleSessionError(code: SessionErrorCode, router: Router, errorRespons
     },
   }).then(() => {
     // Se ejecuta tanto si el usuario hace clic como si expira el timer
-    clearSessionAndRedirect(router, code);
+    clearSessionAndRedirect(router, usuarioService, code);
   });
 }
 
 /**
- * Limpia el almacenamiento local y redirige al login
+ * Limpia el almacenamiento local, redirige al login y limpia el estado en memoria de la sesión
  */
-function clearSessionAndRedirect(router: Router, code: SessionErrorCode): void {
+function clearSessionAndRedirect(router: Router, usuarioService: UsuarioService, code: SessionErrorCode): void {
   // Limpiar localStorage
   localStorage.removeItem('token');
   localStorage.removeItem('user');
@@ -141,6 +148,6 @@ function clearSessionAndRedirect(router: Router, code: SessionErrorCode): void {
   // Limpiar sessionStorage
   sessionStorage.clear();
 
-  // Redirigir al login sin parámetros
-  router.navigate([RUTAS.LOGIN]);
+  // Redirigir al login sin parámetros y limpiar el estado en memoria (mismo método que el cierre manual)
+  router.navigate([RUTAS.LOGIN]).finally(() => usuarioService.limpiarEstadoSesion());
 }

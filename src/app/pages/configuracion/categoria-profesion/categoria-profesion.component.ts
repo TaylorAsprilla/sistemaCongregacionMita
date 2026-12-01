@@ -6,6 +6,7 @@ import { CategoriaProfesionService } from 'src/app/services/categoria-profesion/
 import Swal from 'sweetalert2';
 
 import { CargandoInformacionComponent } from '../../../components/cargando-informacion/cargando-informacion.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-categoria-profesion',
@@ -50,8 +51,8 @@ export class CategoriaProfesionComponent implements OnInit, OnDestroy {
     const { value: formValues } = await Swal.fire({
       title: 'Actualizar Categoría de Profesión',
       html: `
-        <input id="swal-input1" class="swal2-input" placeholder="Nombre" value="${categoria?.nombre || ''}">
-        <textarea id="swal-input2" class="swal2-textarea" placeholder="Descripción">${categoria?.descripcion || ''}</textarea>
+        <input id="swal-input1" class="swal2-input" placeholder="Nombre" value="${escaparHtml(categoria?.nombre || '')}">
+        <textarea id="swal-input2" class="swal2-textarea" placeholder="Descripción">${escaparHtml(categoria?.descripcion || '')}</textarea>
       `,
       focusConfirm: false,
       showCancelButton: true,
@@ -72,7 +73,11 @@ export class CategoriaProfesionComponent implements OnInit, OnDestroy {
       };
       this.categoriaProfesionService.actualizarCategoriaProfesion(data).subscribe(
         (categoriaActualizada: any) => {
-          Swal.fire('Actualizado!', `La categoría ${formValues.nombre} se actualizó correctamente`, 'success');
+          Swal.fire(
+            'Actualizado!',
+            `La categoría ${escaparHtml(formValues.nombre)} se actualizó correctamente`,
+            'success',
+          );
           this.cargarCategorias();
         },
         (error) => {
@@ -80,7 +85,7 @@ export class CategoriaProfesionComponent implements OnInit, OnDestroy {
           Swal.fire({
             title: 'Error al actualizar',
             icon: 'error',
-            html: `${errores?.msg}`,
+            text: errores?.msg ?? 'Ocurrió un error. Por favor, intente nuevamente.',
           });
         },
       );
@@ -100,7 +105,11 @@ export class CategoriaProfesionComponent implements OnInit, OnDestroy {
     }).then((result) => {
       if (result.isConfirmed) {
         this.categoriaProfesionService.eliminarCategoriaProfesion(categoria).subscribe((categoriaEliminada: any) => {
-          Swal.fire('¡Deshabilitado!', `La categoría ${categoria.nombre} fue deshabilitada correctamente`, 'success');
+          Swal.fire(
+            '¡Deshabilitado!',
+            `La categoría ${escaparHtml(categoria.nombre)} fue deshabilitada correctamente`,
+            'success',
+          );
           this.cargarCategorias();
         });
       }
@@ -120,7 +129,11 @@ export class CategoriaProfesionComponent implements OnInit, OnDestroy {
     }).then((result) => {
       if (result.isConfirmed) {
         this.categoriaProfesionService.activarCategoriaProfesion(categoria).subscribe((categoriaActiva: any) => {
-          Swal.fire('¡Activado!', `La categoría ${categoria.nombre} fue activada correctamente`, 'success');
+          Swal.fire(
+            '¡Activado!',
+            `La categoría ${escaparHtml(categoria.nombre)} fue activada correctamente`,
+            'success',
+          );
           this.cargarCategorias();
         });
       }
@@ -147,14 +160,14 @@ export class CategoriaProfesionComponent implements OnInit, OnDestroy {
     if (formValues && formValues.nombre) {
       this.categoriaProfesionService.crearCategoriaProfesion(formValues).subscribe(
         (categoriaCreada: any) => {
-          Swal.fire('Creado!', `La categoría ${formValues.nombre} fue creada correctamente`, 'success');
+          Swal.fire('Creado!', `La categoría ${escaparHtml(formValues.nombre)} fue creada correctamente`, 'success');
           this.cargarCategorias();
         },
         (error) => {
           Swal.fire({
             title: 'Error al crear',
             icon: 'error',
-            html: `${error.error?.msg}`,
+            text: error?.error?.msg ?? 'Ocurrió un error. Por favor, intente nuevamente.',
           });
         },
       );

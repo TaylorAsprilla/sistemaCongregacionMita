@@ -29,6 +29,7 @@ import { CalcularEdadPipe } from 'src/app/pipes/calcularEdad/calcular-edad.pipe'
 import { ExportarExcelService } from 'src/app/services/exportar-excel/exportar-excel.service';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
 import { AvatarUsuarioComponent } from 'src/app/shared/avatar-usuario/avatar-usuario.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-solicitudes-multimedia',
@@ -351,7 +352,7 @@ export class SolicitudesMultimediaComponent implements OnInit, OnChanges {
     Swal.fire({
       title: 'Error',
       icon: 'error',
-      html: `Ocurrió un error al cargar las solicitudes de acceso a CMAR LIVE. <br> ${error.error.msg}`,
+      html: `Ocurrió un error al cargar las solicitudes de acceso a CMAR LIVE. <br> ${escaparHtml(error?.error?.msg)}`,
     });
   }
 

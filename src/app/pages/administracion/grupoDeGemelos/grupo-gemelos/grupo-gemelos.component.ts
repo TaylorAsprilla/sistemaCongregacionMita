@@ -4,6 +4,7 @@ import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } fr
 import { GRUPOGEMELOS } from 'src/app/core/enums/grupoGemelos.enum';
 import { GemelosService } from 'src/app/services/gemelos/gemelos.service';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-grupo-gemelos',
@@ -150,7 +151,7 @@ export default class GrupoGemelosComponent implements OnInit {
     if (error?.error?.msg) {
       Swal.fire({
         icon: 'info',
-        html: error.error.msg,
+        text: error?.error?.msg ?? 'Ocurrió un error. Por favor, intente nuevamente.',
       });
     }
 
@@ -161,7 +162,7 @@ export default class GrupoGemelosComponent implements OnInit {
       // Iteramos sobre los errores y los formateamos para mostrar
       Object.entries(errores).forEach(([key, value]) => {
         if (typeof value === 'object' && value !== null && 'msg' in value) {
-          listaErrores.push(`° ${value['msg']}<br>`);
+          listaErrores.push(`° ${escaparHtml(value['msg'])}<br>`);
         }
       });
 
@@ -173,7 +174,7 @@ export default class GrupoGemelosComponent implements OnInit {
       // Si no se reciben errores específicos, mostramos un mensaje genérico
       Swal.fire({
         icon: 'info',
-        html: error?.error?.msg,
+        text: error?.error?.msg ?? 'Ocurrió un error. Por favor, intente nuevamente.',
       });
     }
   }

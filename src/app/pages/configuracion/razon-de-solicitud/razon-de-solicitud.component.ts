@@ -6,6 +6,7 @@ import { RazonSolicitudService } from 'src/app/services/razon-solicitud/razon-so
 import Swal from 'sweetalert2';
 
 import { CargandoInformacionComponent } from '../../../components/cargando-informacion/cargando-informacion.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-razon-de-solicitud',
@@ -63,7 +64,7 @@ export class RazonDeSolicitudComponent implements OnInit, OnDestroy {
         const listaErrores: string[] = [];
 
         Object.entries(errores).forEach(([key, value]) => {
-          listaErrores.push('° ' + value['msg'] + '<br>');
+          listaErrores.push('° ' + escaparHtml(value['msg']) + '<br>');
         });
 
         Swal.fire({
@@ -104,7 +105,7 @@ export class RazonDeSolicitudComponent implements OnInit, OnDestroy {
           const listaErrores: string[] = [];
 
           Object.entries(errores).forEach(([key, value]) => {
-            listaErrores.push('° ' + value['msg'] + '<br>');
+            listaErrores.push('° ' + escaparHtml(value['msg']) + '<br>');
           });
 
           Swal.fire({
@@ -133,7 +134,7 @@ export class RazonDeSolicitudComponent implements OnInit, OnDestroy {
           next: (razonSolicitudEliminado: RazonSolicitudModel) => {
             Swal.fire(
               '¡Deshabilitado!',
-              `La razón de solicitud ${razonSolicitud.solicitud} fue deshabilitada correctamente`,
+              `La razón de solicitud ${escaparHtml(razonSolicitud.solicitud)} fue deshabilitada correctamente`,
               'success'
             );
             this.cargarRazonSolicitud();
@@ -143,7 +144,7 @@ export class RazonDeSolicitudComponent implements OnInit, OnDestroy {
             const listaErrores: string[] = [];
 
             Object.entries(errores).forEach(([key, value]) => {
-              listaErrores.push('° ' + value['msg'] + '<br>');
+              listaErrores.push('° ' + escaparHtml(value['msg']) + '<br>');
             });
 
             Swal.fire({
@@ -174,7 +175,7 @@ export class RazonDeSolicitudComponent implements OnInit, OnDestroy {
           .subscribe((razonSolicitudActivo: RazonSolicitudModel) => {
             Swal.fire(
               '¡Activado!',
-              `La razón de la solicitud ${razonSolicitud.solicitud} fue activado correctamente`,
+              `La razón de la solicitud ${escaparHtml(razonSolicitud.solicitud)} fue activado correctamente`,
               'success'
             );
 
@@ -198,13 +199,13 @@ export class RazonDeSolicitudComponent implements OnInit, OnDestroy {
         .subscribe((razonSolicitudActiva: RazonSolicitudModel) => {
           Swal.fire(
             'Creada!',
-            `La razón de la solicitud ${razonSolicitudActiva.solicitud} fue creada correctamente`,
+            `La razón de la solicitud ${escaparHtml(razonSolicitudActiva.solicitud)} fue creada correctamente`,
             'success'
           );
 
           this.cargarRazonSolicitud();
         });
-      Swal.fire(`${razonSolicitud} creada!`);
+      Swal.fire(`${escaparHtml(razonSolicitud)} creada!`);
     }
   }
 }

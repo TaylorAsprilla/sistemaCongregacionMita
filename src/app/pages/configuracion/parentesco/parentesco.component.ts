@@ -6,6 +6,7 @@ import { ParentescoService } from 'src/app/services/parentesco/parentesco.servic
 import Swal from 'sweetalert2';
 
 import { CargandoInformacionComponent } from '../../../components/cargando-informacion/cargando-informacion.component';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-parentesco',
@@ -64,7 +65,7 @@ export class ParentescoComponent implements OnInit, OnDestroy {
           const listaErrores: string[] = [];
 
           Object.entries(errores).forEach(([key, value]) => {
-            listaErrores.push('° ' + value['msg'] + '<br>');
+            listaErrores.push('° ' + escaparHtml(value['msg']) + '<br>');
           });
 
           Swal.fire({
@@ -97,11 +98,11 @@ export class ParentescoComponent implements OnInit, OnDestroy {
         estado: true,
       };
       this.parentescoService.actualizarParentesco(data).subscribe((parentescoActiva: ParentescoModel) => {
-        Swal.fire('Creada!', `El parentesco ${parentesco.tipo} fue creado correctamente`, 'success');
+        Swal.fire('Creada!', `El parentesco ${escaparHtml(parentesco.tipo)} fue creado correctamente`, 'success');
 
         this.cargarParentescos();
       });
-      Swal.fire(`${parentesco} creada!`);
+      Swal.fire(`${escaparHtml(parentesco)} creada!`);
     }
   }
 
@@ -118,7 +119,11 @@ export class ParentescoComponent implements OnInit, OnDestroy {
     }).then((result) => {
       if (result.isConfirmed) {
         this.parentescoService.eliminarParentesco(parentesco).subscribe(() => {
-          Swal.fire('¡Deshabilitado!', `El parentesco ${parentesco.nombre} fue deshabilitado correctamente`, 'success');
+          Swal.fire(
+            '¡Deshabilitado!',
+            `El parentesco ${escaparHtml(parentesco.nombre)} fue deshabilitado correctamente`,
+            'success',
+          );
 
           this.cargarParentescos();
         });
@@ -139,7 +144,11 @@ export class ParentescoComponent implements OnInit, OnDestroy {
     }).then((result) => {
       if (result.isConfirmed) {
         this.parentescoService.activarParentesco(parentesco).subscribe((parentescoActivo: ParentescoModel) => {
-          Swal.fire('¡Activado!', `El parentesco ${parentesco.nombre} fue activado correctamente`, 'success');
+          Swal.fire(
+            '¡Activado!',
+            `El parentesco ${escaparHtml(parentesco.nombre)} fue activado correctamente`,
+            'success',
+          );
 
           this.cargarParentescos();
         });
@@ -157,11 +166,11 @@ export class ParentescoComponent implements OnInit, OnDestroy {
 
     if (tipo) {
       this.parentescoService.crearParentesco(tipo).subscribe((parentescoActiva: ParentescoModel) => {
-        Swal.fire('Creada!', `El parentesco ${tipo.tipo} fue creada correctamente`, 'success');
+        Swal.fire('Creada!', `El parentesco ${escaparHtml(tipo.tipo)} fue creada correctamente`, 'success');
 
         this.cargarParentescos();
       });
-      Swal.fire(`${tipo} creada!`);
+      Swal.fire(`${escaparHtml(tipo)} creada!`);
     }
   }
 }

@@ -7,6 +7,7 @@ import { RUTAS } from 'src/app/routes/menu-items';
 import { TipoActividadEconomicaService } from 'src/app/services/tipo-actividad-economica/tipo-actividad-economica.service';
 import { NgClass } from '@angular/common';
 import Swal from 'sweetalert2';
+import { escaparHtml } from 'src/app/core/utils/escapar-html';
 
 @Component({
   selector: 'app-tipo-actividad-economica',
@@ -72,7 +73,7 @@ export class TipoActividadEconomicaComponent implements OnInit, OnDestroy {
         const listaErrores: string[] = [];
 
         Object.entries(errores).forEach(([key, value]) => {
-          listaErrores.push('° ' + value['msg'] + '<br>');
+          listaErrores.push('° ' + escaparHtml(value['msg']) + '<br>');
         });
 
         Swal.fire({
