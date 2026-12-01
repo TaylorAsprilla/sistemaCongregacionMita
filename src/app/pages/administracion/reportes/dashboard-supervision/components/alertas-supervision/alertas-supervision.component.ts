@@ -16,6 +16,8 @@ import { DashboardSupervisionService } from 'src/app/services/dashboard-supervis
 
 const ICONOS_ALERTA: Record<TipoAlerta, string> = {
   INFORME_PENDIENTE: 'fa-file-lines',
+  SIN_OBRERO: 'fa-user-slash',
+  SECCIONES_SIN_REGISTROS: 'fa-list-check',
   DISMINUCION: 'fa-arrow-down',
   INCREMENTO: 'fa-arrow-up',
   TENDENCIA_DISMINUCION: 'fa-chart-line',

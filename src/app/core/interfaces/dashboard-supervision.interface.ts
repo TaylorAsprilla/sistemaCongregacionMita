@@ -68,6 +68,8 @@ export type GrupoIndicador = 'ASISTENCIA' | 'VIDA_ESPIRITUAL' | 'TRABAJO_PASTORA
 
 export type TipoAlerta =
   | 'INFORME_PENDIENTE'
+  | 'SIN_OBRERO'
+  | 'SECCIONES_SIN_REGISTROS'
   | 'DISMINUCION'
   | 'INCREMENTO'
   | 'TENDENCIA_DISMINUCION'
@@ -361,6 +363,8 @@ export const ETIQUETAS_ESTADO_ENTREGA: Record<EstadoEntrega, string> = {
 
 export const ETIQUETAS_TIPO_ALERTA: Record<TipoAlerta, string> = {
   INFORME_PENDIENTE: 'Informe pendiente',
+  SIN_OBRERO: 'Sin obrero asignado',
+  SECCIONES_SIN_REGISTROS: 'Secciones sin registros',
   TENDENCIA_DISMINUCION: 'Tendencia de disminución',
   DISMINUCION: 'Disminución significativa',
   ASUNTO_RECURRENTE: 'Asunto recurrente',
