@@ -110,6 +110,47 @@ describe('DashboardSupervisionService: estado de las congregaciones', () => {
     expect(recibido?.resumenPorPais).toEqual([]);
   });
 
+  it('sin agrupación en los filtros envía agrupacion=TRIMESTRE', () => {
+    servicio.getEstadoCongregaciones(filtros).subscribe();
+    const req = http.expectOne((r) => r.url.endsWith('/estado-congregaciones'));
+    expect(req.request.params.get('agrupacion')).toBe('TRIMESTRE');
+    req.flush(respuesta());
+  });
+
+  for (const caso of casos) {
+    it(`envía agrupacion y comparacion en todas las peticiones del alcance ${caso.alcance}`, () => {
+      servicio.setSupervisionPais(caso.pais);
+      servicio.setSupervisionObrero(caso.obrero);
+      const anual: FiltrosDashboard = { ...filtros, agrupacion: 'ANIO', comparacion: 'PERIODO_ANTERIOR' };
+
+      servicio.getResumen(anual).subscribe();
+      servicio.getTendencias(anual).subscribe();
+      servicio.getAlertas(anual).subscribe();
+      servicio.getUnidades(anual).subscribe();
+      servicio.getEstadoCongregaciones(anual).subscribe();
+      servicio.getDetalleUnidad(anual, 'CONGREGACION', 43).subscribe();
+
+      const peticiones = http.match((r) => r.url.startsWith(`${environment.base_url}/${caso.prefijo}/`));
+      expect(peticiones.length).toBe(6);
+      for (const req of peticiones) {
+        expect(req.request.params.get('agrupacion')).withContext(req.request.url).toBe('ANIO');
+        expect(req.request.params.get('comparacion')).withContext(req.request.url).toBe('PERIODO_ANTERIOR');
+        expect(req.request.params.get('anio')).toBe('2026');
+        expect(req.request.params.get('pais_id')).toBe('2');
+        req.flush({});
+      }
+    });
+  }
+
+  it('el listado de informes también envía la agrupación', () => {
+    servicio
+      .getInformes({ ...filtros, agrupacion: 'SEMESTRE', comparacion: 'PERIODO_ANTERIOR' }, { busqueda: '', pagina: 1, porPagina: 10 })
+      .subscribe();
+    const req = http.expectOne((r) => r.url.endsWith('/informes'));
+    expect(req.request.params.get('agrupacion')).toBe('SEMESTRE');
+    req.flush({ ok: true, informes: { informes: [], total: 0, pagina: 1, porPagina: 10, totalPaginas: 0 } });
+  });
+
   it('propaga el 404 de un backend anterior', () => {
     let estado: number | undefined;
     servicio.getEstadoCongregaciones(filtros).subscribe({ error: (e) => (estado = e.status) });

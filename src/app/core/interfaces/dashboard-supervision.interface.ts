@@ -3,7 +3,150 @@
  * Reflejan exactamente los DTO del backend (`src/types/dashboardSupervision.dto.ts`).
  */
 
-export type ModoComparacion = 'TRIMESTRE_ANTERIOR' | 'MISMO_TRIMESTRE_ANIO_ANTERIOR';
+/**
+ * Modo de comparación. `TRIMESTRE_ANTERIOR` y `MISMO_TRIMESTRE_ANIO_ANTERIOR` son los valores de la agrupación
+ * trimestral (compatibles con backends anteriores); `PERIODO_ANTERIOR` y `MISMO_PERIODO_ANIO_ANTERIOR` sirven
+ * para cualquier agrupación (en año solo `PERIODO_ANTERIOR`).
+ */
+export type ModoComparacion =
+  | 'TRIMESTRE_ANTERIOR'
+  | 'MISMO_TRIMESTRE_ANIO_ANTERIOR'
+  | 'PERIODO_ANTERIOR'
+  | 'MISMO_PERIODO_ANIO_ANTERIOR';
+
+/** Agrupación del periodo consultado. SEMESTRE = el semestre que contiene el trimestre indicado. */
+export type AgrupacionPeriodo = 'TRIMESTRE' | 'SEMESTRE' | 'ANIO';
+
+export interface OpcionAgrupacion {
+  valor: AgrupacionPeriodo;
+  etiqueta: string;
+}
+
+export interface OpcionComparacion {
+  valor: ModoComparacion;
+  etiqueta: string;
+}
+
+export const AGRUPACION_POR_DEFECTO: AgrupacionPeriodo = 'TRIMESTRE';
+
+/** Lista fija de agrupaciones (se usa si `/filtros` no envía las suyas). */
+export const AGRUPACIONES_PERIODO: OpcionAgrupacion[] = [
+  { valor: 'TRIMESTRE', etiqueta: 'Trimestre' },
+  { valor: 'SEMESTRE', etiqueta: 'Semestre' },
+  { valor: 'ANIO', etiqueta: 'Año' },
+];
+
+/** Comparaciones válidas por agrupación (se usan si `/filtros` no envía las suyas). */
+export const COMPARACIONES_POR_AGRUPACION: Record<AgrupacionPeriodo, OpcionComparacion[]> = {
+  TRIMESTRE: [
+    { valor: 'TRIMESTRE_ANTERIOR', etiqueta: 'Trimestre anterior' },
+    { valor: 'MISMO_TRIMESTRE_ANIO_ANTERIOR', etiqueta: 'Mismo trimestre del año anterior' },
+  ],
+  SEMESTRE: [
+    { valor: 'PERIODO_ANTERIOR', etiqueta: 'Semestre anterior' },
+    { valor: 'MISMO_PERIODO_ANIO_ANTERIOR', etiqueta: 'Mismo semestre del año anterior' },
+  ],
+  ANIO: [{ valor: 'PERIODO_ANTERIOR', etiqueta: 'Año anterior' }],
+};
+
+const VALORES_AGRUPACION: AgrupacionPeriodo[] = ['TRIMESTRE', 'SEMESTRE', 'ANIO'];
+const VALORES_COMPARACION: ModoComparacion[] = [
+  'TRIMESTRE_ANTERIOR',
+  'MISMO_TRIMESTRE_ANIO_ANTERIOR',
+  'PERIODO_ANTERIOR',
+  'MISMO_PERIODO_ANIO_ANTERIOR',
+];
+
+export const esAgrupacionPeriodo = (valor: unknown): valor is AgrupacionPeriodo =>
+  VALORES_AGRUPACION.includes(valor as AgrupacionPeriodo);
+
+export const esModoComparacion = (valor: unknown): valor is ModoComparacion =>
+  VALORES_COMPARACION.includes(valor as ModoComparacion);
+
+/** Modo equivalente en la otra familia de valores (p. ej. `TRIMESTRE_ANTERIOR` ↔ `PERIODO_ANTERIOR`). */
+const EQUIVALENTE_COMPARACION: Record<ModoComparacion, ModoComparacion> = {
+  TRIMESTRE_ANTERIOR: 'PERIODO_ANTERIOR',
+  PERIODO_ANTERIOR: 'TRIMESTRE_ANTERIOR',
+  MISMO_TRIMESTRE_ANIO_ANTERIOR: 'MISMO_PERIODO_ANIO_ANTERIOR',
+  MISMO_PERIODO_ANIO_ANTERIOR: 'MISMO_TRIMESTRE_ANIO_ANTERIOR',
+};
+
+/** Normaliza una opción de `/filtros` (objeto `{ valor, etiqueta }` o solo el valor). */
+const opcionAgrupacion = (opcion: unknown): OpcionAgrupacion | null => {
+  const objeto = typeof opcion === 'object' && opcion !== null ? (opcion as Record<string, unknown>) : null;
+  const valor = objeto ? objeto['valor'] : opcion;
+  if (!esAgrupacionPeriodo(valor)) return null;
+  const etiqueta = objeto?.['etiqueta'];
+  const porDefecto = AGRUPACIONES_PERIODO.find((a) => a.valor === valor)!.etiqueta;
+  return { valor, etiqueta: typeof etiqueta === 'string' && etiqueta ? etiqueta : porDefecto };
+};
+
+/** Agrupaciones que ofrece el backend en `/filtros`; si no las envía (o no son válidas), la lista fija. */
+export const agrupacionesDisponibles = (d: FiltrosDisponibles | null | undefined): OpcionAgrupacion[] => {
+  const lista = Array.isArray(d?.agrupaciones)
+    ? (d!.agrupaciones as unknown[]).map(opcionAgrupacion).filter((a): a is OpcionAgrupacion => !!a)
+    : [];
+  return lista.length ? lista : AGRUPACIONES_PERIODO;
+};
+
+/** Comparaciones válidas para una agrupación: las de `/filtros` si las envía, o la lista fija. */
+export const comparacionesDisponibles = (
+  d: FiltrosDisponibles | null | undefined,
+  agrupacion: AgrupacionPeriodo,
+): OpcionComparacion[] => {
+  const delBackend = d?.comparacionesPorAgrupacion?.[agrupacion];
+  const lista = Array.isArray(delBackend)
+    ? delBackend.filter((c) => esModoComparacion(c?.valor) && typeof c?.etiqueta === 'string')
+    : [];
+  return lista.length ? lista : COMPARACIONES_POR_AGRUPACION[agrupacion];
+};
+
+/**
+ * Devuelve una comparación válida para la agrupación: la misma si lo es, su equivalente si existe
+ * (`TRIMESTRE_ANTERIOR` → `PERIODO_ANTERIOR`) o, si no, la primera disponible.
+ * Con `estricto`, devuelve null en lugar de la primera disponible (para validar valores de la URL o guardados).
+ */
+export function ajustarComparacion(
+  d: FiltrosDisponibles | null | undefined,
+  agrupacion: AgrupacionPeriodo,
+  comparacion: unknown,
+  estricto: true,
+): ModoComparacion | null;
+export function ajustarComparacion(
+  d: FiltrosDisponibles | null | undefined,
+  agrupacion: AgrupacionPeriodo,
+  comparacion: unknown,
+  estricto?: false,
+): ModoComparacion;
+export function ajustarComparacion(
+  d: FiltrosDisponibles | null | undefined,
+  agrupacion: AgrupacionPeriodo,
+  comparacion: unknown,
+  estricto = false,
+): ModoComparacion | null {
+  const lista = comparacionesDisponibles(d, agrupacion).map((c) => c.valor);
+  if (esModoComparacion(comparacion)) {
+    if (lista.includes(comparacion)) return comparacion;
+    const equivalente = EQUIVALENTE_COMPARACION[comparacion];
+    if (lista.includes(equivalente)) return equivalente;
+  }
+  return estricto ? null : lista[0];
+}
+
+/** Adjetivo de la agrupación para títulos («trimestral», «semestral», «anual»). */
+export const adjetivoAgrupacion = (agrupacion: AgrupacionPeriodo | null | undefined): string =>
+  agrupacion === 'SEMESTRE' ? 'semestral' : agrupacion === 'ANIO' ? 'anual' : 'trimestral';
+
+/** Semestre (1 o 2) que contiene un trimestre. */
+export const semestreDeTrimestre = (trimestre: number): 1 | 2 => (Number(trimestre) <= 2 ? 1 : 2);
+
+/** Texto del periodo de unos filtros («Trimestre 3 de 2026», «Semestre 2 de 2026», «Año 2026»). */
+export const descripcionPeriodoFiltros = (f: Pick<FiltrosDashboard, 'anio' | 'trimestre' | 'agrupacion'>): string => {
+  if (f.agrupacion === 'ANIO') return `Año ${f.anio}`;
+  if (f.agrupacion === 'SEMESTRE') return `Semestre ${semestreDeTrimestre(f.trimestre)} de ${f.anio}`;
+  return `Trimestre ${f.trimestre} de ${f.anio}`;
+};
+
 export type TipoUnidad = 'PAIS' | 'CONGREGACION' | 'CAMPO';
 
 export const ETIQUETAS_TIPO_UNIDAD: Record<TipoUnidad, string> = {
@@ -96,6 +239,8 @@ export interface FiltrosDashboard {
   congregacion_id: number | null;
   campo_id: number | null;
   comparacion: ModoComparacion;
+  /** Opcional para tolerar contextos de backends anteriores; sin valor equivale a TRIMESTRE. */
+  agrupacion?: AgrupacionPeriodo;
 }
 
 export interface PeriodoDashboard {
@@ -158,6 +303,11 @@ export interface Cobertura {
   porcentajeEntregado?: number | null;
   informesPeriodo: number;
   unidadesComparadas: number;
+  /** Desglose de `entregados` (pueden faltar en backends anteriores). */
+  entregadosManualmente?: number | null;
+  cerradosAutomaticamente?: number | null;
+  /** Cerrados sin fecha de cierre registrada. */
+  cerradosSinDato?: number | null;
 }
 
 export interface AsistenciaServicio {
@@ -217,6 +367,20 @@ export interface TendenciasDashboard {
   informesPorPeriodo: PuntoSerie[];
   series: Serie[];
   seriesMensuales?: Serie[];
+  /** Entrega del informe por trimestre del histórico (puede faltar en backends anteriores). */
+  entregaPorPeriodo?: EntregaPeriodo[];
+}
+
+/** Estado de entrega de un trimestre del histórico. Sin cobertura, los conteos llegan en null. */
+export interface EntregaPeriodo {
+  periodo: string;
+  etiqueta: string;
+  esperadas: number | null;
+  entregados: number | null;
+  enElaboracion: number | null;
+  pendientes: number | null;
+  entregadosManualmente?: number | null;
+  cerradosAutomaticamente?: number | null;
 }
 
 export interface AlertaDashboard {
@@ -304,6 +468,14 @@ export interface FiltrosDisponibles {
   campos: OpcionFiltro[];
   umbrales: { significativo: number; moderado: number };
   reglasAlertas?: { trimestresTendencia: number; trimestresAsuntoRecurrente: number; trimestresHistorico: number };
+  /**
+   * Agrupaciones y comparaciones que ofrece el backend (nombres de campo por confirmar).
+   * Si no llegan se usan `AGRUPACIONES_PERIODO` y `COMPARACIONES_POR_AGRUPACION`.
+   */
+  agrupaciones?: (OpcionAgrupacion | AgrupacionPeriodo)[];
+  comparacionesPorAgrupacion?: Partial<Record<AgrupacionPeriodo, OpcionComparacion[]>>;
+  /** Solo en `/supervision-pais/filtros`: países asignados al obrero País. */
+  paisesAsignados?: OpcionFiltro[];
 }
 
 export interface ConsultaUnidades {

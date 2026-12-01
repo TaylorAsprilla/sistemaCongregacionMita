@@ -9,6 +9,16 @@
     </div>
     <div class="row g-3 align-items-end">
       <div class="col-6 col-lg-2">
+        <label class="form-label" for="filtroAgrupacion">Agrupación</label>
+        <select id="filtroAgrupacion" class="form-select" name="agrupacion" [ngModel]="agrupacion()"
+          (ngModelChange)="cambiarAgrupacion($event)">
+          @for (a of agrupaciones(); track a.valor) {
+            <option [ngValue]="a.valor">{{ a.etiqueta }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="col-6 col-lg-2">
         <label class="form-label" for="filtroAnio">Año</label>
         <select id="filtroAnio" class="form-select" name="anio" [ngModel]="anio()" (ngModelChange)="anio.set($event)">
           @for (a of disponibles().anios; track a) {
@@ -17,21 +27,33 @@
         </select>
       </div>
 
-      <div class="col-6 col-lg-2">
-        <label class="form-label" for="filtroTrimestre">Trimestre</label>
-        <select id="filtroTrimestre" class="form-select" name="trimestre" [ngModel]="trimestre()"
-          (ngModelChange)="trimestre.set($event)">
-          @for (t of disponibles().trimestres; track t.valor) {
-            <option [ngValue]="t.valor">{{ t.etiqueta }}</option>
-          }
-        </select>
-      </div>
+      @if (agrupacion() === 'TRIMESTRE') {
+        <div class="col-6 col-lg-2">
+          <label class="form-label" for="filtroTrimestre">Trimestre</label>
+          <select id="filtroTrimestre" class="form-select" name="trimestre" [ngModel]="trimestre()"
+            (ngModelChange)="trimestre.set($event)">
+            @for (t of disponibles().trimestres; track t.valor) {
+              <option [ngValue]="t.valor">{{ t.etiqueta }}</option>
+            }
+          </select>
+        </div>
+      } @else if (agrupacion() === 'SEMESTRE') {
+        <div class="col-6 col-lg-2">
+          <label class="form-label" for="filtroSemestre">Semestre</label>
+          <select id="filtroSemestre" class="form-select" name="semestre" [ngModel]="semestre()"
+            (ngModelChange)="cambiarSemestre($event)">
+            @for (s of semestres(); track s.valor) {
+              <option [ngValue]="s.valor">{{ s.etiqueta }}</option>
+            }
+          </select>
+        </div>
+      }
 
       <div class="col-12 col-lg-4">
         <label class="form-label" for="filtroComparacion">Comparar con</label>
         <select id="filtroComparacion" class="form-select" name="comparacion" [ngModel]="comparacion()"
           (ngModelChange)="comparacion.set($event)">
-          @for (c of disponibles().comparaciones; track c.valor) {
+          @for (c of comparaciones(); track c.valor) {
             <option [ngValue]="c.valor">{{ c.etiqueta }}</option>
           }
         </select>
@@ -85,11 +107,21 @@
             }
           </select>
         </div>
+      } @else if (variosPaises()) {
+        <div class="col-12 col-md-4 col-lg-3">
+          <label class="form-label" for="filtroPaisAsignado">Congregación País</label>
+          <select id="filtroPaisAsignado" class="form-select" name="paisAsignado" [ngModel]="paisId()"
+            (ngModelChange)="cambiarPais($event)">
+            @for (p of paisesSeleccionables(); track p.id) {
+              <option [ngValue]="p.id">{{ p.nombre }}</option>
+            }
+          </select>
+        </div>
       } @else {
         <div class="col-12 col-md-4 col-lg-3">
           <span class="form-label d-block">Congregación País</span>
           <div class="form-control bg-light" aria-label="País asignado">
-            {{ disponibles().paises[0]?.nombre ?? 'País asignado' }}
+            {{ nombrePaisFijo() }}
           </div>
         </div>
       }
@@ -117,15 +149,15 @@
         </div>
       }
 
-      <div class="col-12 col-lg-3 d-flex gap-2 acciones">
+      <div class="col-12 col-lg-3 d-flex flex-wrap gap-2 acciones">
         <button type="submit" class="btn btn-primary btn-sm flex-fill" [disabled]="cargando()" title="Aplicar filtros">
           <i class="fas fa-filter me-1" aria-hidden="true"></i>
           Aplicar filtros
         </button>
-        <button type="button" class="btn btn-secondary btn-sm" [disabled]="cargando()" (click)="limpiar()"
-          title="Volver al periodo activo y limpiar el alcance">
+        <button type="button" class="btn btn-secondary btn-sm boton-restablecer" [disabled]="cargando()"
+          (click)="pedirRestablecer()" title="Volver a los valores por defecto y olvidar los filtros guardados">
           <i class="fas fa-rotate-left" aria-hidden="true"></i>
-          <span class="ms-1">Limpiar</span>
+          <span class="ms-1">Restablecer filtros</span>
         </button>
       </div>
     </div>
