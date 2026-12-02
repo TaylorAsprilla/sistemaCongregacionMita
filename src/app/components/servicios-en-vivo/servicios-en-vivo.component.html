@@ -28,10 +28,6 @@
       >
         <header class="escenario__barra">
           <div class="escenario__titulos">
-            <span class="escenario__en-vivo">
-              <span class="escenario__punto" aria-hidden="true"></span>
-              EN VIVO
-            </span>
             <h3 class="escenario__titulo">{{ eventoActual.titulo }}</h3>
           </div>
 
@@ -70,15 +66,38 @@
           </div>
         </header>
 
-        <div class="escenario__pantalla" (contextmenu)="onContextMenu($event)">
-          <iframe
-            class="escenario__video"
-            [src]="videoUrl"
-            [attr.title]="eventoActual.titulo"
-            [attr.allow]="permisosReproductor"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen
-          ></iframe>
+        <div class="escenario__pantalla ratio ratio-16x9" (contextmenu)="onContextMenu($event)">
+          <!-- Angular exige que `allow` del iframe sea estático (NG0910): una variante por plataforma. -->
+          @switch (servicioPlataforma) {
+            @case ('vimeo') {
+              <iframe
+                class="escenario__video"
+                [src]="videoUrl"
+                [attr.title]="eventoActual.titulo"
+                allow="autoplay; fullscreen; picture-in-picture; encrypted-media; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+              ></iframe>
+            }
+            @case ('antmedia') {
+              <iframe
+                class="escenario__video"
+                [src]="videoUrl"
+                [attr.title]="eventoActual.titulo"
+                allow="autoplay; fullscreen"
+                allowfullscreen
+              ></iframe>
+            }
+            @default {
+              <iframe
+                class="escenario__video"
+                [src]="videoUrl"
+                [attr.title]="eventoActual.titulo"
+                allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+                allowfullscreen
+              ></iframe>
+            }
+          }
         </div>
 
         @if (eventoActual.descripcion) {

@@ -194,18 +194,6 @@ export class ServiciosEnVivoComponent implements OnInit, OnChanges, OnDestroy, A
     }
   }
 
-  /** Permisos del iframe según la plataforma de la transmisión. */
-  get permisosReproductor(): string {
-    switch (this.servicioPlataforma) {
-      case 'vimeo':
-        return 'autoplay; fullscreen; picture-in-picture; encrypted-media; web-share';
-      case 'antmedia':
-        return 'autoplay; fullscreen';
-      default:
-        return 'autoplay; fullscreen; picture-in-picture; encrypted-media';
-    }
-  }
-
   alternarCine(): void {
     this.cineActivo = !this.cineActivo;
     // Con el escenario sobre toda la ventana, la página de atrás no debe desplazarse.
