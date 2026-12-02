@@ -873,7 +873,7 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
           : { iconHtml: `<span class="swal-iniciales">${escaparHtml(iniciales(nombre))}</span>` }),
         customClass: { image: 'swal-foto-usuario', icon: 'border-0' },
         text: `${nombre}`,
-        html: ` <table class="table table-hover text-start">
+        html: ` <table class="table table-hover text-start" style="overflow-wrap: anywhere">
                   <thead>
                     <tr>
                       <th scope="col">Item</th>

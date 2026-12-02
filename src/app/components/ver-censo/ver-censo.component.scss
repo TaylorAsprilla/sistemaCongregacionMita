@@ -65,54 +65,6 @@ a.email:hover {
   text-decoration: none;
 }
 
-.inputBusqueda {
-  padding-bottom: 10px;
-  width: 40%;
-  padding-left: 10px;
-}
-
-.inputSelect {
-  padding-bottom: 10px;
-  width: 25%;
-  padding-right: 10px;
-}
-
-.tabla {
-  width: 100%;
-}
-
-.btnIn {
-  width: 150px;
-}
-
-.btnDiv {
-  padding-top: 10%;
-}
-
-.btnMobile {
-  padding-bottom: 10%;
-}
-
-.btnHide {
-  padding-top: 10%;
-}
-
-.selectMobileWidth {
-  width: 55%;
-}
-
-.resetMobileWidth {
-  width: 50%;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.searchMobile {
-  width: 75%;
-  margin-left: auto;
-  margin-right: auto;
-}
-
 .info-section {
   padding: 0.5rem 0;
 
@@ -248,8 +200,316 @@ a.email:hover {
   }
 }
 
-.censo-acciones-consulta {
-  white-space: nowrap;
+// Cabecera: título y botones
+.censo-titulo {
+  padding: 1.5rem 0 0 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.censo-botones {
+  padding-top: 1.5rem;
+
+  .btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+
+.info-section img {
+  max-width: 100%;
+}
+
+// Listado de congregaciones y campos del censo: columnas según el ancho disponible
+.censo-columnas {
+  max-height: 200px;
+  overflow-y: auto;
+  column-count: 5;
+  column-gap: 1rem;
+
+  .badge {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+}
+
+.censo-columnas-item {
+  break-inside: avoid;
+}
+
+@media (max-width: 991.98px) {
+  .censo-columnas {
+    column-count: 3;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .censo-columnas {
+    column-count: 2;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .censo-columnas {
+    column-count: 1;
+  }
+}
+
+// Tabla del censo
+.censo-orden {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 40px;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #1976d2;
+    outline-offset: 2px;
+  }
+
+  i {
+    font-size: 0.8rem;
+    color: #000;
+  }
+}
+
+.censo-col-ancha {
+  min-width: 12rem;
+}
+
+.censo-texto-largo {
+  overflow-wrap: anywhere;
+}
+
+.censo-mita {
+  min-height: 40px;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  background: transparent;
+  color: #0d47a1;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #1976d2;
+    outline-offset: 2px;
+  }
+}
+
+.censo-celular {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.censo-contacto-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #1976d2;
+    outline-offset: 2px;
+  }
+}
+
+.contact-icons a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+.censo-congregacion {
+  .badge {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+
+  p {
+    margin-bottom: 0;
+  }
+}
+
+.censo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.censo-accion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+
+  &:focus-visible {
+    outline: 2px solid #1976d2;
+    outline-offset: 2px;
+  }
+}
+
+.censo-acciones-consulta .censo-acciones {
+  flex-wrap: nowrap;
+}
+
+.censo-paginacion {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0 0.5rem;
+}
+
+// Celular: cada fila del censo se convierte en una tarjeta con etiquetas
+@media (max-width: 575.98px) {
+  .censo-titulo {
+    padding: 0.75rem 0 0 0.25rem;
+    font-size: 1.15rem;
+  }
+
+  .censo-botones {
+    padding-top: 0.75rem;
+  }
+
+  .censo-tabla-contenedor {
+    overflow-x: visible;
+  }
+
+  .censo-tabla {
+    display: block;
+    border: 0;
+
+    thead {
+      display: block;
+    }
+
+    tfoot,
+    .censo-th-acciones {
+      display: none;
+    }
+
+    // La cabecera queda como barra de botones para ordenar
+    thead tr {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      padding: 0.5rem;
+    }
+
+    thead th {
+      display: block;
+      min-width: 0;
+      padding: 0;
+      border: 1px solid #dee2e6;
+      border-radius: 0.375rem;
+      background-color: #f8f9fa;
+    }
+
+    tbody,
+    tbody tr,
+    tbody td {
+      display: block;
+      width: 100%;
+    }
+
+    tbody tr {
+      margin: 0 0 0.75rem;
+      border: 1px solid #dee2e6;
+      border-radius: 0.5rem;
+    }
+
+    tbody td {
+      border: 0;
+      border-bottom: 1px solid #eef0f2;
+      padding: 0.5rem 0.75rem;
+      text-align: left !important;
+    }
+
+    tbody td:last-child {
+      border-bottom: 0;
+    }
+
+    tbody td[data-label] {
+      display: grid;
+      grid-template-columns: minmax(5.5rem, 32%) minmax(0, 1fr);
+      gap: 0.5rem;
+      align-items: center;
+
+      &::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: #495057;
+      }
+    }
+
+    // El nombre encabeza la tarjeta, sin etiqueta
+    tbody td.censo-celda-nombre {
+      grid-template-columns: minmax(0, 1fr);
+      order: -1;
+      font-weight: 600;
+      border-radius: 0.5rem 0.5rem 0 0;
+      background-color: rgba(13, 71, 161, 0.06);
+
+      &::before {
+        display: none;
+      }
+    }
+
+    tbody td.censo-celda-acciones {
+      grid-template-columns: minmax(0, 1fr);
+
+      &::before {
+        display: none;
+      }
+    }
+
+    .censo-fila {
+      display: flex !important;
+      flex-direction: column;
+    }
+
+    .censo-fila-mensaje td {
+      text-align: center !important;
+    }
+
+    .censo-mita {
+      padding: 0.25rem 0;
+      text-align: left;
+    }
+
+    .censo-acciones,
+    .censo-acciones-consulta .censo-acciones {
+      flex-wrap: wrap;
+    }
+
+    .contact-icons {
+      left: 0;
+    }
+  }
 }
 
 .censo-reactivar {
@@ -259,14 +519,17 @@ a.email:hover {
 // En pantallas pequeñas las dos pestañas se reparten el ancho
 @media (max-width: 575.98px) {
   .censo-pestanas {
+    flex-wrap: wrap;
     padding: 0.5rem 0.5rem 0;
     gap: 0.25rem;
   }
 
   .censo-pestana {
-    flex: 1 1 0;
+    flex: 1 1 8.5rem;
+    flex-wrap: wrap;
     min-width: 0;
     padding: 0.5rem;
     font-size: 0.9rem;
+    overflow-wrap: anywhere;
   }
 }

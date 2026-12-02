@@ -48,12 +48,14 @@
   text-align: center;
   width: 50%;
   color: darkslategray;
+  overflow-wrap: anywhere;
 }
 
 .descripcion {
   text-align: center;
   width: 100%;
   font-size: 20px;
+  overflow-wrap: anywhere;
 }
 
 .status {
@@ -177,6 +179,7 @@
   }
 
   .nombre {
+    width: 75%;
     font-size: 22px;
     padding-right: 40px;
   }

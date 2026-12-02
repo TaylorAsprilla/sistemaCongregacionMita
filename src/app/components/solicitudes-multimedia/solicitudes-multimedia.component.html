@@ -11,7 +11,11 @@
           <i class="fas fa-user"></i> Nueva Solicitud
         </a>
         <!-- Icono para móviles -->
-        <a class="btn btn-primary mx-1 d-inline-block d-md-none" (click)="crearSolicitud()">
+        <a
+          class="btn btn-primary mx-1 d-inline-block d-md-none"
+          aria-label="Nueva Solicitud"
+          (click)="crearSolicitud()"
+        >
           <i class="fas fa-user"></i>
         </a>
 
@@ -20,13 +24,18 @@
           <i class="fas fa-filter"></i> {{ mostrarFiltros ? 'Ocultar Filtros' : 'Ver Filtros' }}
         </button>
         <!-- Icono para móviles -->
-        <button class="btn btn-secondary mx-1 d-inline-block d-md-none" (click)="toggleFiltros()">
+        <button
+          class="btn btn-secondary mx-1 d-inline-block d-md-none"
+          [attr.aria-label]="mostrarFiltros ? 'Ocultar Filtros' : 'Ver Filtros'"
+          (click)="toggleFiltros()"
+        >
           <i class="fas fa-filter"></i>
         </button>
         <!-- boton exportar -->
         <button
           class="btn btn-outline-primary mx-1 d-flex align-items-center"
           (click)="exportarDatosFiltrados()"
+          aria-label="Exportar"
           [title]="puedeExportarAuditoria
             ? 'Exportar el historial completo de los usuarios filtrados para auditoría interna'
             : 'Exportar información básica de los usuarios filtrados'"
@@ -52,14 +61,14 @@
     @if (mostrarFiltros) {
       <form [formGroup]="filterForm">
         <div class="row mb-3">
-          <div class="col-md-3">
+          <div class="col-12 col-sm-6 col-lg-3">
             <label for="paisFilter">País</label>
             <select id="paisFilter" class="form-control" formControlName="paises" (change)="onPaisChange()">
               <option value="">Seleccione un país</option>
               <option *ngFor="let pais of paisesList" [value]="pais">{{ pais }}</option>
             </select>
           </div>
-          <div class="col-md-3">
+          <div class="col-12 col-sm-6 col-lg-3">
             <label for="congregacionFilter">Congregación</label>
             <select
               id="congregacionFilter"
@@ -71,14 +80,14 @@
               <option *ngFor="let congregacion of congregacionesList" [value]="congregacion">{{ congregacion }}</option>
             </select>
           </div>
-          <div class="col-md-3">
+          <div class="col-12 col-sm-6 col-lg-3">
             <label for="campoFilter">Campo</label>
             <select id="campoFilter" class="form-control" formControlName="campos">
               <option value="">Seleccione un campo</option>
               <option *ngFor="let campo of camposList" [value]="campo">{{ campo }}</option>
             </select>
           </div>
-          <div class="col-md-3">
+          <div class="col-12 col-sm-6 col-lg-3">
             <label for="estadoFilter">Estado</label>
             <select id="estadoFilter" class="form-control" formControlName="estados">
               <option value="">Seleccione un estado</option>
@@ -89,7 +98,7 @@
 
         <!-- Filtro general y botón -->
         <div class="row mb-3">
-          <div class="col-md-9">
+          <div class="col-12 col-md-8 col-lg-9">
             <label for="filtroGeneral">Buscar por #Mita, Nombre, Email o Teléfono</label>
             <input
               type="search"
@@ -99,7 +108,7 @@
               placeholder="Buscar por texto..."
             />
           </div>
-          <div class="col-md-3 d-flex align-items-end">
+          <div class="col-12 col-md-4 col-lg-3 d-flex align-items-end mt-2 mt-md-0">
             <button class="btn btn-primary w-100" (click)="limpiarFiltros()">Reset Filtros</button>
           </div>
         </div>
@@ -107,7 +116,7 @@
     }
 
     <div class="table-responsive">
-      <table class="table table-bordered table-striped">
+      <table class="table tabla-tarjetas table-bordered table-striped">
         <thead>
           <tr>
             <th class="sortable-header" (click)="sortTable('id')"># Mita <i [class]="getSortIcon('id')"></i></th>
@@ -136,14 +145,14 @@
             let i = $index
           ) {
             <tr>
-              <td>{{ solicitud.id | numeroMita }}</td>
-              <td>
+              <td data-label="# Mita">{{ solicitud.id | numeroMita }}</td>
+              <td data-label="Nombre">
                 <div class="d-flex align-items-center gap-2">
                   <app-avatar-usuario [usuarioId]="solicitud.id" [nombre]="solicitud.nombreCompleto" [tamano]="32" />
                   <span>{{ solicitud.nombreCompleto }}</span>
                 </div>
               </td>
-              <td>
+              <td data-label="Email">
                 @if (solicitud?.email) {
                   <a class="email" [href]="'mailto:' + solicitud.email">{{ solicitud.email }}</a>
                 }
@@ -151,7 +160,7 @@
                   <span>Sin correo electrónico</span>
                 }
               </td>
-              <td>
+              <td data-label="Celular">
                 @if (solicitud.numeroCelular) {
                   <div>
                     <div class="contact-container">
@@ -181,10 +190,10 @@
                   <span>Sin número de celular</span>
                 }
               </td>
-              <td>{{ solicitud.pais }}</td>
-              <td>{{ solicitud.congregacion }}</td>
-              <td>{{ solicitud.campo }}</td>
-              <td>
+              <td data-label="País">{{ solicitud.pais }}</td>
+              <td data-label="Congregación">{{ solicitud.congregacion }}</td>
+              <td data-label="Campo">{{ solicitud.campo }}</td>
+              <td data-label="Estado de la Solicitud">
                 @switch (solicitud.estadoUltimaSolicitud) {
                   @case (estadosSolicitud.DENEGADA) {
                     <span class="badge bg-danger text-white">🔴 Denegada</span>
@@ -209,10 +218,11 @@
                   }
                 }
               </td>
-              <td>
+              <td data-label="Acciones">
                 <button
                   class="btn btn-sm btn-info me-1 mb-1"
                   title="Más Información"
+                  aria-label="Más Información"
                   (click)="toggleExpand(i, solicitud)"
                 >
                   <i class="fas fa-info-circle"></i>

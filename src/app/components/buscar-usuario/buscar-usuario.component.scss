@@ -1,12 +1,62 @@
+.buscar-usuario {
+  padding: 1.5rem;
+}
+
 .titulo-informacion {
   font-weight: 600;
 }
 
+.buscar-usuario-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem;
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+
+.buscar-usuario-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+}
+
+.buscar-usuario-texto {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.card-text {
+  overflow-wrap: anywhere;
+}
+
 .toggle-icons {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
   margin-left: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   font-size: 20px;
   cursor: pointer;
   color: #333;
+}
+
+button:focus-visible,
+.contact-icons a:focus-visible {
+  outline: 2px solid #1976d2;
+  outline-offset: 2px;
 }
 
 .contact-icons {
@@ -20,11 +70,17 @@
 
   &.show {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
   }
 
   a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
     color: #000;
     text-decoration: none;
     transition: transform 0.2s ease;
@@ -48,5 +104,11 @@
 
   .fa-phone {
     color: #007bff;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .buscar-usuario {
+    padding: 1rem 0.75rem;
   }
 }

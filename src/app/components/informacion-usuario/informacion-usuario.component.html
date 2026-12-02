@@ -16,9 +16,10 @@
         <fieldset>
           <div class="fs-title mb-2">Información Personal</div>
           <div class="form-group">
-            <label class="input-group obligatorio">Fecha de Nacimiento: </label>
+            <label class="input-group obligatorio" for="iu-fechaNacimiento">Fecha de Nacimiento: </label>
             <input
               type="date"
+              id="iu-fechaNacimiento"
               formControlName="fechaNacimiento"
               class="form-control"
               placeholder="Fecha de Nacimiento"
@@ -31,9 +32,15 @@
             }
           </div>
           <div class="row">
-            <div class="form-group col-md-6 col-sm-12">
-              <label class="input-group obligatorio">Primer Nombre: </label>
-              <input type="text" formControlName="primerNombre" class="form-control" placeholder="Primer Nombre" />
+            <div class="form-group col-12 col-md-6">
+              <label class="input-group obligatorio" for="iu-primerNombre">Primer Nombre: </label>
+              <input
+                type="text"
+                id="iu-primerNombre"
+                formControlName="primerNombre"
+                class="form-control"
+                placeholder="Primer Nombre"
+              />
               @if (
                 registroUnoForm.get('primerNombre').hasError('required') && registroUnoForm.get('primerNombre').touched
               ) {
@@ -47,9 +54,15 @@
                 </small>
               }
             </div>
-            <div class="form-group col-md-6 col col-sm-12">
-              <label class="input-group">Segundo Nombre:</label>
-              <input type="text" formControlName="segundoNombre" class="form-control" placeholder="Segundo Nombre" />
+            <div class="form-group col-12 col-md-6">
+              <label class="input-group" for="iu-segundoNombre">Segundo Nombre:</label>
+              <input
+                type="text"
+                id="iu-segundoNombre"
+                formControlName="segundoNombre"
+                class="form-control"
+                placeholder="Segundo Nombre"
+              />
               @if (
                 registroUnoForm.get('segundoNombre').hasError('minlength') &&
                 registroUnoForm.get('segundoNombre').touched
@@ -61,9 +74,15 @@
             </div>
           </div>
           <div class="row">
-            <div class="form-group col-md-6 col-sm-12">
-              <label class="input-group obligatorio">Primer Apellido: </label>
-              <input type="text" formControlName="primerApellido" class="form-control" placeholder="Primer Apellido" />
+            <div class="form-group col-12 col-md-6">
+              <label class="input-group obligatorio" for="iu-primerApellido">Primer Apellido: </label>
+              <input
+                type="text"
+                id="iu-primerApellido"
+                formControlName="primerApellido"
+                class="form-control"
+                placeholder="Primer Apellido"
+              />
               @if (
                 registroUnoForm.get('primerApellido').hasError('required') &&
                 registroUnoForm.get('primerApellido').touched
@@ -79,10 +98,11 @@
                 </small>
               }
             </div>
-            <div class="form-group col-md-6 col-sm-12">
-              <label class="input-group">Segundo Apellido:</label>
+            <div class="form-group col-12 col-md-6">
+              <label class="input-group" for="iu-segundoApellido">Segundo Apellido:</label>
               <input
                 type="text"
+                id="iu-segundoApellido"
                 formControlName="segundoApellido"
                 class="form-control"
                 placeholder="Segundo Apellido"
@@ -98,19 +118,20 @@
             </div>
           </div>
           <div class="row">
-            <div class="form-group col-md-6 col-sm-12">
-              <label class="input-group">Apodo:</label>
-              <input type="text" formControlName="apodo" class="form-control" placeholder="Apodo" />
+            <div class="form-group col-12 col-md-6">
+              <label class="input-group" for="iu-apodo">Apodo:</label>
+              <input type="text" id="iu-apodo" formControlName="apodo" class="form-control" placeholder="Apodo" />
               @if (registroUnoForm.get('apodo').hasError('minlength') && registroUnoForm.get('apodo').touched) {
                 <small class="form-text text-danger">
                   El apodo del feligrés no tiene la longitud mínima permitida.
                 </small>
               }
             </div>
-            <div class="form-group col-md-6 col-sm-12">
-              <label class="input-group">Email: </label>
+            <div class="form-group col-12 col-md-6">
+              <label class="input-group" for="iu-email">Email: </label>
               <input
                 type="email"
+                id="iu-email"
                 formControlName="email"
                 class="form-control"
                 inputmode="text"
@@ -131,9 +152,9 @@
             </div>
           </div>
           <div class="row">
-            <div class="form-group col-md-6 col-sm-12">
-              <label class="input-group obligatorio">Género: </label>
-              <select class="form-select" formControlName="genero_id">
+            <div class="form-group col-12 col-md-6">
+              <label class="input-group obligatorio" for="iu-genero_id">Género: </label>
+              <select class="form-select" id="iu-genero_id" formControlName="genero_id">
                 <option value="" disabled>Seleccione el género</option>
                 @for (genero of generos; track genero) {
                   <option [value]="genero.id">
@@ -145,9 +166,9 @@
                 <small class="form-text text-danger"> El género del feligrés es requerido. </small>
               }
             </div>
-            <div class="form-group col-md-6 col-sm-12">
-              <label class="input-group obligatorio">Estado Civil: </label>
-              <select class="form-select" formControlName="estadoCivil_id">
+            <div class="form-group col-12 col-md-6">
+              <label class="input-group obligatorio" for="iu-estadoCivil_id">Estado Civil: </label>
+              <select class="form-select" id="iu-estadoCivil_id" formControlName="estadoCivil_id">
                 <option value="" disabled>Seleccione el Estado Civil</option>
                 @for (estadoCivil of estadoCivil; track estadoCivil) {
                   <option [value]="estadoCivil.id">
@@ -163,19 +184,23 @@
               }
             </div>
           </div>
-          <button
-            (click)="next()"
-            type="button"
-            name="next"
-            class="btn btn-primary float-end"
-            [disabled]="this.registroUnoForm.invalid"
-          >
-            Siguiente
-          </button>
-          <button type="button" class="btn btn-danger mx-2 float-end" (click)="cancelar()">
-            <i class="fa fa-ban"></i> Cancelar
-          </button>
-          <div class="float-start"><span class="text-danger">* </span>Campos obligatorios</div>
+          <div class="iu-pie">
+            <div class="iu-obligatorios"><span class="text-danger">* </span>Campos obligatorios</div>
+            <div class="iu-acciones">
+              <button type="button" class="btn btn-danger" (click)="cancelar()">
+                <i class="fa fa-ban" aria-hidden="true"></i> Cancelar
+              </button>
+              <button
+                (click)="next()"
+                type="button"
+                name="next"
+                class="btn btn-primary"
+                [disabled]="this.registroUnoForm.invalid"
+              >
+                Siguiente
+              </button>
+            </div>
+          </div>
         </fieldset>
       }
     </form>
@@ -189,9 +214,9 @@
         <fieldset>
           <h2 class="fs-title">Información de Locación</h2>
           <div class="row">
-            <div class="form-group col-md-6 col-sm-12">
-              <label class="input-group obligatorio">País de Nacimiento: </label>
-              <select formControlName="nacionalidad" class="form-select">
+            <div class="form-group col-12 col-md-6">
+              <label class="input-group obligatorio" for="iu-nacionalidad">País de Nacimiento: </label>
+              <select id="iu-nacionalidad" formControlName="nacionalidad" class="form-select">
                 @for (item of nacionalidades; track item) {
                   <option [value]="item.nombre">
                     {{ item.nombre }}
@@ -219,9 +244,9 @@
                 </small>
               }
             </div>
-            <div class="form-group col-md-6 col-sm-12">
-              <label class="input-group obligatorio">Rol en casa: </label>
-              <select class="form-select" formControlName="rolCasa_id">
+            <div class="form-group col-12 col-md-6">
+              <label class="input-group obligatorio" for="iu-rolCasa_id">Rol en casa: </label>
+              <select class="form-select" id="iu-rolCasa_id" formControlName="rolCasa_id">
                 <option value="" disabled>Seleccione el Rol en la Casa</option>
                 @for (rolCasa of rolCasa; track rolCasa) {
                   <option [value]="rolCasa.id">
@@ -237,8 +262,8 @@
             </div>
           </div>
           <div class="row">
-            <div class="form-group col-md-6 col-sm-12">
-              <label class="input-group">Celular: </label>
+            <div class="form-group col-12 col-md-6">
+              <label class="input-group" for="iu-numeroCelular">Celular: </label>
               <ngx-intl-tel-input
                 [cssClass]="'form-control'"
                 [preferredCountries]="paisesPreferidos"
@@ -253,6 +278,7 @@
                 [separateDialCode]="codigoDeMarcadoSeparado"
                 [numberFormat]="formatoNumeroTelefonico.International"
                 name="numeroCelular"
+                inputId="iu-numeroCelular"
                 formControlName="numeroCelular"
                 #txtNumeroCelular
               >
@@ -276,8 +302,8 @@
                 }
               </div>
             </div>
-            <div class="form-group col-md-6 col-sm-12">
-              <label class="input-group">Teléfono de la Casa: </label>
+            <div class="form-group col-12 col-md-6">
+              <label class="input-group" for="iu-telefonoCasa">Teléfono de la Casa: </label>
               <ngx-intl-tel-input
                 [cssClass]="'form-control'"
                 [preferredCountries]="paisesPreferidos"
@@ -292,6 +318,7 @@
                 [separateDialCode]="codigoDeMarcadoSeparado"
                 [numberFormat]="formatoNumeroTelefonico.National"
                 name="telefonoCasa"
+                inputId="iu-telefonoCasa"
                 formControlName="telefonoCasa"
               >
               </ngx-intl-tel-input>
@@ -319,11 +346,12 @@
           </div>
           <div class="row border p-4 rounded bg-light shadow">
             <legend class="fw-semibold fs-title">Dirección de Residencia</legend>
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group obligatorio">Dirección: </label>
+            <div class="form-group col-12 col-md-6 col-lg-4">
+              <label class="input-group obligatorio" for="iu-direccion">Dirección: </label>
               <input
                 type="text"
                 class="form-control"
+                id="iu-direccion"
                 formControlName="direccion"
                 placeholder="Dirección de la residencia"
               />
@@ -336,9 +364,15 @@
                 </small>
               }
             </div>
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group obligatorio">Ciudad / Localidad: </label>
-              <input type="text" formControlName="ciudadDireccion" class="form-control" placeholder="Ciudad" />
+            <div class="form-group col-12 col-md-6 col-lg-4">
+              <label class="input-group obligatorio" for="iu-ciudadDireccion">Ciudad / Localidad: </label>
+              <input
+                type="text"
+                id="iu-ciudadDireccion"
+                formControlName="ciudadDireccion"
+                class="form-control"
+                placeholder="Ciudad"
+              />
               @if (
                 registroDosForm.get('ciudadDireccion').hasError('required') &&
                 registroDosForm.get('ciudadDireccion').touched
@@ -354,10 +388,11 @@
                 </small>
               }
             </div>
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group">Estado / Provincia / Departamento:</label>
+            <div class="form-group col-12 col-md-6 col-lg-4">
+              <label class="input-group" for="iu-departamentoDireccion">Estado / Provincia / Departamento:</label>
               <input
                 type="text"
+                id="iu-departamentoDireccion"
                 formControlName="departamentoDireccion"
                 class="form-control"
                 placeholder="Departamento"
@@ -371,11 +406,12 @@
                 </small>
               }
             </div>
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group">Código Postal:</label>
+            <div class="form-group col-12 col-md-6 col-lg-4">
+              <label class="input-group" for="iu-codigoPostalDireccion">Código Postal:</label>
               <input
                 type="text"
                 class="form-control"
+                id="iu-codigoPostalDireccion"
                 formControlName="codigoPostalDireccion"
                 placeholder="Código Postal"
               />
@@ -386,9 +422,9 @@
             ) {
               <small class="form-text text-danger"> El código postal no tiene la longitud mínima permitida. </small>
             }
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group obligatorio">País: </label>
-              <select formControlName="paisDireccion" class="form-select">
+            <div class="form-group col-12 col-md-6 col-lg-4">
+              <label class="input-group obligatorio" for="iu-paisDireccion">País: </label>
+              <select id="iu-paisDireccion" formControlName="paisDireccion" class="form-select">
                 @for (item of nacionalidades; track item) {
                   <option [value]="item.nombre">
                     {{ item.nombre }}
@@ -410,23 +446,30 @@
                 </small>
               }
             </div>
-            <div class="form-group col-sm-12 col-md-6 col-lg-4 check-label">
+            <div class="form-group col-12 col-md-6 col-lg-4 check-label">
               <input
                 type="checkbox"
+                id="iu-mismaDireccionPostal"
                 formControlName="mismaDireccionPostal"
                 (change)="copiarDireccionResidencia(); limpiarDireccionPostal()"
                 class="form-check-input"
               />
-              <label class="form-check-label" for="mismaDireccionPostal"
+              <label class="form-check-label" for="iu-mismaDireccionPostal"
                 >La dirección de residencia es la misma que la dirección postal</label
               >
             </div>
           </div>
           <div class="row border mt-4 mb-4 p-4 rounded bg-light shadow">
             <legend class="fw-semibold fs-title">Dirección postal</legend>
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group">Dirección:</label>
-              <input type="text" class="form-control" formControlName="direccionPostal" placeholder="Dirección" />
+            <div class="form-group col-12 col-md-6 col-lg-4">
+              <label class="input-group" for="iu-direccionPostal">Dirección:</label>
+              <input
+                type="text"
+                class="form-control"
+                id="iu-direccionPostal"
+                formControlName="direccionPostal"
+                placeholder="Dirección"
+              />
               @if (
                 registroDosForm.get('direccionPostal').hasError('required') &&
                 registroDosForm.get('direccionPostal').touched
@@ -442,9 +485,15 @@
                 </small>
               }
             </div>
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group">Ciudad / Localidad :</label>
-              <input type="text" formControlName="ciudadPostal" class="form-control" placeholder="Ciudad" />
+            <div class="form-group col-12 col-md-6 col-lg-4">
+              <label class="input-group" for="iu-ciudadPostal">Ciudad / Localidad :</label>
+              <input
+                type="text"
+                id="iu-ciudadPostal"
+                formControlName="ciudadPostal"
+                class="form-control"
+                placeholder="Ciudad"
+              />
               @if (
                 registroDosForm.get('ciudadPostal').hasError('required') && registroDosForm.get('ciudadPostal').touched
               ) {
@@ -460,9 +509,15 @@
                 </small>
               }
             </div>
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group">Estado / Provincia / Departamento:</label>
-              <input type="text" formControlName="departamentoPostal" class="form-control" placeholder="Departamento" />
+            <div class="form-group col-12 col-md-6 col-lg-4">
+              <label class="input-group" for="iu-departamentoPostal">Estado / Provincia / Departamento:</label>
+              <input
+                type="text"
+                id="iu-departamentoPostal"
+                formControlName="departamentoPostal"
+                class="form-control"
+                placeholder="Departamento"
+              />
               @if (
                 registroDosForm.get('departamentoPostal').hasError('minlength') &&
                 registroDosForm.get('departamentoPostal').touched
@@ -473,13 +528,19 @@
                 </small>
               }
             </div>
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group">Código Postal:</label>
-              <input type="text" class="form-control" formControlName="codigoPostal" placeholder="Código Postal" />
+            <div class="form-group col-12 col-md-6 col-lg-4">
+              <label class="input-group" for="iu-codigoPostal">Código Postal:</label>
+              <input
+                type="text"
+                class="form-control"
+                id="iu-codigoPostal"
+                formControlName="codigoPostal"
+                placeholder="Código Postal"
+              />
             </div>
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group">Pais: </label>
-              <select formControlName="paisPostal" class="form-select">
+            <div class="form-group col-12 col-md-6 col-lg-4">
+              <label class="input-group" for="iu-paisPostal">Pais: </label>
+              <select id="iu-paisPostal" formControlName="paisPostal" class="form-select">
                 @for (item of nacionalidades; track item) {
                   <option [value]="item.nombre">
                     {{ item.nombre }}
@@ -493,19 +554,21 @@
               }
             </div>
           </div>
-          <div class="float-end">
-            <button (click)="previous()" type="button" name="next" class="btn btn-primary mx-2">Anterior</button>
-            <button
-              (click)="next()"
-              type="button"
-              name="next"
-              class="btn btn-primary"
-              [disabled]="registroDosForm.invalid"
-            >
-              Siguiente
-            </button>
+          <div class="iu-pie">
+            <div class="iu-obligatorios"><span class="text-danger">* </span>Campos obligatorios</div>
+            <div class="iu-acciones">
+              <button (click)="previous()" type="button" name="next" class="btn btn-primary">Anterior</button>
+              <button
+                (click)="next()"
+                type="button"
+                name="next"
+                class="btn btn-primary"
+                [disabled]="registroDosForm.invalid"
+              >
+                Siguiente
+              </button>
+            </div>
           </div>
-          <div class="float-start"><span class="text-danger">* </span>Campos obligatorios</div>
         </fieldset>
       }
     </form>
@@ -519,9 +582,11 @@
         <fieldset>
           <h2 class="fs-title">Información Laboral</h2>
           <div class="row">
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group obligatorio">¿Cuál es el grado académico más alto alcanzado? </label>
-              <select class="form-select" formControlName="gradoAcademico_id">
+            <div class="form-group col-12 col-md-6 col-lg-4">
+              <label class="input-group obligatorio" for="iu-gradoAcademico_id"
+                >¿Cuál es el grado académico más alto alcanzado?
+              </label>
+              <select class="form-select" id="iu-gradoAcademico_id" formControlName="gradoAcademico_id">
                 <option value="" disabled>Seleccione un grado académico</option>
                 @for (gradoAcademico of gradosAcademicos; track gradoAcademico) {
                   <option [value]="gradoAcademico.id">
@@ -536,10 +601,11 @@
                 <small class="form-text text-danger"> Seleccione un grado académico. </small>
               }
             </div>
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group obligatorio">Profesión y/o Ocupación </label>
+            <div class="form-group col-12 col-md-6 col-lg-4">
+              <label class="input-group obligatorio" for="iu-ocupacion">Profesión y/o Ocupación </label>
               <input
                 type="text"
+                id="iu-ocupacion"
                 formControlName="ocupacion"
                 class="form-control"
                 placeholder="Ingrese su ocupación (por ejemplo: Ingeniero, Profesor, Estudiante)"
@@ -555,11 +621,12 @@
                 <small class="form-text text-danger"> El campo ocupación no tiene la longitud mínima permitida. </small>
               }
             </div>
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group">Especialización de empleo </label>
+            <div class="form-group col-12 col-md-6 col-lg-4">
+              <label class="input-group" for="iu-especializacionEmpleo">Especialización de empleo </label>
               <span></span>
               <input
                 type="text"
+                id="iu-especializacionEmpleo"
                 formControlName="especializacionEmpleo"
                 class="form-control"
                 placeholder="(Ejemplo: Cirujano, Mecánico de equipo pesado)"
@@ -573,9 +640,9 @@
                 </small>
               }
             </div>
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group obligatorio">Categoría de profesión </label>
-              <select formControlName="categoriaProfesion_id" class="form-control">
+            <div class="form-group col-12 col-md-6 col-lg-4">
+              <label class="input-group obligatorio" for="iu-categoriaProfesion_id">Categoría de profesión</label>
+              <select id="iu-categoriaProfesion_id" formControlName="categoriaProfesion_id" class="form-control">
                 <option [value]="null" disabled>Seleccione una categoría</option>
                 @for (categoria of categoriasProfesion; track categoria.id) {
                   <option [value]="categoria.id">{{ categoria.nombre }}</option>
@@ -589,21 +656,21 @@
               }
             </div>
           </div>
-          <div class="float-end">
-            <button (click)="previous()" type="button" name="previous" class="next btn btn-primary mx-2">
-              Anterior
-            </button>
-            <button
-              (click)="next()"
-              [disabled]="registroTresForm.invalid"
-              type="button"
-              name="next"
-              class="btn btn-primary"
-            >
-              Siguiente
-            </button>
+          <div class="iu-pie">
+            <div class="iu-obligatorios"><span class="text-danger">* </span>Campos obligatorios</div>
+            <div class="iu-acciones">
+              <button (click)="previous()" type="button" name="previous" class="next btn btn-primary">Anterior</button>
+              <button
+                (click)="next()"
+                [disabled]="registroTresForm.invalid"
+                type="button"
+                name="next"
+                class="btn btn-primary"
+              >
+                Siguiente
+              </button>
+            </div>
           </div>
-          <div class="float-start"><span class="text-danger">* </span>Campos obligatorios</div>
         </fieldset>
       }
     </form>
@@ -617,20 +684,21 @@
         <fieldset>
           <h2 class="fs-title">Información de Eclesiástica</h2>
           <div class="row">
-            <div class="form-group col-sm-12 col-md-12 col-lg-12">
-              <label class="input-group obligatorio">
+            <div class="form-group col-12" role="radiogroup" aria-labelledby="iu-lbl-tipoMiembro">
+              <label class="input-group obligatorio" id="iu-lbl-tipoMiembro">
                 ¿Es usted un miembro nuevo ,miembro activo , miembro no activo o miembro enfermo ?
               </label>
               @for (tipoMiembro of tipoMiembros; track tipoMiembro) {
                 <div class="form-check checkbox-lg">
                   <input
+                    [id]="'iu-tipoMiembro-' + tipoMiembro.id"
                     [value]="tipoMiembro.id"
                     class="form-check-input inputRadio"
                     type="radio"
                     name="tipoMiembro_id"
                     formControlName="tipoMiembro_id"
                   />
-                  <label class="form-check-label ms-3">
+                  <label class="form-check-label ms-3" [for]="'iu-tipoMiembro-' + tipoMiembro.id">
                     {{ tipoMiembro.miembro }}
                   </label>
                 </div>
@@ -644,21 +712,30 @@
             </div>
           </div>
           <div class="row">
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group obligatorio">¿Eres miembro de la Juventud? </label>
+            <div class="form-group col-12 col-md-6 col-lg-4" role="radiogroup" aria-labelledby="iu-lbl-esJoven">
+              <label class="input-group obligatorio" id="iu-lbl-esJoven">¿Eres miembro de la Juventud? </label>
               <div class="form-check checkbox-lg">
                 <input
                   type="radio"
+                  id="iu-esJoven-si"
                   class="form-check-input inputRadio"
                   formControlName="esJoven"
                   [value]="1"
                   [disabled]="!puedeSerJoven"
                 />
-                <label class="form-check-label ms-3" [ngClass]="{ 'text-muted': !puedeSerJoven }">Sí</label>
+                <label class="form-check-label ms-3" for="iu-esJoven-si" [ngClass]="{ 'text-muted': !puedeSerJoven }"
+                  >Sí</label
+                >
               </div>
               <div class="form-check checkbox-lg">
-                <input type="radio" class="form-check-input inputRadio" formControlName="esJoven" [value]="0" />
-                <label class="form-check-label ms-3">No</label>
+                <input
+                  type="radio"
+                  id="iu-esJoven-no"
+                  class="form-check-input inputRadio"
+                  formControlName="esJoven"
+                  [value]="0"
+                />
+                <label class="form-check-label ms-3" for="iu-esJoven-no">No</label>
               </div>
               @if (registroCuatroForm.get('esJoven').hasError('esJoven') && registroCuatroForm.get('esJoven').touched) {
                 <small class="form-text text-danger"> Selecciones si es o no Joven </small>
@@ -669,25 +746,33 @@
                 </small>
               }
             </div>
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group obligatorio">¿Ejerce algún ministerio en la Congregación? </label>
+            <div
+              class="form-group col-12 col-md-6 col-lg-4"
+              role="radiogroup"
+              aria-labelledby="iu-lbl-ejerceMinisterio"
+            >
+              <label class="input-group obligatorio" id="iu-lbl-ejerceMinisterio"
+                >¿Ejerce algún ministerio en la Congregación?
+              </label>
               <div class="form-check checkbox-lg">
                 <input
                   type="radio"
+                  id="iu-ejerceMinisterio-si"
                   class="form-check-input inputRadio"
                   formControlName="ejerceMinisterio"
                   [value]="true"
                 />
-                <label class="form-check-label ms-3">Sí</label>
+                <label class="form-check-label ms-3" for="iu-ejerceMinisterio-si">Sí</label>
               </div>
               <div class="form-check checkbox-lg">
                 <input
                   type="radio"
+                  id="iu-ejerceMinisterio-no"
                   class="form-check-input inputRadio"
                   formControlName="ejerceMinisterio"
                   [value]="false"
                 />
-                <label class="form-check-label ms-3">No</label>
+                <label class="form-check-label ms-3" for="iu-ejerceMinisterio-no">No</label>
               </div>
               @if (
                 registroCuatroForm.get('ejerceMinisterio').hasError('ejerceMinisterio') &&
@@ -696,20 +781,29 @@
                 <small class="form-text text-danger"> ¿Ejerce algún ministerio? </small>
               }
             </div>
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group obligatorio">¿Realiza labor voluntaria/ministerial? </label>
+            <div class="form-group col-12 col-md-6 col-lg-4" role="radiogroup" aria-labelledby="iu-lbl-esVoluntario">
+              <label class="input-group obligatorio" id="iu-lbl-esVoluntario"
+                >¿Realiza labor voluntaria/ministerial?
+              </label>
               <div class="form-check checkbox-lg">
-                <input type="radio" class="form-check-input inputRadio" formControlName="esVoluntario" [value]="true" />
-                <label class="form-check-label ms-3">Sí</label>
+                <input
+                  type="radio"
+                  id="iu-esVoluntario-si"
+                  class="form-check-input inputRadio"
+                  formControlName="esVoluntario"
+                  [value]="true"
+                />
+                <label class="form-check-label ms-3" for="iu-esVoluntario-si">Sí</label>
               </div>
               <div class="form-check checkbox-lg">
                 <input
                   type="radio"
+                  id="iu-esVoluntario-no"
                   class="form-check-input inputRadio"
                   formControlName="esVoluntario"
                   [value]="false"
                 />
-                <label class="form-check-label ms-3">No</label>
+                <label class="form-check-label ms-3" for="iu-esVoluntario-no">No</label>
               </div>
               @if (
                 registroCuatroForm.get('esVoluntario').hasError('esVoluntario') &&
@@ -722,8 +816,10 @@
           @if (!!ejerceAlgunMinisterio() || !!esVoluntario()) {
             <div class="row border p-2 mb-5 rounded bg-light shadow">
               @if (!!ejerceAlgunMinisterio()) {
-                <div class="form-group col-sm-12 col-md-6 col-lg-6">
-                  <label class="input-group obligatorio">¿A cuál de los cuerpos ministeriales pertenece? </label>
+                <div class="form-group col-12 col-md-6" role="group" aria-labelledby="iu-lbl-ministerio">
+                  <label class="input-group obligatorio" id="iu-lbl-ministerio"
+                    >¿A cuál de los cuerpos ministeriales pertenece?
+                  </label>
                   <div class="mt-3">
                     @for (ministerio of ministeriosArr.controls; track ministerio; let i = $index) {
                       <label class="form-check-label form-check checkbox-lg" formArrayName="ministerio">
@@ -735,8 +831,10 @@
                 </div>
               }
               @if (!!esVoluntario()) {
-                <div class="form-group col-sm-12 col-md-6 col-lg-6">
-                  <label class="input-group obligatorio">¿Qué tipo de labor voluntaria/ministerial realiza? </label>
+                <div class="form-group col-12 col-md-6" role="group" aria-labelledby="iu-lbl-voluntariado">
+                  <label class="input-group obligatorio" id="iu-lbl-voluntariado"
+                    >¿Qué tipo de labor voluntaria/ministerial realiza?
+                  </label>
                   <div class="mt-3">
                     @for (voluntariado of voluntariadosArr.controls; track voluntariado; let i = $index) {
                       <label class="form-check-label form-check checkbox-lg" formArrayName="voluntariado">
@@ -750,10 +848,11 @@
             </div>
           }
           <div class="row">
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group obligatorio">Congregación - País: </label>
+            <div class="form-group col-12 col-md-6 col-lg-4">
+              <label class="input-group obligatorio" for="iu-congregacionPais_id">Congregación - País: </label>
               <select
                 class="form-select"
+                id="iu-congregacionPais_id"
                 formControlName="congregacionPais_id"
                 (ngModelChange)="filtrarCongregacionesPorPais($event)"
                 (ngModelChange)="tieneTipoDocumento($event)"
@@ -774,10 +873,11 @@
                 <small class="form-text text-danger"> La congregación del feligrés es requerida. </small>
               }
             </div>
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group obligatorio">Congregación - Ciudad: </label>
+            <div class="form-group col-12 col-md-6 col-lg-4">
+              <label class="input-group obligatorio" for="iu-congregacion_id">Congregación - Ciudad: </label>
               <select
                 class="form-select"
+                id="iu-congregacion_id"
                 formControlName="congregacion_id"
                 (ngModelChange)="filtrarCamposPorCongregacion($event)"
               >
@@ -796,9 +896,9 @@
                 <small class="form-text text-danger"> La congregación del feligrés es requerida. </small>
               }
             </div>
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group obligatorio">Campo: </label>
-              <select class="form-select" formControlName="campo_id">
+            <div class="form-group col-12 col-md-6 col-lg-4">
+              <label class="input-group obligatorio" for="iu-campo_id">Campo: </label>
+              <select class="form-select" id="iu-campo_id" formControlName="campo_id">
                 <option value="" disabled>Seleccione el campo al que pertenece</option>
                 <option [value]="CONGREGACION_CAMPO.SIN_CAMPO">Sin Campo</option>
                 @for (campo of camposFiltrados; track campo) {
@@ -811,9 +911,9 @@
           </div>
           @if (tipoDeDocumentosFiltrados.length > 0) {
             <div class="row">
-              <div class="form-group col-sm-12 col-md-6 col-lg-4">
-                <label class="input-group obligatorio">Tipo de documento: </label>
-                <select class="form-select" formControlName="tipoDocumento_id">
+              <div class="form-group col-12 col-md-6 col-lg-4">
+                <label class="input-group obligatorio" for="iu-tipoDocumento_id">Tipo de documento: </label>
+                <select class="form-select" id="iu-tipoDocumento_id" formControlName="tipoDocumento_id">
                   <option value="" disabled>Seleccione el tipo de documento</option>
                   @for (tipoDocumento of tipoDeDocumentosFiltrados; track tipoDocumento) {
                     <option [value]="tipoDocumento.id">
@@ -828,10 +928,11 @@
                   <small class="form-text text-danger"> El tipo de documento del feligrés es requerido. </small>
                 }
               </div>
-              <div class="form-group col-sm-12 col-md-6 col-lg-4">
-                <label class="input-group obligatorio">Número de documento: </label>
+              <div class="form-group col-12 col-md-6 col-lg-4">
+                <label class="input-group obligatorio" for="iu-numeroDocumento">Número de documento: </label>
                 <input
                   type="text"
+                  id="iu-numeroDocumento"
                   formControlName="numeroDocumento"
                   class="form-control"
                   placeholder="número de documento"
@@ -854,8 +955,8 @@
             </div>
           }
           <div class="row">
-            <div class="form-group col-sm-12 col-md-6 col-lg-4">
-              <label class="input-group">Año que conoció la iglesia:</label>
+            <div class="form-group col-12 col-md-6 col-lg-4">
+              <label class="input-group" for="anio">Año que conoció la iglesia:</label>
               <input
                 type="number"
                 formControlName="anoConocimiento"
@@ -868,25 +969,32 @@
               <div class="check-label">
                 <input
                   type="checkbox"
+                  id="iu-mismaFechaDeNacimiento"
                   formControlName="mismaFechaDeNacimiento"
                   (change)="copiarFechaDeNacimiento(); limpiarAnoConocimiento()"
                   class="form-check-input"
                 />
-                <label class="form-check-label" for="mismaFechaDeNacimiento">Nacido y criado en la obra</label>
+                <label class="form-check-label" for="iu-mismaFechaDeNacimiento">Nacido y criado en la obra</label>
               </div>
             </div>
           </div>
           <!-- Checkbox para la política de tratamiento de datos para Colombia -->
           @if (mostrarPoliticaDatos) {
             <div class="row">
-              <div class="form-group col-12 float-start">
+              <div class="form-group col-12">
                 <div class="check-label">
-                  <input type="checkbox" formControlName="aceptaPolitica" class="form-check-input" />
-                  <label class="form-check-label obligatorio">
+                  <input
+                    type="checkbox"
+                    id="iu-aceptaPolitica"
+                    formControlName="aceptaPolitica"
+                    class="form-check-input"
+                  />
+                  <label class="form-check-label obligatorio" for="iu-aceptaPolitica">
                     He leído y acepto la
                     <a
                       href="https://congregacionmitacol.org/Politica-de-Tratamiento-de-Datos-Personales.pdf"
                       target="_blank"
+                      rel="noopener noreferrer"
                       >Política de Tratamiento de Datos</a
                     >
                   </label>
@@ -902,21 +1010,21 @@
               </div>
             </div>
           }
-          <div class="float-end">
-            <button (click)="previous()" type="button" name="previous" class="next btn btn-primary botonPrincipal">
-              Anterior
-            </button>
-            <button
-              type="submit"
-              class="btn btn-primary mx-2"
-              (click)="guardarUsuario()"
-              [disabled]="this.registroCuatroForm.invalid"
-            >
-              <i class="fa fa-save"></i> Registro
-            </button>
-          </div>
-          <div class="row">
-            <div class="float-start"><span class="text-danger">* </span>Campos obligatorios</div>
+          <div class="iu-pie">
+            <div class="iu-obligatorios"><span class="text-danger">* </span>Campos obligatorios</div>
+            <div class="iu-acciones">
+              <button (click)="previous()" type="button" name="previous" class="next btn btn-primary botonPrincipal">
+                Anterior
+              </button>
+              <button
+                type="submit"
+                class="btn btn-primary"
+                (click)="guardarUsuario()"
+                [disabled]="this.registroCuatroForm.invalid"
+              >
+                <i class="fa fa-save" aria-hidden="true"></i> Registro
+              </button>
+            </div>
           </div>
         </fieldset>
       }

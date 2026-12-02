@@ -2,7 +2,7 @@
   <!-- start -->
   <div class="card-header d-flex justify-content-between align-items-start flex-wrap gap-3">
     <div class="flex-grow-1">
-      <h3 class="card-title pt-4 pl-4">{{ tituloConteo }}: {{ totalUsuarios | number }}</h3>
+      <h3 class="card-title censo-titulo">{{ tituloConteo }}: {{ totalUsuarios | number }}</h3>
       @if (titulo) {
         <div>
           <div>{{ titulo }}</div>
@@ -34,20 +34,30 @@
     </div>
 
     <!-- Botones de acción (derecha) -->
-    <div class="d-flex align-items-start gap-2 flex-wrap pt-4">
+    <div class="censo-botones d-flex align-items-start gap-2 flex-wrap">
       <!-- Botón Crear Feligrés -->
-      <button class="btn btn-primary d-flex align-items-center" (click)="crearUsuarioHandler()">
-        <i class="fas fa-user"></i>
+      <button
+        type="button"
+        class="btn btn-primary d-flex align-items-center justify-content-center"
+        aria-label="Feligrés Nuevo"
+        title="Feligrés Nuevo"
+        (click)="crearUsuarioHandler()"
+      >
+        <i class="fas fa-user" aria-hidden="true"></i>
         <span class="d-none d-md-inline-block ms-2">Feligrés Nuevo</span>
       </button>
 
       <!-- Botón Mostrar/Ocultar Filtros -->
       <button
-        class="btn d-flex align-items-center"
+        type="button"
+        class="btn d-flex align-items-center justify-content-center"
         [ngClass]="{ 'btn-secondary': isFiltrosVisibles, 'btn-outline-secondary': !isFiltrosVisibles }"
+        [attr.aria-label]="isFiltrosVisibles ? 'Ocultar Filtros' : 'Ver Filtros'"
+        [attr.aria-expanded]="isFiltrosVisibles"
+        [title]="isFiltrosVisibles ? 'Ocultar Filtros' : 'Ver Filtros'"
         (click)="esconderFiltros()"
       >
-        <i class="fa fa-filter"></i>
+        <i class="fa fa-filter" aria-hidden="true"></i>
         <span class="d-none d-md-inline-block ms-2">
           {{ isFiltrosVisibles ? 'Ocultar Filtros' : 'Ver Filtros' }}
         </span>
@@ -55,8 +65,10 @@
 
       <!-- Botón Exportar a Excel -->
       <button
-        class="btn btn-outline-primary d-flex align-items-center"
+        type="button"
+        class="btn btn-outline-primary d-flex align-items-center justify-content-center"
         (click)="exportarDatosFiltrados()"
+        aria-label="Exportar a Excel"
         title="Exportar a Excel"
       >
         <i class="fa fa-download" aria-hidden="true"></i>
@@ -106,12 +118,9 @@
                   }
                 </div>
                 @if (congregacionesEnCenso.length > 0) {
-                  <div
-                    class="congregaciones-container p-2 rounded bg-light"
-                    style="max-height: 200px; overflow-y: auto; column-count: 5; column-gap: 1rem"
-                  >
+                  <div class="congregaciones-container censo-columnas p-2 rounded bg-light">
                     @for (congregacion of congregacionesEnCenso.sort(); track congregacion; let i = $index) {
-                      <div class="mb-2" style="break-inside: avoid">
+                      <div class="mb-2 censo-columnas-item">
                         <span class="badge bg-primary px-3 py-2 d-inline-flex align-items-center gap-2 w-100">
                           <i class="fas fa-home"></i>
                           <span>{{ congregacion }}</span>
@@ -133,12 +142,9 @@
                   }
                 </div>
                 @if (camposEnCenso.length > 0) {
-                  <div
-                    class="campos-container p-2 rounded bg-light"
-                    style="max-height: 200px; overflow-y: auto; column-count: 5; column-gap: 1rem"
-                  >
+                  <div class="campos-container censo-columnas p-2 rounded bg-light">
                     @for (campo of camposEnCenso.sort(); track campo; let i = $index) {
-                      <div class="mb-2" style="break-inside: avoid">
+                      <div class="mb-2 censo-columnas-item">
                         <span class="badge bg-success px-3 py-2 d-inline-flex align-items-center gap-2 w-100">
                           <i class="fas fa-map-marker-alt"></i>
                           <span>{{ campo }}</span>
@@ -210,7 +216,7 @@
               </div>
             </div>
 
-            <div class="col-md-2">
+            <div class="col-6 col-md-2">
               <div class="form-group">
                 <label for="edadMinima">Edad Mínima</label>
                 <input
@@ -223,7 +229,7 @@
                 />
               </div>
             </div>
-            <div class="col-md-2">
+            <div class="col-6 col-md-2">
               <div class="form-group">
                 <label for="edadMaxima">Edad Máxima</label>
                 <input
@@ -237,10 +243,11 @@
               </div>
             </div>
 
-            <div class="col-lg-8 col-md-8 col-sm-8 col-xs-8">
+            <div class="col-12 col-md-5">
               <div class="form-group">
-                <label>Buscar</label>
+                <label for="censoBuscar">Buscar</label>
                 <input
+                  id="censoBuscar"
                   type="search"
                   class="form-control"
                   [(ngModel)]="filterText"
@@ -250,9 +257,9 @@
               </div>
             </div>
 
-            <div class="col-md-3 d-flex align-items-end">
+            <div class="col-12 col-md-3 d-flex align-items-end">
               <div class="form-group w-100">
-                <button class="btn btn-primary w-100" (click)="resetFiltros()">Reset Filtros</button>
+                <button type="button" class="btn btn-primary w-100" (click)="resetFiltros()">Reset Filtros</button>
               </div>
             </div>
           </div>
@@ -267,85 +274,130 @@
   <!-- end -->
 
   <div
-    class="table-responsive"
+    class="table-responsive censo-tabla-contenedor"
     id="censo-panel"
     role="tabpanel"
     [attr.aria-labelledby]="'censo-pestana-' + estado"
     [attr.aria-busy]="esperandoLista"
   >
-    <table class="table table-bordered table-striped" id="excel-table">
+    <!-- En celular (< 576 px) cada fila se muestra como tarjeta; la cabecera queda como barra para ordenar -->
+    <table class="table table-bordered table-striped censo-tabla" id="excel-table">
       <thead>
         <tr>
-          <th scope="col text-center" class="sortable" (click)="ordenarPorColumna('id')">
-            # Mita
-            @if (columnaOrdenada === 'id') {
-              <i [class]="ordenAscendente ? 'fas fa-sort-up' : 'fas fa-sort-down'"></i>
-            } @else {
-              <i class="fas fa-sort"></i>
-            }
+          <th
+            scope="col"
+            class="text-center"
+            [attr.aria-sort]="columnaOrdenada === 'id' ? (ordenAscendente ? 'ascending' : 'descending') : null"
+          >
+            <button type="button" class="censo-orden" (click)="ordenarPorColumna('id')">
+              # Mita
+              @if (columnaOrdenada === 'id') {
+                <i [class]="ordenAscendente ? 'fas fa-sort-up' : 'fas fa-sort-down'" aria-hidden="true"></i>
+              } @else {
+                <i class="fas fa-sort" aria-hidden="true"></i>
+              }
+            </button>
           </th>
-          <th class="w200 text-center sortable" (click)="ordenarPorColumna('nombre')">
-            Nombre
-            @if (columnaOrdenada === 'nombre') {
-              <i [class]="ordenAscendente ? 'fas fa-sort-up' : 'fas fa-sort-down'"></i>
-            } @else {
-              <i class="fas fa-sort"></i>
-            }
+          <th
+            scope="col"
+            class="text-center censo-col-ancha"
+            [attr.aria-sort]="columnaOrdenada === 'nombre' ? (ordenAscendente ? 'ascending' : 'descending') : null"
+          >
+            <button type="button" class="censo-orden" (click)="ordenarPorColumna('nombre')">
+              Nombre
+              @if (columnaOrdenada === 'nombre') {
+                <i [class]="ordenAscendente ? 'fas fa-sort-up' : 'fas fa-sort-down'" aria-hidden="true"></i>
+              } @else {
+                <i class="fas fa-sort" aria-hidden="true"></i>
+              }
+            </button>
           </th>
-          <th class="w200 text-center sortable" (click)="ordenarPorColumna('email')">
-            Correo
-            @if (columnaOrdenada === 'email') {
-              <i [class]="ordenAscendente ? 'fas fa-sort-up' : 'fas fa-sort-down'"></i>
-            } @else {
-              <i class="fas fa-sort"></i>
-            }
+          <th
+            scope="col"
+            class="text-center censo-col-ancha"
+            [attr.aria-sort]="columnaOrdenada === 'email' ? (ordenAscendente ? 'ascending' : 'descending') : null"
+          >
+            <button type="button" class="censo-orden" (click)="ordenarPorColumna('email')">
+              Correo
+              @if (columnaOrdenada === 'email') {
+                <i [class]="ordenAscendente ? 'fas fa-sort-up' : 'fas fa-sort-down'" aria-hidden="true"></i>
+              } @else {
+                <i class="fas fa-sort" aria-hidden="true"></i>
+              }
+            </button>
           </th>
-          <th class="col-auto text-center sortable" (click)="ordenarPorColumna('edad')">
-            Edad
-            @if (columnaOrdenada === 'edad') {
-              <i [class]="ordenAscendente ? 'fas fa-sort-up' : 'fas fa-sort-down'"></i>
-            } @else {
-              <i class="fas fa-sort"></i>
-            }
+          <th
+            scope="col"
+            class="text-center"
+            [attr.aria-sort]="columnaOrdenada === 'edad' ? (ordenAscendente ? 'ascending' : 'descending') : null"
+          >
+            <button type="button" class="censo-orden" (click)="ordenarPorColumna('edad')">
+              Edad
+              @if (columnaOrdenada === 'edad') {
+                <i [class]="ordenAscendente ? 'fas fa-sort-up' : 'fas fa-sort-down'" aria-hidden="true"></i>
+              } @else {
+                <i class="fas fa-sort" aria-hidden="true"></i>
+              }
+            </button>
           </th>
-          <th class="col-auto text-center sortable" (click)="ordenarPorColumna('celular')">
-            Celular
-            @if (columnaOrdenada === 'celular') {
-              <i [class]="ordenAscendente ? 'fas fa-sort-up' : 'fas fa-sort-down'"></i>
-            } @else {
-              <i class="fas fa-sort"></i>
-            }
+          <th
+            scope="col"
+            class="text-center"
+            [attr.aria-sort]="columnaOrdenada === 'celular' ? (ordenAscendente ? 'ascending' : 'descending') : null"
+          >
+            <button type="button" class="censo-orden" (click)="ordenarPorColumna('celular')">
+              Celular
+              @if (columnaOrdenada === 'celular') {
+                <i [class]="ordenAscendente ? 'fas fa-sort-up' : 'fas fa-sort-down'" aria-hidden="true"></i>
+              } @else {
+                <i class="fas fa-sort" aria-hidden="true"></i>
+              }
+            </button>
           </th>
-          <th class="col-auto text-center sortable" (click)="ordenarPorColumna('congregacion')">
-            Congregación
-            @if (columnaOrdenada === 'congregacion') {
-              <i [class]="ordenAscendente ? 'fas fa-sort-up' : 'fas fa-sort-down'"></i>
-            } @else {
-              <i class="fas fa-sort"></i>
-            }
+          <th
+            scope="col"
+            class="text-center"
+            [attr.aria-sort]="columnaOrdenada === 'congregacion' ? (ordenAscendente ? 'ascending' : 'descending') : null"
+          >
+            <button type="button" class="censo-orden" (click)="ordenarPorColumna('congregacion')">
+              Congregación
+              @if (columnaOrdenada === 'congregacion') {
+                <i [class]="ordenAscendente ? 'fas fa-sort-up' : 'fas fa-sort-down'" aria-hidden="true"></i>
+              } @else {
+                <i class="fas fa-sort" aria-hidden="true"></i>
+              }
+            </button>
           </th>
           @if (enTranscendidos) {
-            <th class="col-auto text-center sortable" (click)="ordenarPorColumna('fechaTranscendio')">
-              Fecha
-              @if (columnaOrdenada === 'fechaTranscendio') {
-                <i [class]="ordenAscendente ? 'fas fa-sort-up' : 'fas fa-sort-down'"></i>
-              } @else {
-                <i class="fas fa-sort"></i>
-              }
+            <th
+              scope="col"
+              class="text-center"
+              [attr.aria-sort]="
+                columnaOrdenada === 'fechaTranscendio' ? (ordenAscendente ? 'ascending' : 'descending') : null
+              "
+            >
+              <button type="button" class="censo-orden" (click)="ordenarPorColumna('fechaTranscendio')">
+                Fecha
+                @if (columnaOrdenada === 'fechaTranscendio') {
+                  <i [class]="ordenAscendente ? 'fas fa-sort-up' : 'fas fa-sort-down'" aria-hidden="true"></i>
+                } @else {
+                  <i class="fas fa-sort" aria-hidden="true"></i>
+                }
+              </button>
             </th>
           }
-          <th class="col-auto text-center">Acciones</th>
+          <th scope="col" class="text-center censo-th-acciones">Acciones</th>
         </tr>
       </thead>
       <tbody>
         @if (esperandoLista) {
-          <tr>
+          <tr class="censo-fila-mensaje">
             <td [attr.colspan]="enTranscendidos ? 8 : 7" class="text-center text-muted py-4" role="status">
               Cargando feligreses...
             </td>
           </tr>
         } @else if (enTranscendidos && usuariosFiltrados.length === 0) {
-          <tr>
+          <tr class="censo-fila-mensaje">
             <td colspan="8" class="text-center text-muted py-4 censo-vacio">
               @if (usuarios.length === 0) {
                 No hay feligreses registrados como transcendidos.
@@ -366,24 +418,31 @@
           track usuario;
           let i = $index
         ) {
-          <tr>
-            <td class="pointer text-center" (click)="masInformacion(usuario.id)">
-              {{ usuario.id | numeroMita }}
+          <tr class="censo-fila">
+            <td class="text-center censo-celda-mita" data-label="# Mita">
+              <button
+                type="button"
+                class="censo-mita"
+                [attr.aria-label]="(usuario.id | numeroMita) + ', más información de ' + nombreCompleto(usuario)"
+                (click)="masInformacion(usuario.id)"
+              >
+                {{ usuario.id | numeroMita }}
+              </button>
             </td>
-            <td>
+            <td class="censo-celda-nombre" data-label="Nombre">
               <div class="d-flex align-items-center gap-2">
                 <app-avatar-usuario
                   [usuarioId]="usuario.id"
                   [nombre]="usuario.primerNombre + ' ' + usuario.primerApellido"
                   [tamano]="32"
                 />
-                <span>
+                <span class="censo-texto-largo">
                   {{ usuario.primerNombre }} {{ usuario?.segundoNombre }} {{ usuario.primerApellido }}
                   {{ usuario?.segundoApellido }}
                 </span>
               </div>
             </td>
-            <td>
+            <td class="censo-texto-largo" data-label="Correo">
               @if (usuario?.email) {
                 <a class="email" [href]="'mailto:' + usuario.email">{{ usuario.email }}</a>
               }
@@ -391,36 +450,51 @@
                 <span>Sin correo electrónico</span>
               }
             </td>
-            <td class="text-center">{{ usuario.fechaNacimiento | calcularEdad }}</td>
-            <td>
+            <td class="text-center" data-label="Edad">{{ usuario.fechaNacimiento | calcularEdad }}</td>
+            <td data-label="Celular">
               @if (!!usuario.numeroCelular) {
                 <div class="contact-container">
-                  <span>
+                  <span class="censo-celular">
                     {{ usuario.numeroCelular }}
-                    <i class="fas fa-chevron-circle-down toggle-icons" (click)="toggleIcons(usuario)"></i>
+                    <button
+                      type="button"
+                      class="censo-contacto-toggle"
+                      [attr.aria-expanded]="selectedContact === usuario.id"
+                      [attr.aria-label]="'Opciones de contacto de ' + nombreCompleto(usuario)"
+                      (click)="toggleIcons(usuario)"
+                    >
+                      <i class="fas fa-chevron-circle-down toggle-icons" aria-hidden="true"></i>
+                    </button>
                   </span>
                   <div class="phone-number">
                     <div class="contact-icons" [ngClass]="{ show: selectedContact === usuario.id }">
                       <a
                         href="https://api.whatsapp.com/send?phone={{ usuario.numeroCelular | whatsapp }}"
                         target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="WhatsApp"
                       >
-                        <i class="fab fa-whatsapp mx-2"></i>
+                        <i class="fab fa-whatsapp mx-2" aria-hidden="true"></i>
                       </a>
-                      <a href="https://t.me/{{ usuario.numeroCelular | telegram }}" target="_blank">
-                        <i class="fab fa-telegram mx-2"></i>
+                      <a
+                        href="https://t.me/{{ usuario.numeroCelular | telegram }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Telegram"
+                      >
+                        <i class="fab fa-telegram mx-2" aria-hidden="true"></i>
                       </a>
-                      <a href="tel:{{ usuario.numeroCelular | telegram }}" target="_blank">
-                        <i class="fa fa-phone mx-2"></i>
+                      <a href="tel:{{ usuario.numeroCelular | telegram }}" target="_blank" aria-label="Llamar">
+                        <i class="fa fa-phone mx-2" aria-hidden="true"></i>
                       </a>
                     </div>
                   </div>
                 </div>
               } @else {
-                <td>Sin número de celular</td>
+                <span>Sin número de celular</span>
               }
             </td>
-            <td>
+            <td class="censo-congregacion" data-label="Congregación">
               @if (!!usuario.usuarioCongregacionPais?.[0]?.pais) {
                 <span class="badge badge-primary">
                   {{ usuario.usuarioCongregacionPais?.[0]?.pais }}
@@ -440,130 +514,136 @@
               </p>
             </td>
             @if (enTranscendidos) {
-              <td class="text-center text-nowrap censo-fecha">
+              <td class="text-center text-nowrap censo-fecha" data-label="Fecha">
                 {{ formatearFechaTranscendio(usuario.fechaTranscendio) }}
               </td>
             }
             @if (esTranscendido(usuario)) {
               <!-- Feligrés transcendido: solo consulta y reactivación -->
-              <td class="censo-acciones-consulta">
-                <button
-                  type="button"
-                  title="Más Información"
-                  class="btn btn-sm bg-info me-1 mb-1"
-                  [attr.aria-label]="'Más información de ' + nombreCompleto(usuario)"
-                  (click)="masInformacion(usuario.id)"
-                >
-                  <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-                </button>
-                <button
-                  type="button"
-                  title="Reactivar: devolver al censo de activos"
-                  class="btn btn-sm bg-success me-1 mb-1 censo-reactivar"
-                  [attr.aria-label]="'Reactivar a ' + nombreCompleto(usuario)"
-                  [disabled]="reactivandoId !== null"
-                  (click)="reactivarUsuarioHandler(usuario)"
-                >
-                  <i class="fas fa-rotate-left" aria-hidden="true"></i>
-                  <span class="ms-1">Reactivar</span>
-                </button>
-              </td>
-            } @else {
-              <td>
-                @if (!!usuario.estado) {
-                  <a
-                    data-toggle="tooltip"
-                    data-original-title="Información"
+              <td class="censo-acciones-consulta censo-celda-acciones" data-label="Acciones">
+                <div class="censo-acciones">
+                  <button
+                    type="button"
                     title="Más Información"
-                    class="btn btn-sm bg-info me-1 mb-1"
+                    class="btn btn-sm bg-info censo-accion"
+                    [attr.aria-label]="'Más información de ' + nombreCompleto(usuario)"
                     (click)="masInformacion(usuario.id)"
                   >
-                    <i class="fa-solid fa-circle-info ml-1"></i>
-                  </a>
-                }
-                @if (!!usuario.estado) {
-                  <a
-                    data-toggle="tooltip"
-                    data-original-title="Editar"
-                    title="Editar Feligrés"
-                    class="btn btn-sm bg-primary me-1 mb-1"
-                    (click)="actualizarUsuarioHandler(usuario.id)"
+                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    type="button"
+                    title="Reactivar: devolver al censo de activos"
+                    class="btn btn-sm bg-success censo-accion censo-reactivar"
+                    [attr.aria-label]="'Reactivar a ' + nombreCompleto(usuario)"
+                    [disabled]="reactivandoId !== null"
+                    (click)="reactivarUsuarioHandler(usuario)"
                   >
-                    <i class="fas fa-pencil-alt ml-1"></i>
-                  </a>
-                }
-                @if (!!usuario.estado) {
-                  <a
-                    data-toggle="tooltip"
-                    data-original-title="Enviar Email"
-                    title="Enviar Email"
-                    class="btn btn-sm bg-info me-1 mb-1"
-                    (click)="enviarEmailHandler(usuario.id)"
+                    <i class="fas fa-rotate-left" aria-hidden="true"></i>
+                    <span class="ms-1">Reactivar</span>
+                  </button>
+                </div>
+              </td>
+            } @else {
+              <td class="censo-celda-acciones" data-label="Acciones">
+                <div class="censo-acciones">
+                  @if (!!usuario.estado) {
+                    <button
+                      type="button"
+                      title="Más Información"
+                      class="btn btn-sm bg-info censo-accion"
+                      [attr.aria-label]="'Más información de ' + nombreCompleto(usuario)"
+                      (click)="masInformacion(usuario.id)"
+                    >
+                      <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                    </button>
+                  }
+                  @if (!!usuario.estado) {
+                    <button
+                      type="button"
+                      title="Editar Feligrés"
+                      class="btn btn-sm bg-primary censo-accion"
+                      [attr.aria-label]="'Editar a ' + nombreCompleto(usuario)"
+                      (click)="actualizarUsuarioHandler(usuario.id)"
+                    >
+                      <i class="fas fa-pencil-alt" aria-hidden="true"></i>
+                    </button>
+                  }
+                  @if (!!usuario.estado) {
+                    <button
+                      type="button"
+                      title="Enviar Email"
+                      class="btn btn-sm bg-info censo-accion"
+                      [attr.aria-label]="'Enviar email a ' + nombreCompleto(usuario)"
+                      (click)="enviarEmailHandler(usuario.id)"
+                    >
+                      <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                    </button>
+                  }
+                  @if (!usuario.estado) {
+                    <button
+                      type="button"
+                      title="Activar Feligrés"
+                      class="btn btn-sm bg-secondary censo-accion"
+                      [attr.aria-label]="'Activar a ' + nombreCompleto(usuario)"
+                      (click)="activarUsuarioHandler(usuario.id)"
+                    >
+                      <i class="fas fa-check-square" aria-hidden="true"></i>
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    title="Transladar Feligrés"
+                    class="btn btn-sm bg-success censo-accion"
+                    [attr.aria-label]="'Trasladar a ' + nombreCompleto(usuario)"
+                    (click)="transferirUsuarioHandler(usuario.id)"
                   >
-                    <i class="fa-solid fa-envelope"></i>
-                  </a>
-                }
-                @if (!usuario.estado) {
-                  <a
-                    data-toggle="tooltip"
-                    data-original-title="Activar"
-                    title="Activar Feligrés"
-                    class="btn btn-sm bg-secondary me-1 mb-1"
-                    (click)="activarUsuarioHandler(usuario.id)"
+                    <i class="fa fa-right-left" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    type="button"
+                    title="Trascendió"
+                    class="btn btn-sm bg-warning censo-accion"
+                    [attr.aria-label]="'Marcar que ' + nombreCompleto(usuario) + ' trascendió'"
+                    (click)="transcenderUsuarioHandler(usuario.id)"
                   >
-                    <i class="fas fa-check-square"></i>
-                  </a>
-                }
-                <a
-                  data-toggle="tooltip"
-                  data-original-title="traslado"
-                  class="btn btn-sm bg-success me-1 mb-1"
-                  title="Transladar Feligrés"
-                  (click)="transferirUsuarioHandler(usuario.id)"
-                >
-                  <i class="fa fa-right-left"></i>
-                </a>
-                <a
-                  data-toggle="tooltip"
-                  data-original-title="trascendió"
-                  class="btn btn-sm bg-warning me-1 mb-1"
-                  title="Trascendió"
-                  (click)="transcenderUsuarioHandler(usuario.id)"
-                >
-                  <i class="fa fa-cloud"></i>
-                </a>
-                @if (!!usuario.estado) {
-                  <a
-                    data-toggle="tooltip"
-                    data-original-title="Borrar"
-                    title="Eliminar Feligrés"
-                    class="btn btn-sm bg-danger me-1 mb-1"
-                    (click)="borrarUsuarioHandler(usuario)"
-                  >
-                    <i class="fas fa-trash-alt"></i>
-                  </a>
-                }
+                    <i class="fa fa-cloud" aria-hidden="true"></i>
+                  </button>
+                  @if (!!usuario.estado) {
+                    <button
+                      type="button"
+                      title="Eliminar Feligrés"
+                      class="btn btn-sm bg-danger censo-accion"
+                      [attr.aria-label]="'Eliminar a ' + nombreCompleto(usuario)"
+                      (click)="borrarUsuarioHandler(usuario)"
+                    >
+                      <i class="fas fa-trash-alt" aria-hidden="true"></i>
+                    </button>
+                  }
+                </div>
               </td>
             }
           </tr>
         }
       </tbody>
       <tfoot>
-        <th scope="col"># Mita</th>
-        <th class="text-center">Nombre</th>
-        <th class="text-center">Correo</th>
-        <th class="text-center">Edad</th>
-        <th class="text-center">Celular</th>
-        <th class="text-center">Congregación</th>
-        @if (enTranscendidos) {
-          <th class="text-center">Fecha</th>
-        }
-        <th class="text-center">Acciones</th>
+        <tr>
+          <th scope="col"># Mita</th>
+          <th class="text-center">Nombre</th>
+          <th class="text-center">Correo</th>
+          <th class="text-center">Edad</th>
+          <th class="text-center">Celular</th>
+          <th class="text-center">Congregación</th>
+          @if (enTranscendidos) {
+            <th class="text-center">Fecha</th>
+          }
+          <th class="text-center">Acciones</th>
+        </tr>
       </tfoot>
     </table>
   </div>
 
-  <div class="d-flex justify-content-center mt-2 mb-2">
+  <div class="censo-paginacion d-flex justify-content-center mt-2 mb-2">
     <pagination-controls
       (pageChange)="onTableDataChange($event)"
       previousLabel="Anterior"

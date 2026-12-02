@@ -21,6 +21,7 @@ import { InformeService } from 'src/app/services/informe/informe.service';
       background: #f8f9fa;
       color: #343a40;
       font-size: .9rem;
+      overflow-wrap: anywhere;
     }
   `],
 })
