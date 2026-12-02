@@ -55,7 +55,6 @@
               "node_modules/intl-tel-input/build/css/intlTelInput.css",
               "node_modules/ngx-toastr/toastr.css",
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "node_modules/animate.css/animate.css",
               "src/assets/scss/style.scss",
               "node_modules/driver.js/dist/driver.css",
               "src/styles.css"
@@ -148,8 +147,7 @@
               "@angular/material/prebuilt-themes/azure-blue.css",
               "node_modules/driver.js/dist/driver.css",
               "src/styles.css",
-              "src/assets/scss/style.scss",
-              "node_modules/animate.css/animate.css"
+              "src/assets/scss/style.scss"
             ],
             "scripts": [
               "node_modules/jquery/dist/jquery.min.js",

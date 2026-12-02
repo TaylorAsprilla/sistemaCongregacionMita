@@ -80,7 +80,7 @@ Description: Estilos para visualización e impresión de informes
 
   th {
     background-color: $informe-bg-light;
-    font-weight: 600;
+    font-weight: 500;
     color: $informe-text-secondary;
     text-align: center;
     vertical-align: middle;
@@ -260,7 +260,7 @@ tfoot tr {
     th {
       font-size: 1.25rem !important;
       padding: 0.9rem 0.6rem !important;
-      font-weight: 600 !important;
+      font-weight: 500 !important;
     }
 
     td {

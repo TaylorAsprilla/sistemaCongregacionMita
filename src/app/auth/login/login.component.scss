@@ -277,6 +277,14 @@ a:hover {
   overflow-x: hidden;
 }
 
+// El escudo conserva el 30 % de ancho que tenía con el atributo `width="30%"`. Los atributos
+// `width`/`height` del HTML reservan el espacio antes de cargar la imagen (evita el salto de diseño).
+.login-page:not(.qr-page) .login-emblem {
+  width: 30%;
+  height: auto;
+  aspect-ratio: 600 / 663;
+}
+
 .form-signin {
   h2 {
     overflow-wrap: anywhere;

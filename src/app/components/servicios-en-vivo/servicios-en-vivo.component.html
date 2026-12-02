@@ -17,77 +17,74 @@
     </div>
   }
 
-  <!-- YouTube -->
-  @if (!cargandoEvento && eventoActual && servicioPlataforma === 'youtube') {
-    <div class="col-12 col-lg-8 mx-auto">
-      <div class="card">
-        <div class="card-body">
-          <div class="text-center mb-3">
-            <h3 class="mb-1">{{ eventoActual.titulo }}</h3>
-            <small class="text-muted d-block">{{ eventoActual.descripcion }}</small>
+  <!-- Transmisión (YouTube, Vimeo o AntMedia): el mismo escenario para las tres plataformas -->
+  @if (!cargandoEvento && eventoActual && videoUrl) {
+    <div class="col-12 col-xl-10 mx-auto escenario-columna">
+      <section
+        #escenario
+        class="escenario"
+        [class.escenario--cine]="cineActivo"
+        [attr.aria-label]="'Transmisión en vivo: ' + eventoActual.titulo"
+      >
+        <header class="escenario__barra">
+          <div class="escenario__titulos">
+            <span class="escenario__en-vivo">
+              <span class="escenario__punto" aria-hidden="true"></span>
+              EN VIVO
+            </span>
+            <h3 class="escenario__titulo">{{ eventoActual.titulo }}</h3>
           </div>
-          <div class="ratio ratio-16x9" (contextmenu)="onContextMenu($event)">
-            <iframe
-              [src]="videoUrl"
-              frameborder="0"
-              allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-              allowfullscreen
-            ></iframe>
+
+          <div class="escenario__acciones">
+            <span
+              class="escenario__conectados"
+              [title]="sesionesActivas + ' sesiones activas'"
+              [attr.aria-label]="sesionesActivas + ' personas conectadas'"
+            >
+              <i class="fa fa-users" aria-hidden="true"></i>
+              <span class="escenario__conectados-numero">{{ sesionesActivas }}</span>
+              <span class="escenario__conectados-texto">conectados</span>
+            </span>
+
+            <button
+              type="button"
+              class="escenario__boton"
+              [class.escenario__boton--activo]="cineActivo"
+              [attr.aria-pressed]="cineActivo"
+              [title]="cineActivo ? 'Salir del modo cine (Esc)' : 'Modo cine'"
+              (click)="alternarCine()"
+            >
+              <i class="fa" [class.fa-expand]="!cineActivo" [class.fa-compress]="cineActivo" aria-hidden="true"></i>
+              <span class="escenario__boton-texto">{{ cineActivo ? 'Salir del cine' : 'Modo cine' }}</span>
+            </button>
+
+            <button
+              type="button"
+              class="escenario__boton"
+              title="Pantalla completa"
+              aria-label="Pantalla completa"
+              (click)="alternarPantallaCompleta()"
+            >
+              <i class="fa fa-arrows-alt" aria-hidden="true"></i>
+            </button>
           </div>
+        </header>
+
+        <div class="escenario__pantalla" (contextmenu)="onContextMenu($event)">
+          <iframe
+            class="escenario__video"
+            [src]="videoUrl"
+            [attr.title]="eventoActual.titulo"
+            [attr.allow]="permisosReproductor"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          ></iframe>
         </div>
-      </div>
+
+        @if (eventoActual.descripcion) {
+          <p class="escenario__descripcion">{{ eventoActual.descripcion }}</p>
+        }
+      </section>
     </div>
   }
-
-  <!-- Vimeo -->
-  @if (!cargandoEvento && eventoActual && servicioPlataforma === 'vimeo') {
-    <div class="col-12 col-lg-8 mx-auto">
-      <div class="card">
-        <div class="card-body">
-          <div class="text-center mb-3">
-            <h3 class="mb-1">{{ eventoActual.titulo }}</h3>
-            <small class="text-muted d-block">{{ eventoActual.descripcion }}</small>
-          </div>
-          <div class="ratio ratio-16x9" (contextmenu)="onContextMenu($event)">
-            <iframe
-              [src]="videoUrl"
-              frameborder="0"
-              allow="autoplay; fullscreen; picture-in-picture; encrypted-media; web-share"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allowfullscreen
-            ></iframe>
-          </div>
-        </div>
-      </div>
-    </div>
-  }
-
-  <!-- AntMedia -->
-  @if (!cargandoEvento && eventoActual && servicioPlataforma === 'antmedia') {
-    <div class="col-12 col-lg-8 mx-auto">
-      <div class="card">
-        <div class="card-body">
-          <div class="text-center mb-3">
-            <h3 class="mb-1">{{ eventoActual.titulo }}</h3>
-            <small class="text-muted d-block">{{ eventoActual.descripcion }}</small>
-          </div>
-          <div class="ratio ratio-16x9" (contextmenu)="onContextMenu($event)">
-            <iframe [src]="videoUrl" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>
-          </div>
-        </div>
-      </div>
-    </div>
-  }
-</div>
-
-<!-- Indicador de sesiones activas - Fondo blanco con punto verde -->
-<div style="position: fixed; bottom: 20px; right: 20px; z-index: 9999">
-  <div
-    class="rounded-circle bg-white shadow-lg d-flex align-items-center justify-content-center position-relative sesion-activa"
-    title="{{ sesionesActivas }} sesiones activas"
-  >
-    <span class="text-dark fw-bold fs-5">{{ sesionesActivas }}</span>
-    <!-- Punto verde indicador -->
-    <span class="position-absolute rounded-circle bg-success punto-sesion-activa"> </span>
-  </div>
 </div>

@@ -68,16 +68,14 @@ File: scss
 @use 'app';
 @use 'pages';
 @use 'sidebar';
+@use 'acciones-tabla';
 @use '../scss/icons/font-awesome/css/font-awesome.min.css';
-@use '../scss/icons/simple-line-icons/css/simple-line-icons.css';
 @use '../scss/icons/themify-icons/themify-icons.css';
-@use '../scss/icons/material-design-iconic-font/css/materialdesignicons.min.css';
 @use 'rtl/rtl';
 @use 'widgets';
 @use 'grid';
 @use 'responsive';
 @use 'spinners.scss';
-@use 'animate.css';
 @use 'sweetalert-custom'; // Estilos personalizados para SweetAlert2
 @use 'theme-settings.scss';
 

@@ -2,6 +2,7 @@ import {
   ChangeDetectorRef,
   Component,
   ElementRef,
+  HostListener,
   Input,
   OnChanges,
   OnDestroy,
@@ -38,6 +39,7 @@ export class ServiciosEnVivoComponent implements OnInit, OnChanges, OnDestroy, A
   domSanitizer = inject(DomSanitizer);
 
   @ViewChild('templateYouTubePlayer') templateYouTubePlayer: ElementRef<HTMLDivElement>;
+  @ViewChild('escenario') escenario?: ElementRef<HTMLElement>;
   videoWidth: number | undefined;
   videoHeight: number | undefined;
 
@@ -53,6 +55,9 @@ export class ServiciosEnVivoComponent implements OnInit, OnChanges, OnDestroy, A
   sesionesActivas: number = 0;
   sesionesSubscription: Subscription | null = null;
   private sondeoSesiones: SondeoVisible | null = null;
+
+  /** Modo cine: el escenario cubre la ventana y se atenúa el resto de la página. */
+  cineActivo = false;
 
   readonly PLATAFORMA = PLATAFORMAENUM;
   readonly TIPOEVENTO_ID = TIPOEVENTO_ID;
@@ -189,7 +194,49 @@ export class ServiciosEnVivoComponent implements OnInit, OnChanges, OnDestroy, A
     }
   }
 
+  /** Permisos del iframe según la plataforma de la transmisión. */
+  get permisosReproductor(): string {
+    switch (this.servicioPlataforma) {
+      case 'vimeo':
+        return 'autoplay; fullscreen; picture-in-picture; encrypted-media; web-share';
+      case 'antmedia':
+        return 'autoplay; fullscreen';
+      default:
+        return 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+    }
+  }
+
+  alternarCine(): void {
+    this.cineActivo = !this.cineActivo;
+    // Con el escenario sobre toda la ventana, la página de atrás no debe desplazarse.
+    document.body.style.overflow = this.cineActivo ? 'hidden' : '';
+  }
+
+  /** Esc cierra el modo cine (en pantalla completa nativa lo cierra el propio navegador). */
+  @HostListener('document:keydown.escape')
+  salirDelCine(): void {
+    if (this.cineActivo) this.alternarCine();
+  }
+
+  alternarPantallaCompleta(): void {
+    const documento = document as Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => void };
+    const elemento = this.escenario?.nativeElement as
+      | (HTMLElement & { webkitRequestFullscreen?: () => void })
+      | undefined;
+    if (!elemento) return;
+
+    if (documento.fullscreenElement || documento.webkitFullscreenElement) {
+      if (documento.exitFullscreen) void documento.exitFullscreen();
+      else documento.webkitExitFullscreen?.();
+    } else if (elemento.requestFullscreen) {
+      elemento.requestFullscreen().catch(() => undefined);
+    } else {
+      elemento.webkitRequestFullscreen?.();
+    }
+  }
+
   ngOnDestroy(): void {
+    if (this.cineActivo) document.body.style.overflow = '';
     window.removeEventListener('resize', this.onResize);
     this.sondeoSesiones?.detener();
     this.sesionesSubscription?.unsubscribe();

@@ -22,16 +22,12 @@
         (error)="alFallarBandera(src)"
       />
     } @else {
-      <!-- Sin imagen disponible: código del idioma (por debajo de md ya lo muestra el propio botón). -->
-      <span
-        class="selector-idioma__bandera selector-idioma__bandera--codigo d-none d-md-inline-flex"
-        aria-hidden="true"
-        >{{ actual().codigo | uppercase }}</span
-      >
+      <!-- Sin imagen disponible: el código del idioma ocupa el lugar de la bandera. -->
+      <span class="selector-idioma__bandera selector-idioma__bandera--codigo" aria-hidden="true">{{
+        actual().codigo | uppercase
+      }}</span>
     }
-    <!-- Desde md: nombre completo. Por debajo de md: solo bandera y código. -->
-    <span class="selector-idioma__nombre d-none d-md-inline" aria-hidden="true">{{ actual().nombre }}</span>
-    <span class="selector-idioma__codigo d-md-none" aria-hidden="true">{{ actual().codigo | uppercase }}</span>
+    <!-- El botón muestra solo la bandera; el nombre va en el aria-label y en la lista de opciones. -->
   </button>
 
   <div ngbDropdownMenu class="selector-idioma__menu" [attr.aria-label]="'comun.idioma.seleccionar' | transloco">

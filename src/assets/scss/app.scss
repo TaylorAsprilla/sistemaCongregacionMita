@@ -862,6 +862,9 @@ Table Cell
   border-color: $table-border;
 }
 
+// Encabezados de tabla con peso medio: el navegador pone `th` en negrilla por defecto
+// y eso hacía pesadas las tablas que no usan la clase `.table`.
+th,
 .table thead th,
 .table th {
   font-weight: 500;

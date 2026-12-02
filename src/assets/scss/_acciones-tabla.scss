@@ -1,0 +1,77 @@
+@use 'variable' as *;
+
+/*
+ * Botones de la columna "Acciones" de las tablas: un color por tipo de acción,
+ * para reconocerlos de un vistazo. El tipo se deduce del ícono del botón, así
+ * que aplica igual a todas las tablas sin tocar cada plantilla.
+ *
+ *   Editar ............ azul        Ver / más información .... cian
+ *   Eliminar / denegar  rojo        Enviar correo / accesos .. morado
+ *   Activar / reactivar verde       Trasladar ................ naranja
+ *   Desactivar / pausar café        Copiar ................... verde azulado
+ *   Trascendió ........ gris azulado
+ *
+ * Los `.bg-*` de Bootstrap llevan `!important`, por eso aquí también.
+ */
+$accion-editar: $primary;
+$accion-eliminar: $danger-dark;
+$accion-activar: #2e9e5b;
+$accion-ver: #0097a7;
+$accion-comunicar: $info;
+$accion-trasladar: #ef6c00;
+$accion-desactivar: #8d6e63;
+$accion-copiar: #00897b;
+$accion-trascender: #607d8b;
+
+@mixin color-accion($fondo) {
+  background-color: $fondo !important;
+  border-color: $fondo !important;
+  color: #fff !important;
+
+  &:hover:not(:disabled) {
+    filter: brightness(0.9);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $fondo;
+    outline-offset: 2px;
+  }
+}
+
+:is(td[data-label='Acciones'], .censo-acciones) {
+  .btn:has(.fa-pencil-alt, .fa-edit, .fa-pen) {
+    @include color-accion($accion-editar);
+  }
+
+  .btn:has(.fa-trash, .fa-trash-alt, .fa-ban, .fa-times, .fa-xmark) {
+    @include color-accion($accion-eliminar);
+  }
+
+  .btn:has(.fa-check-square, .fa-check, .fa-play, .fa-toggle-on, .fa-rotate-left, .fa-plus) {
+    @include color-accion($accion-activar);
+  }
+
+  .btn:has(.fa-circle-info, .fa-info-circle, .fa-eye, .fa-calendar) {
+    @include color-accion($accion-ver);
+  }
+
+  .btn:has(.fa-envelope, .fa-key) {
+    @include color-accion($accion-comunicar);
+  }
+
+  .btn:has(.fa-right-left) {
+    @include color-accion($accion-trasladar);
+  }
+
+  .btn:has(.fa-pause, .fa-toggle-off) {
+    @include color-accion($accion-desactivar);
+  }
+
+  .btn:has(.fa-copy) {
+    @include color-accion($accion-copiar);
+  }
+
+  .btn[title='Trascendió'] {
+    @include color-accion($accion-trascender);
+  }
+}

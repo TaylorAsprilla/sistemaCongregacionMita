@@ -156,15 +156,19 @@ describe('SelectorIdiomaComponent', () => {
     });
   });
 
-  it('el botón indica el idioma activo con etiqueta accesible y muestra nombre y código', () => {
+  it('el botón indica el idioma activo con etiqueta accesible y muestra solo la bandera', () => {
     expect(boton().getAttribute('aria-label')).toBe('Idioma: Español');
     expect(boton().getAttribute('aria-haspopup')).toBe('true');
     expect(boton().getAttribute('aria-expanded')).toBe('false');
-    expect(boton().querySelector('.selector-idioma__nombre').textContent).toBe('Español');
-    expect(boton().querySelector('.selector-idioma__codigo').textContent).toBe('ES');
-    // El nombre completo se oculta por debajo de md y el código desde md.
-    expect(boton().querySelector('.selector-idioma__nombre').classList).toContain('d-none');
-    expect(boton().querySelector('.selector-idioma__codigo').classList).toContain('d-md-none');
+    // Solo la bandera (o el código si no hay imagen): ni el nombre ni un código aparte.
+    expect(boton().querySelector('.selector-idioma__bandera')).not.toBeNull();
+    expect(boton().querySelector('.selector-idioma__nombre')).toBeNull();
+    expect(boton().querySelector('.selector-idioma__codigo')).toBeNull();
+    // La lista de opciones sí muestra bandera y nombre.
+    opciones().forEach((opcion) => {
+      expect(opcion.querySelector('.selector-idioma__bandera')).not.toBeNull();
+      expect(opcion.querySelector('.selector-idioma__nombre')).not.toBeNull();
+    });
   });
 
   it('marca solo la opción activa con aria-current', () => {
@@ -185,7 +189,6 @@ describe('SelectorIdiomaComponent', () => {
     fixture.detectChanges();
 
     expect(boton().getAttribute('aria-label')).toBe('Langue : Français');
-    expect(boton().querySelector('.selector-idioma__codigo').textContent).toBe('FR');
     expect(opciones().map((opcion) => opcion.getAttribute('aria-current'))).toEqual([null, null, 'true', null]);
     expect(TestBed.inject(DOCUMENT).documentElement.lang).toBe('fr');
     expect(localStorage.getItem(CLAVE_IDIOMA)).toBe('fr');
