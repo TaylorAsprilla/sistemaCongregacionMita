@@ -1,12 +1,11 @@
-// Escenario de la transmisión: el reproductor es el protagonista y todo lo demás
-// (título, conectados, controles) queda en una barra oscura que no compite con el video.
-$escenario-fondo: #0b1220;
-$escenario-fondo-barra: #111a2e;
-$escenario-texto: #e8eefc;
-$escenario-texto-suave: #9fb0d0;
-$escenario-borde: rgba(255, 255, 255, 0.1);
-$escenario-acento: #4da3ff;
-$escenario-vivo: #ff3b4e;
+// Escenario de la transmisión: blanco y minimalista. El video es lo único con color fuerte;
+// título, conectados y controles son texto gris sobre blanco, sin fondos ni sombras pesadas.
+$escenario-fondo: #fff;
+$escenario-texto: #1f2933;
+$escenario-texto-suave: #6b7785;
+$escenario-borde: #e7eaee;
+$escenario-hover: #f3f5f7;
+$escenario-acento: #1976d2;
 
 .escenario-columna {
   margin-bottom: 1.5rem;
@@ -15,14 +14,10 @@ $escenario-vivo: #ff3b4e;
 .escenario {
   position: relative;
   overflow: hidden;
-  border-radius: 1rem;
-  background: linear-gradient(180deg, $escenario-fondo-barra 0%, $escenario-fondo 100%);
+  border-radius: 0.75rem;
+  background: $escenario-fondo;
   border: 1px solid $escenario-borde;
-  // Resplandor tenue alrededor, como una sala con la pantalla encendida.
-  box-shadow:
-    0 0 0 1px rgba(77, 163, 255, 0.08),
-    0 18px 50px rgba(5, 10, 25, 0.45),
-    0 0 90px rgba(77, 163, 255, 0.12);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
   color: $escenario-texto;
 }
 
@@ -30,10 +25,9 @@ $escenario-vivo: #ff3b4e;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1rem;
+  gap: 0.5rem 1rem;
   flex-wrap: wrap;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid $escenario-borde;
 }
 
 .escenario__titulos {
@@ -44,35 +38,11 @@ $escenario-vivo: #ff3b4e;
   flex: 1 1 14rem;
 }
 
-.escenario__en-vivo {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  flex: 0 0 auto;
-  padding: 0.25rem 0.6rem;
-  border-radius: 999px;
-  background: rgba(255, 59, 78, 0.16);
-  border: 1px solid rgba(255, 59, 78, 0.45);
-  color: #ff8a96;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1;
-}
-
-.escenario__punto {
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background: $escenario-vivo;
-  animation: escenario-pulso 1.8s ease-out infinite;
-}
-
 .escenario__titulo {
   margin: 0;
   min-width: 0;
   color: $escenario-texto;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 500;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -81,24 +51,21 @@ $escenario-vivo: #ff3b4e;
 .escenario__acciones {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.25rem;
   flex: 0 0 auto;
 }
 
 .escenario__conectados {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   min-height: 36px;
-  padding: 0 0.7rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  padding: 0 0.6rem;
   color: $escenario-texto-suave;
   font-size: 0.85rem;
   white-space: nowrap;
 
   i.fa {
-    color: $escenario-acento;
     font-size: 0.8rem;
   }
 }
@@ -109,55 +76,53 @@ $escenario-vivo: #ff3b4e;
   font-variant-numeric: tabular-nums;
 }
 
+// Botones fantasma: solo ícono y texto; se marcan al pasar el cursor.
 .escenario__boton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
   min-width: 36px;
   min-height: 36px;
-  padding: 0 0.7rem;
-  border: 1px solid $escenario-borde;
-  border-radius: 0.6rem;
-  background: rgba(255, 255, 255, 0.06);
-  color: $escenario-texto;
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: $escenario-texto-suave;
   font-size: 0.85rem;
   cursor: pointer;
   transition:
     background-color 0.15s ease,
-    border-color 0.15s ease;
+    color 0.15s ease;
 
   i.fa {
-    color: inherit;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
   }
 
   &:hover {
-    background: rgba(255, 255, 255, 0.14);
+    background: $escenario-hover;
+    color: $escenario-texto;
   }
 
   &:focus-visible {
     outline: 2px solid $escenario-acento;
-    outline-offset: 2px;
+    outline-offset: 1px;
   }
 
   &--activo {
-    background: rgba(77, 163, 255, 0.2);
-    border-color: rgba(77, 163, 255, 0.55);
+    background: $escenario-hover;
+    color: $escenario-acento;
   }
 }
 
-// Reproductor 16:9 sin marcos: el video ocupa todo el ancho del escenario.
+// Reproductor 16:9 con la clase `ratio ratio-16x9` de Bootstrap (la misma que usaba antes).
+// El fondo negro es del propio video, no del diseño.
 .escenario__pantalla {
-  position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
   background: #000;
 }
 
 .escenario__video {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
   border: 0;
@@ -172,8 +137,7 @@ $escenario-vivo: #ff3b4e;
   overflow-wrap: anywhere;
 }
 
-// Modo cine: el escenario cubre la ventana, el resto de la página se atenúa y el video
-// ocupa el mayor tamaño posible sin salirse de la pantalla.
+// Modo cine: el escenario cubre la ventana (blanco) y el video ocupa el mayor tamaño posible.
 .escenario--cine,
 .escenario:fullscreen {
   position: fixed;
@@ -184,13 +148,18 @@ $escenario-vivo: #ff3b4e;
   border-radius: 0;
   border: 0;
   box-shadow: none;
-  background: #04070d;
+  background: $escenario-fondo;
 
+  // En cine el video llena el alto disponible: se anula la proporción fija de `.ratio`.
   .escenario__pantalla {
     flex: 1 1 auto;
     width: auto;
     min-height: 0;
-    aspect-ratio: auto;
+    --bs-aspect-ratio: 0;
+
+    &::before {
+      display: none;
+    }
   }
 
   .escenario__descripcion {
@@ -198,23 +167,7 @@ $escenario-vivo: #ff3b4e;
   }
 }
 
-@keyframes escenario-pulso {
-  0% {
-    box-shadow: 0 0 0 0 rgba(255, 59, 78, 0.7);
-  }
-  70% {
-    box-shadow: 0 0 0 8px rgba(255, 59, 78, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(255, 59, 78, 0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .escenario__punto {
-    animation: none;
-  }
-
   .escenario__boton {
     transition: none;
   }
@@ -229,15 +182,11 @@ h3 {
   overflow-wrap: anywhere;
 }
 
-// Celular: el escenario va de borde a borde y la barra se compacta.
+// Celular: el escenario se compacta y los controles quedan solo con íconos.
 @media (max-width: 767px) {
   .escenario-columna {
     padding-left: 0;
     padding-right: 0;
-  }
-
-  .escenario {
-    border-radius: 0.75rem;
   }
 
   .escenario__barra {
