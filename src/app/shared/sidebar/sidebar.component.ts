@@ -99,6 +99,19 @@ export class SidebarComponent implements OnInit {
     }
   }
 
+  /**
+   * Opciones que solo despliegan un submenú (sin ruta, por tanto sin `href`): Enter y Espacio equivalen
+   * a un clic para que también se puedan usar con el teclado.
+   */
+  activarConTeclado(evento: Event, id: string, submenu = false): void {
+    evento.preventDefault();
+    if (submenu) {
+      this.addActiveClass(id);
+    } else {
+      this.addExpandClass(id);
+    }
+  }
+
   // End open close
   ngOnInit() {
     this.ordenarMenu();

@@ -21,7 +21,7 @@
       </div>
       <div class="card-body">
         <div class="table-responsive">
-          <table class="table table-bordered table-striped mx-auto">
+          <table class="table tabla-tarjetas table-bordered table-striped mx-auto">
             <thead>
               <tr>
                 <th>Item</th>
@@ -33,9 +33,9 @@
             <tbody>
               @for (rolCasa of rolesCasa; track rolCasa; let i = $index) {
                 <tr>
-                  <td>{{ i + 1 }}</td>
-                  <td>{{ rolCasa.rolCasa }}</td>
-                  <td>
+                  <td data-label="Item">{{ i + 1 }}</td>
+                  <td data-label="Nombre">{{ rolCasa.rolCasa }}</td>
+                  <td data-label="Estado">
                     @if (rolCasa.estado) {
                       <span class="badge badge-primary">Activo</span>
                     }
@@ -43,11 +43,12 @@
                       <span class="badge badge-danger">Deshabilitado</span>
                     }
                   </td>
-                  <td>
+                  <td data-label="Acciones">
                     @if (!!rolCasa.estado) {
                       <a
                         data-toggle="tooltip"
                         data-original-title="Editar"
+                        aria-label="Editar"
                         class="btn bg-info"
                         (click)="actualizarRolCasa(rolCasa.id)"
                         ><i class="fas fa-pencil-alt ml-1"></i
@@ -57,6 +58,7 @@
                       <a
                         data-toggle="tooltip"
                         data-original-title="Borrar"
+                        aria-label="Borrar"
                         class="btn bg-danger ml-1"
                         (click)="borrarRolCasa(rolCasa)"
                         ><i class="fas fa-trash-alt"></i
@@ -66,6 +68,7 @@
                       <a
                         data-toggle="tooltip"
                         data-original-title="Activar"
+                        aria-label="Activar"
                         class="btn bg-secondary ml-1"
                         (click)="activarRolCasa(rolCasa)"
                         ><i class="fas fa-check-square"></i

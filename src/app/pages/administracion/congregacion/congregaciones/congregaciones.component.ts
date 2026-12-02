@@ -23,7 +23,7 @@ import { escaparHtml } from 'src/app/core/utils/escapar-html';
 @Component({
   selector: 'app-congregaciones',
   templateUrl: './congregaciones.component.html',
-  styleUrls: ['./congregaciones.component.css'],
+  styleUrls: ['./congregaciones.component.css', '../../_listado-responsive.scss'],
   standalone: true,
   imports: [AvatarUsuarioComponent, CommonModule, FormsModule, CargandoInformacionComponent, FilterByNombrePipePipe],
 })

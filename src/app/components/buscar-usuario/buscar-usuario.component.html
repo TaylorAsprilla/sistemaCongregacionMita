@@ -1,9 +1,10 @@
-<div class="card-body p-4">
+<div class="card-body buscar-usuario">
   <form [formGroup]="numeroMitaForm">
-    <div class="row align-items-center">
-      <div class="form-group col-sm-12 col-md-8 col-lg-10">
-        <label class="input-group obligatorio">Número Mita </label>
+    <div class="row align-items-end">
+      <div class="form-group col-12 col-md-8 col-lg-10">
+        <label class="input-group obligatorio" for="buscarNumeroMita">Número Mita </label>
         <input
+          id="buscarNumeroMita"
           type="number"
           formControlName="numeroMita"
           name="numeroMita"
@@ -20,9 +21,9 @@
           </small>
         }
       </div>
-      <div class="form-group col-sm-12 col-md-4 col-lg-2">
+      <div class="form-group col-12 col-md-4 col-lg-2">
         <button
-          class="btn btn-lg btn-primary"
+          class="btn btn-lg btn-primary w-100"
           [disabled]="!txtNumeroMita.value"
           (click)="buscarFeligres(txtNumeroMita.value)"
         >
@@ -34,48 +35,48 @@
   @if (!!usuario) {
     <div class="card">
       <div class="card-body">
-        <div class="d-flex justify-content-end mt-3">
-          <a
-            data-toggle="tooltip"
-            data-original-title="Editar"
+        <div class="buscar-usuario-acciones mt-3">
+          <button
+            type="button"
             title="Editar Feligres"
-            class="btn bg-info me-1"
+            aria-label="Editar Feligres"
+            class="btn bg-info"
             (click)="emitirActualizarUsuario()"
           >
-            <i class="fas fa-pencil-alt ml-1"></i>
-          </a>
+            <i class="fas fa-pencil-alt" aria-hidden="true"></i>
+          </button>
           @if (crearAccesoBoton) {
-            <a
-              data-toggle="tooltip"
-              data-original-title="Editar"
+            <button
+              type="button"
               title="Crear Acceso"
-              class="btn bg-info me-1"
+              aria-label="Crear Acceso"
+              class="btn bg-info"
               (click)="emitirCrearAcceso()"
             >
-              <i class="fa-solid fa-check-to-slot ml-1"></i>
-            </a>
+              <i class="fa-solid fa-check-to-slot" aria-hidden="true"></i>
+            </button>
           }
           @if (!!usuario.login && !!usuario.password) {
-            <a
-              data-toggle="tooltip"
-              data-original-title="Editar"
+            <button
+              type="button"
               title="Reestablecer contraseña"
-              class="btn bg-info me-1"
+              aria-label="Reestablecer contraseña"
+              class="btn bg-info"
               (click)="emitirScrollToSection()"
             >
-              <i class="fa-solid fa-lock ml-1"></i>
-            </a>
+              <i class="fa-solid fa-lock" aria-hidden="true"></i>
+            </button>
           }
         </div>
-        <div class="d-flex justify-content-center align-items-center mb-3">
-          <div class="me-3">
+        <div class="buscar-usuario-cabecera mb-3">
+          <div class="flex-shrink-0">
             <app-avatar-usuario
               [usuarioId]="usuario.id"
               [nombre]="usuario.primerNombre + ' ' + usuario.primerApellido"
               [tamano]="80"
             />
           </div>
-          <div class="text-center">
+          <div class="text-center buscar-usuario-texto">
             <h4 class="card-title">
               {{ usuario.primerNombre }} {{ usuario.segundoNombre }}
               {{ usuario.primerApellido }}
@@ -125,21 +126,42 @@
                   @if (!!usuario.numeroCelular) {
                     <span>
                       {{ usuario.numeroCelular }}
-                      <i class="fas fa-chevron-circle-down toggle-icons" (click)="toggleIconosContacto()"></i>
+                      <button
+                        type="button"
+                        class="toggle-icons"
+                        aria-label="Opciones de contacto"
+                        [attr.aria-expanded]="mostrarIconosContacto"
+                        (click)="toggleIconosContacto()"
+                      >
+                        <i class="fas fa-chevron-circle-down" aria-hidden="true"></i>
+                      </button>
                     </span>
                     <div class="contact-icons" [ngClass]="{ show: mostrarIconosContacto }">
                       <a
                         href="https://api.whatsapp.com/send?phone={{ usuario.numeroCelular | whatsapp }}"
                         target="_blank"
+                        rel="noopener noreferrer"
                         title="WhatsApp"
+                        aria-label="WhatsApp"
                       >
-                        <i class="fab fa-whatsapp mx-2"></i>
+                        <i class="fab fa-whatsapp mx-2" aria-hidden="true"></i>
                       </a>
-                      <a href="https://t.me/{{ usuario.numeroCelular | telegram }}" target="_blank" title="Telegram">
-                        <i class="fab fa-telegram mx-2"></i>
+                      <a
+                        href="https://t.me/{{ usuario.numeroCelular | telegram }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Telegram"
+                        aria-label="Telegram"
+                      >
+                        <i class="fab fa-telegram mx-2" aria-hidden="true"></i>
                       </a>
-                      <a href="tel:{{ usuario.numeroCelular | telegram }}" target="_blank" title="Llamar">
-                        <i class="fa fa-phone mx-2"></i>
+                      <a
+                        href="tel:{{ usuario.numeroCelular | telegram }}"
+                        target="_blank"
+                        title="Llamar"
+                        aria-label="Llamar"
+                      >
+                        <i class="fa fa-phone mx-2" aria-hidden="true"></i>
                       </a>
                     </div>
                   } @else {

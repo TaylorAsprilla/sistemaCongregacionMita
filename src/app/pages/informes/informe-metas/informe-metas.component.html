@@ -1,8 +1,8 @@
 <app-contexto-informe></app-contexto-informe>
 <div class="row mb-3">
   <div class="col-md-12">
-    <button type="button" class="btn btn-secondary" (click)="navegarAlInforme()">
-      <i class="fa fa-arrow-left mr-1"></i> Volver al Informe
+    <button type="button" class="btn btn-secondary boton-volver" (click)="navegarAlInforme()">
+      <i class="fa fa-arrow-left mr-1" aria-hidden="true"></i> Volver al Informe
     </button>
   </div>
 </div>
@@ -89,11 +89,11 @@
       </div>
       <div class="card-footer">
         <button type="submit" class="btn btn-primary mr-2" (click)="guardarMeta()" [disabled]="metaForm.invalid">
-          <i class="fa fa-save mr-1"></i> {{ editando ? 'Actualizar' : 'Guardar' }}
+          <i class="fa fa-save mr-1" aria-hidden="true"></i> {{ editando ? 'Actualizar' : 'Guardar' }}
         </button>
         @if (editando) {
           <button type="button" class="btn btn-secondary ml-2" (click)="cancelarEdicion()">
-            <i class="fa fa-times mr-1"></i> Cancelar
+            <i class="fa fa-times mr-1" aria-hidden="true"></i> Cancelar
           </button>
         }
       </div>
@@ -111,7 +111,7 @@
           <p class="text-center text-muted">No hay metas registradas</p>
         } @else {
           <div class="table-responsive">
-            <table class="table table-striped table-hover table-sm">
+            <table class="table table-striped table-hover table-sm tabla-registros">
               <thead>
                 <tr>
                   <th>Fecha</th>
@@ -123,22 +123,36 @@
               <tbody>
                 @for (meta of metas; track meta.id) {
                   <tr>
-                    <td>{{ meta.fecha | date: 'dd/MM/yyyy' }}</td>
-                    <td>{{ meta.meta }}</td>
-                    <td>
+                    <td data-label="Fecha">{{ meta.fecha | date: 'dd/MM/yyyy' }}</td>
+                    <td data-label="Meta">{{ meta.meta }}</td>
+                    <td data-label="Estatus">
                       @for (estatusItem of estatus; track estatusItem.id) {
                         @if (estatusItem.id === meta.tipoStatus_id) {
                           {{ estatusItem.status }}
                         }
                       }
                     </td>
-                    <td>
-                      <button class="btn btn-sm btn-warning mr-1" (click)="editarMeta(meta)" title="Editar">
-                        <i class="fa fa-edit"></i>
-                      </button>
-                      <button class="btn btn-sm btn-danger" (click)="eliminarMeta(meta.id)" title="Eliminar">
-                        <i class="fa fa-trash"></i>
-                      </button>
+                    <td data-label="Acciones">
+                      <div class="acciones-registro">
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-warning"
+                          (click)="editarMeta(meta)"
+                          title="Editar"
+                          aria-label="Editar meta"
+                        >
+                          <i class="fa fa-edit" aria-hidden="true"></i>
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-danger"
+                          (click)="eliminarMeta(meta.id)"
+                          title="Eliminar"
+                          aria-label="Eliminar meta"
+                        >
+                          <i class="fa fa-trash" aria-hidden="true"></i>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 }
@@ -156,16 +170,20 @@
   <div class="col-md-12">
     <div class="card">
       <div class="card-header bg-secondary text-white">
-        <h3 class="card-title"><i class="fa fa-clock-o mr-2"></i> Metas Pendientes de Informes Anteriores</h3>
+        <h3 class="card-title">
+          <i class="fa fa-clock-o mr-2" aria-hidden="true"></i> Metas Pendientes de Informes Anteriores
+        </h3>
       </div>
       <div class="card-body">
         @if (cargandoPendientes) {
-          <p class="text-center text-muted"><i class="fa fa-spinner fa-spin mr-1"></i> Cargando...</p>
+          <p class="text-center text-muted">
+            <i class="fa fa-spinner fa-spin mr-1" aria-hidden="true"></i> Cargando...
+          </p>
         } @else if (metasPendientes.length === 0) {
           <p class="text-center text-muted">No hay metas pendientes de informes anteriores</p>
         } @else {
           <div class="table-responsive">
-            <table class="table table-striped table-hover table-sm">
+            <table class="table table-striped table-hover table-sm tabla-registros">
               <thead>
                 <tr>
                   <th>Meta</th>
@@ -178,27 +196,33 @@
               <tbody>
                 @for (meta of metasPendientes; track meta.id) {
                   <tr>
-                    <td>{{ meta.meta }}</td>
-                    <td>{{ meta.fecha | date: 'dd/MM/yyyy' }}</td>
-                    <td>
+                    <td data-label="Meta">{{ meta.meta }}</td>
+                    <td data-label="Fecha">{{ meta.fecha | date: 'dd/MM/yyyy' }}</td>
+                    <td data-label="Estatus">
                       <span class="badge badge-warning">{{ getEstatusNombre(meta.tipoStatus_id) }}</span>
                     </td>
-                    <td>{{ meta.comentarios }}</td>
-                    <td>
-                      <button
-                        class="btn btn-sm btn-success mr-1"
-                        (click)="cumplirMeta(meta)"
-                        title="Marcar como Cumplida"
-                      >
-                        <i class="fa fa-check"></i>
-                      </button>
-                      <button
-                        class="btn btn-sm btn-primary"
-                        (click)="copiarMetaAlInforme(meta)"
-                        title="Copiar al Informe Actual"
-                      >
-                        <i class="fa fa-copy"></i>
-                      </button>
+                    <td data-label="Comentarios">{{ meta.comentarios }}</td>
+                    <td data-label="Acciones">
+                      <div class="acciones-registro">
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-success"
+                          (click)="cumplirMeta(meta)"
+                          title="Marcar como Cumplida"
+                          aria-label="Marcar meta como cumplida"
+                        >
+                          <i class="fa fa-check" aria-hidden="true"></i>
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-primary"
+                          (click)="copiarMetaAlInforme(meta)"
+                          title="Copiar al Informe Actual"
+                          aria-label="Copiar meta al informe actual"
+                        >
+                          <i class="fa fa-copy" aria-hidden="true"></i>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 }

@@ -17,7 +17,7 @@
         </p>
       }
     </div>
-    <div class="d-flex gap-2" [class.d-none]="pestana() === 'informes'">
+    <div class="d-flex flex-wrap gap-2 acciones-exportar" [class.d-none]="pestana() === 'informes'">
       <button
         type="button"
         class="btn btn-success btn-sm"
@@ -92,8 +92,8 @@
             <div class="col-12 col-xl-4">
               <div class="tarjeta-cobertura progreso h-100">
                 <div class="w-100">
-                  <div class="d-flex justify-content-between align-items-start gap-2">
-                    <div>
+                  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                    <div class="min-w-0">
                       <div class="etiqueta">Informes iniciados</div>
                       <small class="ayuda">{{ r.contexto.periodo.etiqueta }} · Congregaciones Ciudad con responsable</small>
                     </div>
@@ -139,9 +139,9 @@
               </div>
             </div>
             <div class="col-12 col-xl-8">
-              <div class="row g-2 h-100">
+              <div class="rejilla-cobertura h-100">
                 @for (t of coberturaTarjetas(); track t.etiqueta) {
-                  <div class="col-6 col-md-3">
+                  <div class="celda-cobertura">
                     <div class="tarjeta-cobertura {{ t.clase }} estado-rapido">
                       <i class="fas {{ t.icono }} icono" aria-hidden="true"></i>
                       <div>

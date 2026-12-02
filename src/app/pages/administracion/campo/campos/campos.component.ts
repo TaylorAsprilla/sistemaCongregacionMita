@@ -24,7 +24,7 @@ import { escaparHtml } from 'src/app/core/utils/escapar-html';
 @Component({
   selector: 'app-campos',
   templateUrl: './campos.component.html',
-  styleUrls: ['./campos.component.css'],
+  styleUrls: ['./campos.component.css', '../../_listado-responsive.scss'],
   standalone: true,
   imports: [AvatarUsuarioComponent, CargandoInformacionComponent, FilterByNombrePipePipe, CommonModule, FormsModule],
 })

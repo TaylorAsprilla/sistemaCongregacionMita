@@ -11,10 +11,10 @@
 
       <!-- Botones alineados a la derecha -->
       <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
-        <!-- Botón Crear Congregación -->
-        <a class="btn btn-primary d-flex align-items-center" (click)="crearCampo()">
+        <!-- Botón Crear Campo -->
+        <a class="btn btn-primary d-flex align-items-center" aria-label="Crear campo" (click)="crearCampo()">
           <i class="fas fa-plus"></i>
-          <span class="d-none d-md-inline-block ms-2">Crear Congregación</span>
+          <span class="d-none d-md-inline-block ms-2">Crear Campo</span>
         </a>
 
         <!-- Botón Filtros -->
@@ -22,6 +22,7 @@
           class="btn d-flex align-items-center"
           [ngClass]="{ 'btn-secondary': isFiltrosVisibles, 'btn-outline-secondary': !isFiltrosVisibles }"
           (click)="esconderFiltros()"
+          [attr.aria-label]="isFiltrosVisibles ? 'Ocultar Filtros' : 'Ver Filtros'"
         >
           <i class="fa fa-filter"></i>
           <span class="d-none d-md-inline-block ms-2">
@@ -34,6 +35,7 @@
           class="btn btn-outline-primary d-flex align-items-center"
           (click)="exportarDatosFiltrados()"
           title="Exportar a Excel"
+          aria-label="Exportar a Excel"
         >
           <i class="fa fa-download" aria-hidden="true"></i>
           <span class="d-none d-md-inline-block ms-2">Exportar</span>
@@ -110,7 +112,7 @@
       </div>
       }
       <div class="table-responsive">
-        <table class="table table-bordered table-striped mx-auto">
+        <table class="table tabla-tarjetas table-bordered table-striped mx-auto">
           <thead>
             <tr>
               <th scope="col">Item</th>
@@ -126,9 +128,9 @@
           <tbody>
             @for (campo of camposFiltrados | filterByNombrePipe : 'campo' : filtroNombre; track campo; let i = $index) {
             <tr>
-              <td>{{ i + 1 }}</td>
-              <td>{{ campo.campo }}</td>
-              <td>
+              <td data-label="Item">{{ i + 1 }}</td>
+              <td data-label="Nombre">{{ campo.campo }}</td>
+              <td data-label="Obrero Encargado">
                 <div class="d-flex align-items-center gap-2">
                   @if (campo.idObreroEncargado) {
                     <app-avatar-usuario [usuarioId]="campo.idObreroEncargado" [nombre]="buscarObrero(campo.idObreroEncargado)" [tamano]="32" />
@@ -139,7 +141,7 @@
                   </span>
                 </div>
               </td>
-              <td>
+              <td data-label="Obrero Auxiliar">
                 <div class="d-flex align-items-center gap-2">
                   @if (campo?.idObreroEncargadoDos) {
                     <app-avatar-usuario [usuarioId]="campo?.idObreroEncargadoDos" [nombre]="buscarObrero(campo?.idObreroEncargadoDos)" [tamano]="32" />
@@ -150,24 +152,25 @@
                   </span>
                 </div>
               </td>
-              <td>
+              <td data-label="Congregación">
                 {{ buscarCongregacion(campo.congregacion_id)['congregacion'] }}
               </td>
-              <td>
+              <td data-label="País">
                 {{ buscarCongregacion(campo.congregacion_id)['pais'] }}
               </td>
-              <td>
+              <td data-label="Estado">
                 @if (campo.estado) {
                 <span class="badge badge-primary">Activo</span>
                 } @if (!campo.estado) {
                 <span class="badge badge-danger">Deshabilitado</span>
                 }
               </td>
-              <td>
+              <td data-label="Acciones">
                 @if (!!campo.estado) {
                 <a
                   data-toggle="tooltip"
                   data-original-title="Editar"
+                  aria-label="Editar"
                   class="btn bg-info"
                   (click)="actualizarCampo(campo.id)"
                   ><i class="fas fa-pencil-alt ml-1"></i
@@ -176,6 +179,7 @@
                 <a
                   data-toggle="tooltip"
                   data-original-title="Borrar"
+                  aria-label="Borrar"
                   class="btn bg-danger ml-1"
                   (click)="borrarCampo(campo)"
                   ><i class="fas fa-trash-alt"></i
@@ -184,6 +188,7 @@
                 <a
                   data-toggle="tooltip"
                   data-original-title="Activar"
+                  aria-label="Activar"
                   class="btn bg-secondary ml-1"
                   (click)="activarCampo(campo)"
                   ><i class="fas fa-check-square"></i

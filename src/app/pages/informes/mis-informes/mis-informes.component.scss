@@ -609,5 +609,15 @@
 
   .informe-historico__pie button {
     justify-content: center;
+    min-height: 40px;
+  }
+
+  .mis-informes__introduccion {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .mis-informes__acciones-filtros {
+    flex-wrap: wrap;
   }
 }

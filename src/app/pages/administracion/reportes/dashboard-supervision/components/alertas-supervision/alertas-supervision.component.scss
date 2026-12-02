@@ -40,3 +40,39 @@
 .min-w-0 {
   min-width: 0;
 }
+
+.alerta strong {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+  .alerta {
+    gap: 0.55rem;
+    padding: 0.65rem;
+
+    /* El nombre se parte en varias líneas en lugar de recortarse. */
+    strong.text-truncate {
+      white-space: normal;
+    }
+
+    > .btn {
+      min-width: 40px;
+      min-height: 40px;
+    }
+  }
+
+  .chips {
+    .btn {
+      min-height: 40px;
+    }
+
+    select {
+      width: 100% !important;
+      margin-left: 0 !important;
+    }
+  }
+
+  .lista {
+    max-height: 420px;
+  }
+}

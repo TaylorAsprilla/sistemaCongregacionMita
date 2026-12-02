@@ -32,7 +32,10 @@ body {
   background: $sidebar;
   font-family: $bodyfont;
   margin: 0;
-  overflow-x: hidden;
+  /*
+   * Sin `overflow-x: hidden`: ocultaba los desbordes horizontales en lugar de corregirlos (y en iOS no
+   * los evita). El contenido se desplaza dentro de `.page-wrapper` y las tablas en `.table-responsive`.
+   */
   color: $bodytext;
   font-weight: 300;
 }
@@ -886,8 +889,11 @@ Table Cell
 .table-responsive {
   display: block;
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   -ms-overflow-style: -ms-autohiding-scrollbar;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
 }
 
 /*******************

@@ -8,8 +8,8 @@
     position: absolute;
     right: 0;
     bottom: 0;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     border: 2px solid #fff;
     border-radius: 50%;
     background: #1976d2;
@@ -29,8 +29,27 @@
 .foto-perfil__editar,
 .foto-perfil__editar:hover,
 .foto-perfil__editar:focus,
-.foto-perfil__editar:focus-visible,
 .foto-perfil__editar:active {
   outline: none;
   box-shadow: none;
+}
+
+// Foco visible solo con teclado
+.foto-perfil__editar:focus-visible {
+  outline: 2px solid #0d47a1;
+  outline-offset: 2px;
+}
+
+.foto-perfil h4 {
+  overflow-wrap: anywhere;
+}
+
+.foto-perfil .btn {
+  min-height: 40px;
+}
+
+@media (max-width: 575.98px) {
+  .foto-perfil .btn {
+    flex: 1 1 100%;
+  }
 }

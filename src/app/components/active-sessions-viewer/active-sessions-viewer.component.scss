@@ -1212,3 +1212,28 @@
     min-height: 44px;
   }
 }
+
+// El tema global pinta de blanco los i.fas: el icono de la pestaña toma el color del texto
+.sesiones-pestana i {
+  color: inherit;
+}
+
+// Nombres, dispositivos y ubicaciones largos no deben ensanchar las tarjetas
+.session-card,
+.sessions-cards {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+  .pagination-container .limit-selector select {
+    font-size: 16px;
+    min-height: 40px;
+  }
+
+  .pagination-nav .pagination .page-item .page-link {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}

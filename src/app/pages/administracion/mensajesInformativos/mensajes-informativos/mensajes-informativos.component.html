@@ -20,7 +20,7 @@
 
       <div class="card-body">
         <div class="table-responsive">
-          <table class="table table-bordered table-striped mx-auto">
+          <table class="table tabla-tarjetas table-bordered table-striped mx-auto">
             <thead>
               <tr>
                 <th scope="col">Item</th>
@@ -37,22 +37,23 @@
             <tbody>
               @for (mensaje of mensajes; track mensaje.id; let i = $index) {
                 <tr>
-                  <td>{{ i + 1 }}</td>
-                  <td>{{ mensaje.titulo }}</td>
-                  <td>{{ resumen(mensaje.mensaje) }}</td>
-                  <td class="text-center">
+                  <td data-label="Item">{{ i + 1 }}</td>
+                  <td data-label="Título">{{ mensaje.titulo }}</td>
+                  <td data-label="Mensaje">{{ resumen(mensaje.mensaje) }}</td>
+                  <td data-label="Tipo" class="text-center">
                     <span class="badge text-bg-secondary">{{ mensaje.tipo || 'info' }}</span>
                   </td>
-                  <td class="text-center">{{ mensaje.publicar_desde | date: 'short' }}</td>
-                  <td class="text-center">{{ mensaje.publicar_hasta | date: 'short' }}</td>
-                  <td class="text-center">{{ mensaje.prioridad ?? 0 }}</td>
-                  <td class="text-center">
+                  <td data-label="Publicar Desde" class="text-center">{{ mensaje.publicar_desde | date: 'short' }}</td>
+                  <td data-label="Publicar Hasta" class="text-center">{{ mensaje.publicar_hasta | date: 'short' }}</td>
+                  <td data-label="Prioridad" class="text-center">{{ mensaje.prioridad ?? 0 }}</td>
+                  <td data-label="Estado" class="text-center">
                     <span class="badge" [ngClass]="claseEstado(estadoDe(mensaje))">{{ estadoDe(mensaje) }}</span>
                   </td>
-                  <td class="text-center">
+                  <td data-label="Acciones" class="text-center">
                     <a
                       data-toggle="tooltip"
                       data-original-title="Editar"
+                      aria-label="Editar"
                       class="btn bg-info"
                       (click)="editarMensaje(mensaje.id!)"
                       ><i class="fas fa-pencil-alt ml-1"></i
@@ -61,6 +62,7 @@
                       <a
                         data-toggle="tooltip"
                         data-original-title="Desactivar"
+                        aria-label="Desactivar"
                         class="btn bg-secondary ml-1"
                         (click)="cambiarEstado(mensaje)"
                         ><i class="fas fa-toggle-off"></i
@@ -70,6 +72,7 @@
                       <a
                         data-toggle="tooltip"
                         data-original-title="Activar"
+                        aria-label="Activar"
                         class="btn bg-secondary ml-1"
                         (click)="cambiarEstado(mensaje)"
                         ><i class="fas fa-toggle-on"></i
@@ -78,6 +81,7 @@
                     <a
                       data-toggle="tooltip"
                       data-original-title="Eliminar"
+                      aria-label="Eliminar"
                       class="btn bg-danger ml-1"
                       (click)="eliminarMensaje(mensaje)"
                       ><i class="fas fa-trash-alt"></i

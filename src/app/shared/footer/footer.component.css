@@ -1,0 +1,21 @@
+/* El texto legal se parte en varias líneas en lugar de desbordar. */
+.footer {
+  overflow-wrap: anywhere;
+}
+
+/* Tablet: el menú colapsado (70 px) tapa el borde izquierdo del pie fijo. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .footer {
+    padding-left: 85px;
+  }
+}
+
+/* Celular: pie compacto para no tapar el contenido. */
+@media (max-width: 767px) {
+  .footer {
+    padding: 8px 12px;
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: center;
+  }
+}

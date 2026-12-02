@@ -150,6 +150,21 @@ i.fa-solid {
   width: 1200px;
 }
 
+/* Los anchos fijos nunca superan su contenedor (en celular 280-1200 px no caben en 360 px). */
+.w50,
+.w100,
+.w150,
+.w200,
+.w250,
+.w280,
+.w300,
+.w400,
+.w500,
+.w800,
+.w1200 {
+  max-width: 100%;
+}
+
 .obligatorio:after {
   content: '*';
   margin-left: 3px;

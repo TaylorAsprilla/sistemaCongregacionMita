@@ -18,20 +18,33 @@
       <!-- toggle and nav items -->
       <!-- ============================================================== -->
 
-      <ul class="navbar-nav me-auto mt-md-0">
-        <!-- This is  -->
-        <li (click)="toggleSidebar.emit()" class="nav-item m-l-10">
-          <a
-            class="nav-link sidebartoggler waves-effect waves-dark"
-            href="javascript:void(0)"
-            role="button"
+      <ul class="navbar-nav me-auto mt-md-0 cabecera-acciones">
+        <!-- Botón del menú lateral: en celular y tablet abre o cierra el panel deslizable. -->
+        <li class="nav-item m-l-10">
+          <button
+            #botonMenuLateral
+            type="button"
+            class="nav-link sidebartoggler boton-cabecera"
+            aria-controls="menu-lateral"
+            [attr.aria-expanded]="menuLateralAbierto"
             [attr.aria-label]="'comun.cabecera.menu-lateral' | transloco"
-            ><i class="ti-menu" aria-hidden="true"></i
-          ></a>
+            [attr.title]="'comun.cabecera.menu-lateral' | transloco"
+            (click)="toggleSidebar.emit()"
+          >
+            <i class="ti-menu" aria-hidden="true"></i>
+          </button>
         </li>
 
-        <li class="nav-item m-l-10 pointer" (click)="redirigirAInicio()">
-          <span class="nav-link itemMenu"><i class="fa fa-home"></i> {{ 'comun.cabecera.inicio' | transloco }}</span>
+        <li class="nav-item m-l-10">
+          <button
+            type="button"
+            class="nav-link itemMenu boton-cabecera"
+            [attr.title]="'comun.cabecera.inicio' | transloco"
+            (click)="redirigirAInicio()"
+          >
+            <i class="fa fa-home" aria-hidden="true"></i>
+            <span class="texto-cabecera">{{ 'comun.cabecera.inicio' | transloco }}</span>
+          </button>
         </li>
 
         <li
@@ -46,8 +59,14 @@
             Roles.COMITE_RECTOR,
           ]"
         >
-          <a class="nav-link itemMenu" [href]="Rutas.AYUDA" target="_blank">
-            <i class="fa fa-question-circle"></i> {{ 'comun.cabecera.ayuda' | transloco }}
+          <a
+            class="nav-link itemMenu boton-cabecera"
+            [href]="Rutas.AYUDA"
+            target="_blank"
+            [attr.title]="'comun.cabecera.ayuda' | transloco"
+          >
+            <i class="fa fa-question-circle" aria-hidden="true"></i>
+            <span class="texto-cabecera">{{ 'comun.cabecera.ayuda' | transloco }}</span>
           </a>
         </li>
       </ul>
@@ -56,7 +75,7 @@
       <!-- User profile and search -->
       <!-- ============================================================== -->
 
-      <ul class="navbar-nav ms-auto my-lg-0">
+      <ul class="navbar-nav ms-auto my-lg-0 cabecera-usuario">
         <!-- Idioma de la interfaz (también disponible para sesiones QR y de congregación) -->
         <li class="nav-item d-flex align-items-center">
           <app-selector-idioma variante="cabecera" />
@@ -71,7 +90,7 @@
         <li class="nav-item dropdown" ngbDropdown placement="bottom-right">
           <a
             ngbDropdownToggle
-            class="dropdown-toggle nav-link text-muted waves-effect waves-dark"
+            class="dropdown-toggle nav-link text-muted waves-effect waves-dark perfil-cabecera"
             href="javascript:void(0)"
             data-toggle="dropdown"
             aria-haspopup="true"
@@ -85,7 +104,7 @@
             }
           </a>
 
-          <div class="dropdown-menu dropdown-menu-right" ngbDropdownMenu>
+          <div class="dropdown-menu dropdown-menu-right menu-usuario" ngbDropdownMenu>
             <ul class="dropdown-user">
               <li>
                 <div class="dw-user-box">
@@ -156,7 +175,7 @@
                 </div>
               }
               <li>
-                <a (click)="logout()" class="pointer"> <i class="fa fa-power-off"></i> {{ 'comun.usuario.cerrar-sesion' | transloco }}</a>
+                <a (click)="logout()" (keydown.enter)="logout()" class="pointer" role="button" tabindex="0"> <i class="fa fa-power-off"></i> {{ 'comun.usuario.cerrar-sesion' | transloco }}</a>
               </li>
             </ul>
           </div>

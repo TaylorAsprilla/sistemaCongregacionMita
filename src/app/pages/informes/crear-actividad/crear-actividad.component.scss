@@ -1,1 +1,11 @@
 @use '../../../../assets/scss/variable.scss' as *;
+@use '../editor-seccion';
+
+.item-catalogo {
+  min-width: 0;
+
+  &__texto {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

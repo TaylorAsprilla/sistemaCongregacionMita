@@ -211,6 +211,8 @@ export class DashboardObreroComponent implements OnInit, AfterViewInit, OnDestro
   view: [number, number] = [600, 280];
   viewMainChart: any = undefined; // Sin restricciones para que ocupe todo el ancho
   viewPie: [number, number] = [300, 200];
+  /** Ancho mínimo (px) por barra en las gráficas principales: con muchas barras la tarjeta se desplaza por dentro. */
+  readonly anchoMinimoBarra = 56;
   showXAxis = true;
   showYAxis = true;
   gradient = false;
@@ -1064,7 +1066,7 @@ export class DashboardObreroComponent implements OnInit, AfterViewInit, OnDestro
     <div class="fullscreen-dialog-container">
       <div class="dialog-header">
         <h2 mat-dialog-title>{{ data.titulo }}</h2>
-        <button mat-icon-button mat-dialog-close class="close-button">
+        <button mat-icon-button mat-dialog-close class="close-button" aria-label="Cerrar">
           <mat-icon>close</mat-icon>
         </button>
       </div>
@@ -1165,6 +1167,21 @@ export class DashboardObreroComponent implements OnInit, AfterViewInit, OnDestro
               }
             }
           }
+        }
+      }
+
+      @media (max-width: 575.98px) {
+        .dialog-header {
+          padding: 12px 16px;
+
+          h2 {
+            font-size: 18px;
+            overflow-wrap: anywhere;
+          }
+        }
+
+        .dialog-content {
+          padding: 8px;
         }
       }
     `,

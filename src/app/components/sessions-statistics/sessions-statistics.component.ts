@@ -52,7 +52,8 @@ export class SessionsStatisticsComponent implements OnChanges {
   statsCards: StatCard[] = [];
 
   // Configuración de gráficos
-  view: [number, number] = [350, 300];
+  // Sin tamaño fijo: ngx-charts toma el ancho y alto de `.chart-container` y se ajusta al redimensionar
+  view: [number, number] | undefined = undefined;
   showLegend = true;
   showLabels = true;
   isDoughnut = true;

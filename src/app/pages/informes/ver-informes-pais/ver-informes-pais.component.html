@@ -113,7 +113,7 @@
     <div class="col-12">
       <div class="card">
         <div class="card-body">
-          <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h5 class="card-title mb-0">
               <i class="fa fa-filter mr-2"></i>
               Filtros de Búsqueda
@@ -229,7 +229,7 @@
 
               <!-- Botones de acción -->
               <div class="col-md-2 mb-3 d-flex align-items-end">
-                <button class="btn btn-secondary btn-block" (click)="limpiarFiltros()">
+                <button class="btn btn-secondary btn-block w-100" (click)="limpiarFiltros()">
                   <i class="fa fa-eraser"></i> Limpiar
                 </button>
               </div>
@@ -256,7 +256,7 @@
     <div class="col-12">
       <div class="card card-lista-informes">
         <div class="card-body">
-          <div class="cabecera-lista-informes d-flex justify-content-between align-items-center mb-3">
+          <div class="cabecera-lista-informes d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h2 class="card-title mb-0">
               <i class="fa fa-list mr-2" aria-hidden="true"></i>
               {{ listaActiva === 'recibidos' ? 'Informes recibidos' : 'Congregaciones pendientes' }}
@@ -283,7 +283,7 @@
       <div class="alert alert-info">No hay pendientes para los filtros seleccionados.</div>
     } @else {
       <div class="table-responsive">
-        <table class="table table-hover tabla-informes tabla-pendientes">
+        <table class="table table-hover tabla-informes tabla-pendientes tabla-apilable">
           <thead>
             <tr><th scope="col">Congregación</th><th scope="col">Responsable</th><th scope="col">Contactar</th></tr>
           </thead>
@@ -292,7 +292,7 @@
               @for (responsable of unidad.responsables; track responsable.id; let primero = $first) {
                 <tr>
                   @if (primero) {
-                    <td [attr.rowspan]="unidad.responsables.length">
+                    <td [attr.rowspan]="unidad.responsables.length" data-label="Congregación">
                       <div class="datos-responsable">
                         <span>{{ obtenerCongregacionPorId(unidad.congregacion_id)?.nombre ?? unidad.nombre }}</span>
                         @if (unidad.tipo === 'CAMPO') {
@@ -301,7 +301,7 @@
                       </div>
                     </td>
                   }
-                  <td>
+                  <td data-label="Responsable">
                       <div class="datos-responsable">
                         <span>{{ obtenerNombreCompleto(responsable) }}</span>
                         @if (responsable.numeroCelular) {
@@ -311,7 +311,7 @@
                         }
                       </div>
                   </td>
-                  <td class="contacto-pendiente">
+                  <td class="contacto-pendiente" data-label="Contactar">
                       @if (responsable.numeroCelular) {
                         <a class="btn btn-success btn-sm" href="https://api.whatsapp.com/send?phone={{ responsable.numeroCelular | whatsapp }}" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Contactar por WhatsApp a ' + obtenerNombreCompleto(responsable)">
                           <i class="fab fa-whatsapp" aria-hidden="true"></i> Contactar
@@ -323,16 +323,16 @@
                 </tr>
               } @empty {
                 <tr>
-                  <td>
+                  <td data-label="Congregación">
                     {{ obtenerCongregacionPorId(unidad.congregacion_id)?.nombre ?? unidad.nombre }}
                     @if (unidad.tipo === 'CAMPO') {
                       <div class="celular-responsable">Congregación Campo: {{ unidad.nombre }}</div>
                     }
                   </td>
-                  <td>
+                  <td data-label="Responsable">
                     <span class="text-muted">Responsable no disponible</span>
                   </td>
-                  <td><span class="text-muted small">Sin contacto</span></td>
+                  <td data-label="Contactar"><span class="text-muted small">Sin contacto</span></td>
                 </tr>
               }
             }
@@ -371,7 +371,7 @@
           <!-- Tabla -->
           @if (!cargando && !errorCarga && listaActiva === 'recibidos' && informesFiltrados.length > 0) {
             <div class="table-responsive">
-              <table class="table table-hover tabla-informes">
+              <table class="table table-hover tabla-informes tabla-apilable tabla-recibidos">
                 <thead class="thead-light">
                   <tr>
                     <th>
@@ -382,7 +382,7 @@
                         }
                       </button>
                     </th>
-                    <th>Celular</th>
+                    <th class="th-sin-orden">Celular</th>
                     <th>
                       <button type="button" class="btn btn-link p-0" (click)="ordenarInformesPor('congregacion')">
                         Congregación
@@ -407,19 +407,19 @@
                         }
                       </button>
                     </th>
-                    <th class="text-center">Acciones</th>
+                    <th class="text-center th-sin-orden">Acciones</th>
                     @if (todosPeriodos) {
-                      <th>Periodo</th>
+                      <th class="th-sin-orden">Periodo</th>
                     }
                   </tr>
                 </thead>
                 <tbody>
                   @for (informe of informesPaginados; track informe.id; let i = $index) {
                     <tr>
-                      <td>
+                      <td data-label="Obrero">
                         <span>{{ obtenerNombreCompleto(informe.usuario) }}</span>
                       </td>
-                      <td>
+                      <td data-label="Celular">
                         @if (informe.usuario.numeroCelular) {
                           <div class="phone-number">
                             <span>{{ informe.usuario.numeroCelular }}</span>
@@ -445,13 +445,13 @@
                           <span class="text-muted">N/A</span>
                         }
                       </td>
-                      <td>
+                      <td data-label="Congregación">
                         <span class="badge badge-info">{{ obtenerCongregacion(informe.usuario) }}</span>
                       </td>
-                      <td>
+                      <td data-label="Campo">
                         <span class="badge badge-warning">{{ obtenerCampo(informe.usuario) }}</span>
                       </td>
-                      <td class="text-center">
+                      <td class="text-center" data-label="Estado">
                         <span
                           class="badge"
                           [ngClass]="{
@@ -462,7 +462,7 @@
                           {{ informe.estado }}
                         </span>
                       </td>
-                      <td class="text-center">
+                      <td class="text-center" data-label="Acciones">
                         <div class="btn-group btn-group-sm" role="group">
                           <button
                             type="button"
@@ -475,7 +475,7 @@
                         </div>
                       </td>
                       @if (todosPeriodos) {
-                        <td class="text-nowrap">{{ obtenerPeriodoListado(informe) }}</td>
+                        <td class="text-nowrap" data-label="Periodo">{{ obtenerPeriodoListado(informe) }}</td>
                       }
                     </tr>
                   }

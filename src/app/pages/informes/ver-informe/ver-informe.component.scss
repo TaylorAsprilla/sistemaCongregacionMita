@@ -292,3 +292,46 @@ tfoot tr {
     padding: $informe-spacing-xl !important;
   }
 }
+
+// Textos largos (observaciones, nombres) se parten dentro de la celda; las tablas anchas
+// se desplazan dentro de su `.table-responsive` sin mover la página.
+.informe-content {
+  min-width: 0;
+}
+
+// `break-word` (no `anywhere`) para no reducir el ancho mínimo de las columnas.
+.seccion-titulo,
+.footer-info p,
+.alert,
+.info-box td,
+.table td {
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 575.98px) {
+  .acciones-ver-informe .btn {
+    flex: 1 1 100%;
+  }
+
+  .informe-content {
+    padding: $informe-spacing-md !important;
+  }
+
+  .info-box {
+    margin: $informe-spacing-md auto;
+
+    td {
+      padding: $informe-spacing-xs;
+    }
+  }
+
+  .table {
+    th {
+      padding: $informe-spacing-xs 6px;
+    }
+
+    td {
+      padding: 6px;
+    }
+  }
+}

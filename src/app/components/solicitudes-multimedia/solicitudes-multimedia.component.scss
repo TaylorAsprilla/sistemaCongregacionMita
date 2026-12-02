@@ -1,3 +1,5 @@
+@use '../../pages/administracion/listado-responsive';
+
 .icon-black {
   color: #5d5d5d;
   margin-right: 5px;
@@ -202,5 +204,110 @@ a.email:hover {
 
   &:hover i {
     opacity: 1;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Responsive: en celular la tabla pasa a tarjetas (ver _listado-responsive.scss)
+// ---------------------------------------------------------------------------
+
+.card-header .d-flex.justify-content-between {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.card-title {
+  overflow-wrap: anywhere;
+}
+
+// Botones de acción (información, crear/extender acceso, eliminar, denegar): 40 px
+td .btn.btn-sm {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+.accordion-body p,
+td a.email {
+  overflow-wrap: anywhere;
+}
+
+pagination-controls {
+  max-width: 100%;
+}
+
+:host ::ng-deep .pagination-bar .ngx-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-left: 0;
+}
+
+@media (max-width: 767.98px) {
+  .card-header {
+    padding: 0.75rem !important;
+
+    .mb-4 {
+      margin-bottom: 0 !important;
+    }
+
+    .btn {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
+  .alert {
+    margin: 0 0.75rem 0.75rem;
+  }
+
+  .form-control {
+    font-size: 16px;
+  }
+
+  // Los encabezados ordenables se muestran como una fila de «chips» para no perder la ordenación
+  table.tabla-tarjetas thead {
+    display: block;
+    margin-bottom: 0.75rem;
+
+    tr {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+    }
+
+    th {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 0.25rem 0.625rem;
+      border: 1px solid #dee2e6 !important;
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      background: #f8f9fa;
+
+      &:not(.sortable-header) {
+        display: none;
+      }
+    }
+  }
+
+  // Detalle expandido: sin límite de altura y alineado a la izquierda
+  .accordion-collapse.show {
+    max-height: none;
+  }
+
+  table.tabla-tarjetas td[colspan] {
+    text-align: left !important;
+    padding: 0.5rem !important;
+
+    .accordion-body,
+    .container-fluid {
+      padding: 0;
+    }
+
+    .col-md-4 + .col-md-4 {
+      margin-top: 0.5rem;
+    }
   }
 }

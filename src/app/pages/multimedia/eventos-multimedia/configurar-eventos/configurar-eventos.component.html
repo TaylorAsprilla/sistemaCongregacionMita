@@ -1,6 +1,6 @@
 <div class="row">
   <!-- Formulario de Configuración -->
-  <div class="col-md-6">
+  <div class="col-12 col-xl-6">
     <div class="card">
       <div class="card-header">
         <h3 class="card-title">{{ eventoSeleccionado ? 'Editar' : 'Configurar' }} Evento en Vivo</h3>
@@ -104,7 +104,7 @@
   </div>
 
   <!-- Lista de Eventos -->
-  <div class="col-md-6">
+  <div class="col-12 col-xl-6">
     <div class="card">
       <div class="card-header">
         <h3 class="card-title">Listado de Eventos en Vivo ({{ eventosEnVivo.length }})</h3>
@@ -122,7 +122,7 @@
 
         @if (!cargandoEventos && eventosEnVivo.length > 0) {
           <div class="table-responsive">
-            <table class="table table-bordered table-striped">
+            <table class="table tabla-tarjetas table-bordered table-striped">
               <thead>
                 <tr>
                   <th>#</th>
@@ -136,9 +136,9 @@
               <tbody>
                 @for (evento of eventosEnVivo; track evento.id; let i = $index) {
                   <tr [class.table-active]="eventoSeleccionado?.id === evento.id">
-                    <td>{{ i + 1 }}</td>
-                    <td class="text-capitalize">{{ evento.titulo }}</td>
-                    <td class="text-capitalize">
+                    <td data-label="#">{{ i + 1 }}</td>
+                    <td data-label="Título" class="text-capitalize">{{ evento.titulo }}</td>
+                    <td data-label="Plataforma" class="text-capitalize">
                       @if (evento.plataforma === 'youtube') {
                         <i class="fab fa-youtube text-danger"></i> YouTube
                       }
@@ -149,18 +149,19 @@
                         <i class="fa fa-broadcast-tower text-success"></i> AntMedia
                       }
                     </td>
-                    <td>{{ obtenerNombreTipoEvento(evento.tipoEvento_id) }}</td>
-                    <td>
+                    <td data-label="Tipo">{{ obtenerNombreTipoEvento(evento.tipoEvento_id) }}</td>
+                    <td data-label="Estado">
                       @if (evento.estado) {
                         <span class="badge badge-success">Activo</span>
                       } @else {
                         <span class="badge badge-warning">Inactivo</span>
                       }
                     </td>
-                    <td>
+                    <td data-label="Acciones">
                       <a
                         data-toggle="tooltip"
                         data-original-title="Editar"
+                        aria-label="Editar"
                         class="btn bg-info"
                         (click)="seleccionarEvento(evento)"
                       >
@@ -169,6 +170,7 @@
                       <a
                         data-toggle="tooltip"
                         [attr.data-original-title]="evento.estado ? 'Desactivar' : 'Activar'"
+                        [attr.aria-label]="evento.estado ? 'Desactivar' : 'Activar'"
                         [class]="evento.estado ? 'btn bg-warning ml-1' : 'btn bg-success ml-1'"
                         (click)="cambiarEstado(evento)"
                       >
@@ -177,6 +179,7 @@
                       <a
                         data-toggle="tooltip"
                         data-original-title="Eliminar"
+                        aria-label="Eliminar"
                         class="btn bg-danger ml-1"
                         (click)="eliminarEvento(evento)"
                       >

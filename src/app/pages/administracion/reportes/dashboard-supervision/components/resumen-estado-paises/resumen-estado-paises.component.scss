@@ -19,6 +19,7 @@ $favorable-borde: #9fd8b5;
 }
 
 .nombre-pais {
+  overflow-wrap: anywhere;
   font-size: 0.95rem;
   font-weight: 600;
   color: #1f2937;
@@ -93,6 +94,10 @@ $favorable-borde: #9fd8b5;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  max-width: 100%;
+  min-height: 2rem;
+  text-align: left;
+  overflow-wrap: anywhere;
   padding: 0.2rem 0.6rem;
   border: 1px solid $atencion-borde;
   border-radius: 999px;
@@ -121,7 +126,23 @@ $favorable-borde: #9fd8b5;
 }
 
 @media (max-width: 576px) {
-  .datos dd {
-    font-size: 1.1rem;
+  .tarjeta-pais {
+    padding: 0.75rem;
+  }
+
+  .datos {
+    gap: 0.35rem;
+
+    dt {
+      overflow-wrap: anywhere;
+    }
+
+    dd {
+      font-size: 1.1rem;
+    }
+  }
+
+  .btn-numero {
+    min-height: 2.25rem;
   }
 }

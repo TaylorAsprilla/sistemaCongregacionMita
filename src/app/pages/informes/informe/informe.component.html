@@ -50,9 +50,14 @@
         </div>
       }
       @if (hayInformeAbierto) {
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2 acciones-informe">
           @if (ambitoSeleccionado) {
-            <button class="btn btn-outline-danger" type="button" (click)="cerrarInforme()" [disabled]="cargando || cerrando">
+            <button
+              class="btn btn-outline-danger"
+              type="button"
+              (click)="cerrarInforme()"
+              [disabled]="cargando || cerrando"
+            >
               <i class="fa fa-lock" aria-hidden="true"></i> Cerrar informe
             </button>
           }

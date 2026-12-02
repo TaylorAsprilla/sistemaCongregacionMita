@@ -1,3 +1,4 @@
+@use '../editor-seccion';
 // Estilos personalizados para el componente tipo-actividad-economica
 .card {
   margin-bottom: 1rem;
@@ -37,4 +38,13 @@
 
 .rounded {
   border-radius: 0.25rem;
+}
+
+.item-catalogo {
+  min-width: 0;
+
+  &__texto {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 }

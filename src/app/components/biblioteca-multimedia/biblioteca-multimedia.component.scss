@@ -1,0 +1,30 @@
+:host {
+  display: block;
+  max-width: 100%;
+}
+
+h2,
+h3 {
+  overflow-wrap: anywhere;
+}
+
+// Reproductores fluidos: 100 % del ancho con relación 16:9, sin anchos fijos
+youtube-player,
+::ng-deep youtube-player iframe {
+  display: block;
+  width: 100% !important;
+  max-width: 100%;
+  height: auto !important;
+  aspect-ratio: 16 / 9;
+}
+
+.ratio iframe {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 576px) {
+  .card-body {
+    padding: 0.5rem;
+  }
+}

@@ -15,7 +15,7 @@
 </div>
 
 <ng-template #barra let-p>
-  <div class="d-flex justify-content-between align-items-baseline gap-2 mb-1">
+  <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-1 gap-sm-2 mb-1 cabecera-barra">
     <span class="pais">{{ p.pais }}</span>
     <span class="resumen">
       <strong>{{ p.porcentajeConInforme === null ? '—' : (p.porcentajeConInforme | number: '1.0-1') + ' %' }}</strong>

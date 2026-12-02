@@ -84,14 +84,16 @@
 }
 
 .conciliacion-informe-titulo {
+  min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: 1.05rem;
   font-weight: 600;
 }
 
 .conciliacion-datos {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: 0.5rem 1rem;
   margin-bottom: 0.75rem;
 
@@ -134,8 +136,10 @@
 
 .conciliacion-sugerencia-datos {
   display: flex;
+  flex: 1 1 14rem;
   flex-direction: column;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .conciliacion-motivo {
@@ -173,7 +177,7 @@
 
 .conciliacion-selectores {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   gap: 0.5rem 1rem;
 }
 
@@ -201,5 +205,38 @@
 
   .conciliacion-sugerencia .btn {
     width: 100%;
+  }
+
+  .conciliacion {
+    .card-header,
+    .card-body {
+      padding-left: 0.85rem;
+      padding-right: 0.85rem;
+    }
+  }
+
+  .conciliacion-informe {
+    padding: 0.75rem;
+  }
+
+  /* Selectores en cascada y acciones apilados, con área táctil de 40 px. */
+  .conciliacion-selectores {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .conciliacion-selectores .form-select {
+    min-height: 40px;
+  }
+
+  .conciliacion-acciones .btn,
+  .conciliacion-paginacion .btn {
+    flex: 1 1 100%;
+    min-height: 40px;
+  }
+
+  .conciliacion-paginacion .conciliacion-pagina {
+    order: -1;
+    flex: 1 1 100%;
+    text-align: center;
   }
 }

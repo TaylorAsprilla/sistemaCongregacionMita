@@ -5,13 +5,14 @@
     blue: color == 'blue',
 
     'mini-sidebar': showMinisidebar,
+    'menu-superpuesto-abierto': menuSuperpuestoAbierto,
     'dark-theme': showDarktheme,
     'rtl-theme': showRtl
   }"
 >
-  <app-header class="w-100" (toggleSidebar)="toggleSidebar()"></app-header>
+  <app-header class="w-100" [menuLateralAbierto]="!showMinisidebar" (toggleSidebar)="toggleSidebar()"></app-header>
 
-  <aside class="left-sidebar">
+  <aside id="menu-lateral" class="left-sidebar" #menuLateral>
     <!-- Sidebar scroll-->
     <div class="scroll-sidebar">
       <app-sidebar></app-sidebar>
@@ -19,7 +20,12 @@
     <!-- End Sidebar scroll-->
   </aside>
 
-  <div class="page-wrapper">
+  <!-- Celular y tablet: fondo que cierra el menú lateral al tocar fuera de él. -->
+  @if (menuSuperpuestoAbierto) {
+    <div class="menu-lateral-fondo" aria-hidden="true" (click)="cerrarMenuLateral()"></div>
+  }
+
+  <div class="page-wrapper" [attr.inert]="menuSuperpuestoAbierto ? '' : null">
     <app-bredcrumbs></app-bredcrumbs>
 
     <div class="container-fluid">

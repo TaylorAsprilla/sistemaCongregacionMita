@@ -20,7 +20,7 @@
       </div>
       <div class="card-body">
         <div class="table-responsive">
-          <table class="table table-bordered table-striped mx-auto">
+          <table class="table tabla-tarjetas table-bordered table-striped mx-auto">
             <thead>
               <tr>
                 <th>Item</th>
@@ -35,25 +35,26 @@
             <tbody>
               @for (linkEvento of linkEventos; track linkEvento; let i = $index) {
                 <tr>
-                  <td>{{ i + 1 }}</td>
-                  <td class="text-capitalize">
+                  <td data-label="Item">{{ i + 1 }}</td>
+                  <td data-label="Título" class="text-capitalize">
                     {{ linkEvento.titulo }}
                   </td>
-                  <td>{{ linkEvento.link }}</td>
-                  <td>
+                  <td data-label="Link">{{ linkEvento.link }}</td>
+                  <td data-label="Fecha">
                     {{ linkEvento.fecha }}
                   </td>
-                  <td>
+                  <td data-label="Tipo de Evento">
                     {{ buscarTipoDeEvento(linkEvento.tipoEvento_id) }}
                   </td>
-                  <td class="text-capitalize">
+                  <td data-label="Plataforma" class="text-capitalize">
                     {{ linkEvento.plataforma }}
                   </td>
-                  <td>
+                  <td data-label="Acciones">
                     @if (!linkEvento.eventoEnBiblioteca) {
                       <a
                         data-toggle="tooltip"
                         data-original-title="Agregar a Biblioteca"
+                        aria-label="Agregar a Biblioteca"
                         class="btn bg-success"
                         (click)="agregarABiblioteca(linkEvento)"
                         ><i class="fas fa-plus ml-1"></i
@@ -63,6 +64,7 @@
                       <a
                         data-toggle="tooltip"
                         data-original-title="Eliminar de la Biblioteca"
+                        aria-label="Eliminar de la Biblioteca"
                         class="btn bg-secondary"
                         (click)="eliminarDeLaBiblioteca(linkEvento)"
                         ><i class="fa-solid fa-minus"></i
@@ -72,6 +74,7 @@
                       <a
                         data-toggle="tooltip"
                         data-original-title="Editar"
+                        aria-label="Editar"
                         class="btn bg-info"
                         (click)="actualizarEvento(linkEvento.id)"
                         ><i class="fas fa-pencil-alt ml-1"></i
@@ -81,6 +84,7 @@
                       <a
                         data-toggle="tooltip"
                         data-original-title="Borrar"
+                        aria-label="Borrar"
                         class="btn bg-danger ml-1"
                         (click)="borrarEvento(linkEvento)"
                         ><i class="fas fa-trash-alt"></i
@@ -90,6 +94,7 @@
                       <a
                         data-toggle="tooltip"
                         data-original-title="Activar"
+                        aria-label="Activar"
                         class="btn bg-secondary ml-1"
                         (click)="activarEvento(linkEvento)"
                         ><i class="fas fa-check-square"></i

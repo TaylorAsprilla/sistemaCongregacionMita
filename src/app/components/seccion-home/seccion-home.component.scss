@@ -1,7 +1,18 @@
 @use '../../../assets/scss/variable.scss' as *;
 
 a {
+  display: block;
   text-decoration: none;
+  border-radius: 0.25rem;
+
+  &:focus-visible {
+    outline: 2px solid #1976d2;
+    outline-offset: 4px;
+  }
+}
+
+h5 {
+  overflow-wrap: anywhere;
 }
 
 .small-box {

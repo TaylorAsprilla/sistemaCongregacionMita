@@ -1,15 +1,26 @@
-.main-container {
-  margin-top: 60px;
-  margin-left: 235px;
-  padding: 15px;
-  -ms-overflow-x: hidden;
-  overflow-x: hidden;
-  overflow-y: scroll;
-  position: relative;
-  overflow: hidden;
+/*
+ * Fondo del menú lateral superpuesto (celular y tablet). Queda por debajo del menú (z-index 20 del tema)
+ * y de la cabecera (50), así el botón de menú sigue disponible para cerrarlo.
+ */
+.menu-lateral-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  background: rgba(15, 23, 42, 0.45);
+  animation: menu-lateral-fondo-entrada 0.2s ease-out;
 }
-@media screen and (max-width: 992px) {
-  .main-container {
-    margin-left: 0px !important;
+
+@keyframes menu-lateral-fondo-entrada {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-lateral-fondo {
+    animation: none;
   }
 }

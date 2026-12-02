@@ -58,3 +58,48 @@
   animation: pulse 2s infinite;
   border: 2px solid white;
 }
+
+// Reproductor: siempre al 100 % del ancho disponible con relación 16:9
+.ratio.ratio-16x9 {
+  width: 100%;
+  max-width: 100%;
+
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+}
+
+h3 {
+  overflow-wrap: anywhere;
+}
+
+small {
+  overflow-wrap: anywhere;
+}
+
+// El tema global pinta de blanco los i.fas: se fija el color sobre el aviso claro
+.alert-info i.fas {
+  color: #055160;
+}
+
+@media (max-width: 576px) {
+  .card-body {
+    padding: 0.75rem;
+  }
+
+  h3 {
+    font-size: 1.15rem;
+  }
+
+  .sesion-activa {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+
+    span.fs-5 {
+      font-size: 1rem !important;
+    }
+  }
+}

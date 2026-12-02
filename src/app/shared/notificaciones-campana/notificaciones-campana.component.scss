@@ -7,11 +7,25 @@
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
   padding-inline: 0.9rem;
+  border-radius: 0.4rem;
 
   &::after {
     display: none; // sin flecha del dropdown
   }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+  }
+}
+
+/* El tema pinta de blanco los iconos `fa-solid`: dentro del panel (fondo claro) heredan el color del texto. */
+.panel-notificaciones i.fa-solid {
+  color: inherit;
 }
 
 .campana-icono {
@@ -170,15 +184,52 @@
   }
 }
 
-/* Móvil: el panel ocupa el ancho disponible y se ancla al borde de la pantalla. */
-@media (max-width: 576px) {
+/*
+ * Celular: el panel ocupa casi todo el ancho, se ancla bajo la cabecera y nunca supera el alto de la pantalla;
+ * la lista se desplaza por dentro y encabezado, pestañas y pie quedan siempre visibles.
+ */
+@media (max-width: 767px) {
+  .campana-boton {
+    padding-inline: 0.5rem;
+  }
+
+  .panel-notificaciones.show {
+    display: flex;
+  }
+
   .panel-notificaciones {
     position: fixed !important;
-    top: 60px !important;
-    left: 8px !important;
-    right: 8px !important;
+    inset: 60px 8px auto 8px !important;
     width: auto;
     max-width: none;
+    max-height: calc(100vh - 76px);
+    max-height: calc(100dvh - 76px);
+    margin: 0 !important;
+    flex-direction: column;
     transform: none !important;
+  }
+
+  .panel__encabezado {
+    flex-wrap: wrap;
+  }
+
+  .panel__marcar-todas,
+  .panel__pestanas button {
+    min-height: 40px;
+  }
+
+  .panel__pestanas {
+    flex-wrap: wrap;
+  }
+
+  .panel__lista {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overscroll-behavior: contain;
+  }
+
+  .panel__ver-todas {
+    min-height: 44px;
   }
 }

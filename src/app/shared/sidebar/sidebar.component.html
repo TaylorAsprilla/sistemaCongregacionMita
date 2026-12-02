@@ -37,7 +37,10 @@
       <div>
         <a
           (click)="logout()"
+          (keydown.enter)="logout()"
           class="pointer"
+          role="button"
+          tabindex="0"
           data-toggle="tooltip"
           [attr.title]="'comun.usuario.cerrar-sesion' | transloco"
         >
@@ -68,7 +71,12 @@
                 [routerLink]="sidebarnavItem.path === '' ? null : [sidebarnavItem.path]"
                 [ngClass]="sidebarnavItem.submenu.length === 0 ? '' : [sidebarnavItem.class]"
                 class="pointer"
+                [attr.tabindex]="sidebarnavItem.path === '' ? 0 : null"
+                [attr.role]="sidebarnavItem.path === '' ? 'button' : null"
+                [attr.aria-expanded]="sidebarnavItem.submenu.length > 0 ? showMenu === sidebarnavItem.id : null"
                 (click)="addExpandClass(sidebarnavItem.id)"
+                (keydown.enter)="sidebarnavItem.path === '' && activarConTeclado($event, sidebarnavItem.id)"
+                (keydown.space)="sidebarnavItem.path === '' && activarConTeclado($event, sidebarnavItem.id)"
               >
                 <i [ngClass]="[sidebarnavItem.icon]"></i>
                 <!-- Nombre -->
@@ -100,7 +108,18 @@
                             [routerLinkActive]="sidebarnavSubItem.submenu.length > 0 ? '' : 'router-link-active'"
                             [ngClass]="[sidebarnavSubItem.class]"
                             class="pointer"
+                            [attr.tabindex]="sidebarnavSubItem.submenu.length > 0 ? 0 : null"
+                            [attr.role]="sidebarnavSubItem.submenu.length > 0 ? 'button' : null"
+                            [attr.aria-expanded]="
+                              sidebarnavSubItem.submenu.length > 0 ? showSubMenu === sidebarnavSubItem.id : null
+                            "
                             (click)="addActiveClass(sidebarnavSubItem.id)"
+                            (keydown.enter)="
+                              sidebarnavSubItem.submenu.length > 0 && activarConTeclado($event, sidebarnavSubItem.id, true)
+                            "
+                            (keydown.space)="
+                              sidebarnavSubItem.submenu.length > 0 && activarConTeclado($event, sidebarnavSubItem.id, true)
+                            "
                           >
                             <i [ngClass]="[sidebarnavSubItem.icon]"></i>
                             {{ sidebarnavSubItem.title | transloco }}

@@ -43,3 +43,23 @@
   color: #263238;
 }
 
+/* El tema global pinta de blanco i.fas: el icono del estado toma el color del texto del badge. */
+.badge i {
+  color: inherit;
+}
+
+.nombre-unidad {
+  overflow-wrap: anywhere;
+}
+
+.tarjeta-unidad .btn {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+@media (max-width: 575.98px) {
+  .btn-group-sm > .btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

@@ -110,12 +110,43 @@ When click on sidebar toggler and also for tablet
   }
 }
 
+/*
+ * Celular: el menú lateral es un panel deslizable. Cerrado (`mini-sidebar`) sale de la pantalla y queda
+ * oculto (`visibility`), así no recibe el foco con el tabulador; abierto se superpone al contenido.
+ */
 @media (max-width: 767px) {
+  .left-sidebar {
+    transform: translateX(0);
+    transition:
+      transform 0.25s ease,
+      visibility 0s linear 0s;
+  }
   .mini-sidebar {
     .left-sidebar,
     .sidebar-footer {
-      left: -240px;
+      transform: translateX(-100%);
+      visibility: hidden;
+      transition:
+        transform 0.25s ease,
+        visibility 0s linear 0.25s;
     }
+  }
+}
+
+/*
+ * Tablet: el menú colapsado (70 px) reserva su hueco; al abrirlo se superpone al contenido
+ * (con fondo oscuro) en lugar de desplazarlo, así la página no salta.
+ */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .page-wrapper {
+    margin-left: 70px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .left-sidebar,
+  .mini-sidebar .left-sidebar {
+    transition: none;
   }
 }
 

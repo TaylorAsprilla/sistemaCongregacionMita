@@ -15,11 +15,13 @@
   strong {
     display: block;
     margin-bottom: 0.25rem;
+    overflow-wrap: anywhere;
   }
 
   p {
     margin: 0;
     word-break: break-word;
+    overflow-wrap: anywhere;
   }
 
   &:last-child {

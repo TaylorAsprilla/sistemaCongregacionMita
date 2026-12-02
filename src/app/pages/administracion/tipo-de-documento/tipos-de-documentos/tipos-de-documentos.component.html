@@ -23,7 +23,7 @@
       </div>
       <div class="card-body">
         <div class="table-responsive">
-          <table class="table table-bordered table-striped mx-auto">
+          <table class="table tabla-tarjetas table-bordered table-striped mx-auto">
             <thead>
               <tr>
                 <th>Item</th>
@@ -36,10 +36,10 @@
             <tbody>
               @for (tipoDeDocumento of tipoDeDocumentos; track tipoDeDocumento; let i = $index) {
                 <tr>
-                  <td>{{ i + 1 }}</td>
-                  <td>{{ tipoDeDocumento.documento }}</td>
-                  <td>{{ buscarPais(tipoDeDocumento.pais_id) }}</td>
-                  <td>
+                  <td data-label="Item">{{ i + 1 }}</td>
+                  <td data-label="Documento">{{ tipoDeDocumento.documento }}</td>
+                  <td data-label="País">{{ buscarPais(tipoDeDocumento.pais_id) }}</td>
+                  <td data-label="Estado">
                     @if (tipoDeDocumento.estado) {
                       <span class="badge badge-primary">Activo</span>
                     }
@@ -47,11 +47,12 @@
                       <span class="badge badge-danger">Deshabilitado</span>
                     }
                   </td>
-                  <td>
+                  <td data-label="Acciones">
                     @if (!!tipoDeDocumento.estado) {
                       <a
                         data-toggle="tooltip"
                         data-original-title="Editar"
+                        aria-label="Editar"
                         class="btn bg-info"
                         (click)="actualizarTipoDocumento(tipoDeDocumento.id)"
                         ><i class="fas fa-pencil-alt ml-1"></i
@@ -61,6 +62,7 @@
                       <a
                         data-toggle="tooltip"
                         data-original-title="Borrar"
+                        aria-label="Borrar"
                         class="btn bg-danger ml-1"
                         (click)="borrarTipoDeDocumento(tipoDeDocumento)"
                         ><i class="fas fa-trash-alt"></i
@@ -70,6 +72,7 @@
                       <a
                         data-toggle="tooltip"
                         data-original-title="Activar"
+                        aria-label="Activar"
                         class="btn bg-secondary ml-1"
                         (click)="activarTipoDeDocumento(tipoDeDocumento)"
                         ><i class="fas fa-check-square"></i

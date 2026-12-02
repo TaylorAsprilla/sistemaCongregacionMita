@@ -78,8 +78,6 @@ Description: Estilos para la vista de informes del supervisor por país
 }
 
 .tabla-pendientes {
-  min-width: 560px;
-
   th:nth-child(1) { width: 35%; }
   th:nth-child(2) { width: 45%; }
   th:nth-child(3) { width: 20%; }
@@ -531,13 +529,116 @@ Description: Estilos para la vista de informes del supervisor por país
   .card-lista-informes .card-body {
     padding: 0.9rem;
   }
+}
 
-  .tabla-informes {
-    min-width: 680px;
+// ============================================
+// TABLAS APILADAS (celular)
+// ============================================
+// Por debajo de 768 px cada fila se muestra como una tarjeta con la etiqueta de la columna
+// (`data-label`). Los botones de ordenar de la cabecera se conservan como una barra que hace
+// `flex-wrap`, de modo que la página nunca necesita desplazamiento horizontal.
+@media (max-width: 767.98px) {
+  .card-lista-informes .table-responsive {
+    border: 0;
+    overflow: visible;
   }
 
-  .tabla-pendientes {
-    min-width: 560px;
+  .tabla-apilable {
+    font-size: 1rem;
+
+    thead tr {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.9rem;
+      padding: 0.5rem 0.25rem 0.75rem;
+    }
+
+    thead th {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      white-space: normal;
+    }
+
+    .th-sin-orden {
+      display: none;
+    }
+
+    tbody,
+    tr,
+    td {
+      display: block;
+      width: 100%;
+    }
+
+    tbody tr {
+      margin-bottom: 0.75rem;
+      border: 1px solid #e5eaf0;
+      border-radius: 0.55rem;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    tbody tr td {
+      padding: 0.55rem 0.8rem;
+      border-bottom: 1px solid #eef2f6;
+      text-align: left !important;
+      overflow-wrap: anywhere;
+
+      &:last-child {
+        border-bottom: 0;
+      }
+
+      &::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 0.15rem;
+        color: #64748b;
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+    }
+
+    tbody tr:last-child td {
+      border-bottom-width: 1px;
+    }
+
+    tbody tr:last-child td:last-child {
+      border-bottom-width: 0;
+    }
+
+    .text-nowrap {
+      white-space: normal !important;
+    }
+
+    .btn-group {
+      display: flex;
+    }
+
+    .btn-group .btn,
+    .contacto-pendiente .btn {
+      flex: 1 1 auto;
+      min-height: 40px;
+      white-space: normal;
+    }
+
+    .contacto-pendiente .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      width: 100%;
+    }
+  }
+
+  /* En pendientes la Congregación (celda con rowspan) encabeza la tarjeta del primer responsable. */
+  .tabla-pendientes td[rowspan] {
+    border-right: 0;
+  }
+
+  .tabla-pendientes thead {
+    display: none;
   }
 }
 

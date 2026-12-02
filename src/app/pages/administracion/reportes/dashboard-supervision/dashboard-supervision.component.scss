@@ -469,6 +469,99 @@ $azul: #1976d2;
 
   .conteo {
     min-width: 2.75rem;
+    min-height: 2.25rem;
     font-weight: 600;
+  }
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+.min-w-0 {
+  min-width: 0;
+}
+
+.supervision {
+  min-width: 0;
+
+  .seccion-titulo,
+  .nota-neutral,
+  .subtitulo-periodo {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Tarjetas de cobertura: 4 columnas en escritorio, 2 en tablet y 1 en celular. */
+.rejilla-cobertura {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.celda-cobertura {
+  min-width: 0;
+}
+
+.tarjeta-cobertura > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 991.98px) {
+  .rejilla-cobertura {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .rejilla-cobertura {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tarjeta-cobertura.estado-rapido {
+    min-height: 0;
+  }
+
+  /* Exportar: botones a todo el ancho con área táctil de 40 px. */
+  .acciones-exportar {
+    width: 100%;
+
+    .btn {
+      flex: 1 1 0;
+      min-height: 40px;
+    }
+  }
+
+  /* Pestañas: se reparten el ancho y su texto puede partirse en dos líneas. */
+  .pestanas-supervision {
+    flex-wrap: nowrap;
+
+    .nav-link {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0.5rem;
+      font-size: 0.85rem;
+      white-space: normal;
+    }
+  }
+
+  .filtros-rapidos {
+    summary {
+      flex-wrap: wrap;
+    }
+
+    .filtros-resumen-accion {
+      width: 100%;
+      min-height: 40px;
+      margin-left: 0;
+    }
+  }
+
+  .tabla-variacion th {
+    white-space: normal;
+  }
+
+  .tarjeta .card-body {
+    padding: 0.85rem;
   }
 }

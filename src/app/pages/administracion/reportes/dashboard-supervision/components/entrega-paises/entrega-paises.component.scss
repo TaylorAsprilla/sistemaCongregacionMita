@@ -38,8 +38,10 @@
 }
 
 .pais {
+  min-width: 0;
   font-weight: 500;
   color: #263238;
+  overflow-wrap: anywhere;
 }
 
 .resumen {
@@ -73,6 +75,10 @@
 @media (max-width: 576px) {
   .resumen {
     white-space: normal;
-    text-align: right;
+    text-align: left;
+  }
+
+  .lista {
+    max-height: 420px;
   }
 }

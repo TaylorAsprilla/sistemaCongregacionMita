@@ -1,11 +1,15 @@
 <div class="container-fluid py-4">
   <!-- Barra de acciones -->
-  <div class="d-flex justify-content-between align-items-center mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 acciones-ver-informe">
     <button class="btn btn-secondary" (click)="volverAlInforme()">
-      <i class="fa fa-arrow-left"></i> Volver al Informe
+      <i class="fa fa-arrow-left" aria-hidden="true"></i> Volver al Informe
     </button>
-    <button class="btn btn-primary" (click)="descargarPDF()" [disabled]="descargandoPDF || cargando || !informeCargado">
-      <i class="fa" [ngClass]="descargandoPDF ? 'fa-spinner fa-spin' : 'fa-download'"></i>
+    <button
+      class="btn btn-primary"
+      (click)="descargarPDF()"
+      [disabled]="descargandoPDF || cargando || !informeCargado"
+    >
+      <i class="fa" [ngClass]="descargandoPDF ? 'fa-spinner fa-spin' : 'fa-download'" aria-hidden="true"></i>
       {{ descargandoPDF ? 'Generando PDF...' : 'Descargar PDF' }}
     </button>
   </div>

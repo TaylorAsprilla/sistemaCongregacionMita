@@ -52,3 +52,19 @@
     }
   }
 }
+
+@media (max-width: 575.98px) {
+  .sesiones-activas-page {
+    padding: 0.5rem 0;
+
+    .page-header {
+      padding: 1rem;
+      margin-bottom: 1rem;
+
+      .page-title {
+        font-size: 1.25rem;
+        overflow-wrap: anywhere;
+      }
+    }
+  }
+}

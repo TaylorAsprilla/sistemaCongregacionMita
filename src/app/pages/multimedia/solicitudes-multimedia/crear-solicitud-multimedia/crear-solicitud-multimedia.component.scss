@@ -199,3 +199,99 @@ input.form-check-input {
   font-size: 1.2em;
   text-align: center;
 }
+
+// ---------------------------------------------------------------------------
+// Responsive
+// ---------------------------------------------------------------------------
+:host {
+  display: block;
+  max-width: 100%;
+}
+
+label,
+.alert,
+.info {
+  overflow-wrap: anywhere;
+}
+
+// Autocompletado de Material y selector de teléfono al 100 % del ancho de su columna
+#msform input[matAutocomplete],
+#msform input[ng-reflect-mat-autocomplete],
+:host ::ng-deep ngx-intl-tel-input,
+:host ::ng-deep .iti {
+  width: 100%;
+  max-width: 100%;
+}
+
+// La lista de países del teléfono no debe ser más ancha que la pantalla
+:host ::ng-deep .iti__country-list {
+  max-width: min(360px, calc(100vw - 32px));
+  white-space: normal;
+}
+
+// Pie del formulario: datos del creador y botón «Crear Solicitud»
+#msform {
+  display: flow-root;
+}
+
+@media (max-width: 991.98px) {
+  .crearSolicitud {
+    padding: 1rem 2%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .crearSolicitud {
+    padding: 0.5rem 0;
+  }
+
+  .card-body.p-4 {
+    padding: 0.75rem !important;
+  }
+
+  #msform {
+    margin-top: 1rem;
+  }
+
+  // Evita el zoom automático de iOS al enfocar campos
+  #msform input,
+  #msform select,
+  #msform textarea {
+    font-size: 16px;
+    padding: 12px;
+  }
+
+  #msform textarea {
+    min-height: 10rem;
+  }
+
+  // Casilla de términos: sin el relleno lateral de 3 rem
+  .form-check.form-check-inline.px-5 {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-right: 0;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+
+    .form-check-input {
+      float: none;
+      flex-shrink: 0;
+      margin: 0.25rem 0 0;
+    }
+
+    .form-check-label {
+      margin-left: 0 !important;
+    }
+  }
+
+  .float-start,
+  .float-end {
+    float: none !important;
+  }
+
+  button[type='submit'].float-end {
+    width: 100%;
+    min-height: 44px;
+  }
+}
