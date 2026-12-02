@@ -12,7 +12,7 @@ import { escaparHtml } from 'src/app/core/utils/escapar-html';
 @Component({
   selector: 'app-ministerios',
   templateUrl: './ministerios.component.html',
-  styleUrls: ['./ministerios.component.css'],
+  styleUrls: ['./ministerios.component.css', '../../_listado-responsive.scss'],
   standalone: true,
   imports: [CargandoInformacionComponent],
 })

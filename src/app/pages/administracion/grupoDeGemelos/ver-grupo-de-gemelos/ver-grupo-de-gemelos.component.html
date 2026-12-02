@@ -7,6 +7,7 @@
     <div class="d-flex align-items-center">
       <button
         class="btn btn-primary mx-1 d-flex align-items-center"
+        aria-label="Grupo Nuevo"
         (click)="emitirCrearGemelos()"
         [ngClass]="{ 'd-md-inline-block': true, 'd-sm-none': true }"
       >
@@ -18,6 +19,7 @@
         class="btn mx-1 d-flex align-items-center"
         [ngClass]="{ 'btn-secondary': isFiltrosVisibles, 'btn-outline-secondary': !isFiltrosVisibles }"
         (click)="esconderFiltros()"
+        [attr.aria-label]="isFiltrosVisibles ? 'Ocultar Filtros' : 'Ver Filtros'"
       >
         <i class="fa fa-filter"></i>
         <span class="d-none d-md-inline-block ms-2">
@@ -32,19 +34,19 @@
     @if (grupos.length > 0) {
     <div class="card-body">
       <div class="row align-items-end">
-        <div class="col-md-2">
+        <div class="col-12 col-md-4 col-lg-3">
           <div class="form-group">
             <label for="edadMinima">Fecha de Nacimiento</label>
             <input type="date" class="form-control" [(ngModel)]="selectedDate" (ngModelChange)="onDateChange($event)" />
           </div>
         </div>
 
-        <div class="col-md-6 d-flex align-items-end">
-          <div class="form-group d-flex align-items-end" style="gap: 0.5rem">
+        <div class="col-12 col-md-8 col-lg-6 d-flex align-items-end">
+          <div class="form-group d-flex flex-wrap align-items-end busqueda-gemelos" style="gap: 0.5rem">
             <input
               type="search"
               class="form-control"
-              style="width: 300px"
+              aria-label="Buscar"
               [(ngModel)]="filterText"
               placeholder="Buscar..."
               name="filtro"
@@ -90,6 +92,7 @@
                   [routerLink]="['/sistema/usuarios', usuario.id]"
                   class="text-decoration-none text-primary-emphasis"
                   title="Ver usuario"
+                  aria-label="Ver usuario"
                 >
                   <i class="fa fa-eye"></i>
                 </a>

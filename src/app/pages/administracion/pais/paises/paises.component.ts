@@ -24,7 +24,7 @@ import { escaparHtml } from 'src/app/core/utils/escapar-html';
 @Component({
   selector: 'app-paises',
   templateUrl: './paises.component.html',
-  styleUrls: ['./paises.component.css'],
+  styleUrls: ['./paises.component.css', '../../_listado-responsive.scss'],
   standalone: true,
   imports: [AvatarUsuarioComponent, CargandoInformacionComponent, FilterByNombrePipePipe, CommonModule, FormsModule],
 })

@@ -8,7 +8,7 @@
       </div>
     </div>
     <div class="row g-3 align-items-end">
-      <div class="col-6 col-lg-2">
+      <div class="col-12 col-sm-6 col-lg-2">
         <label class="form-label" for="filtroAgrupacion">Agrupación</label>
         <select id="filtroAgrupacion" class="form-select" name="agrupacion" [ngModel]="agrupacion()"
           (ngModelChange)="cambiarAgrupacion($event)">
@@ -18,7 +18,7 @@
         </select>
       </div>
 
-      <div class="col-6 col-lg-2">
+      <div class="col-12 col-sm-6 col-lg-2">
         <label class="form-label" for="filtroAnio">Año</label>
         <select id="filtroAnio" class="form-select" name="anio" [ngModel]="anio()" (ngModelChange)="anio.set($event)">
           @for (a of disponibles().anios; track a) {
@@ -28,7 +28,7 @@
       </div>
 
       @if (agrupacion() === 'TRIMESTRE') {
-        <div class="col-6 col-lg-2">
+        <div class="col-12 col-sm-6 col-lg-2">
           <label class="form-label" for="filtroTrimestre">Trimestre</label>
           <select id="filtroTrimestre" class="form-select" name="trimestre" [ngModel]="trimestre()"
             (ngModelChange)="trimestre.set($event)">
@@ -38,7 +38,7 @@
           </select>
         </div>
       } @else if (agrupacion() === 'SEMESTRE') {
-        <div class="col-6 col-lg-2">
+        <div class="col-12 col-sm-6 col-lg-2">
           <label class="form-label" for="filtroSemestre">Semestre</label>
           <select id="filtroSemestre" class="form-select" name="semestre" [ngModel]="semestre()"
             (ngModelChange)="cambiarSemestre($event)">

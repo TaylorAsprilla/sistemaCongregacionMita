@@ -13,7 +13,11 @@
       <!-- empiezan botones -->
       <div class="d-flex flex-wrap align-items-center gap-2">
         <!-- Botón Crear Congregación -->
-        <a class="btn btn-primary d-flex align-items-center" (click)="crearCongregacion()">
+        <a
+          class="btn btn-primary d-flex align-items-center"
+          aria-label="Crear Congregación"
+          (click)="crearCongregacion()"
+        >
           <i class="fas fa-plus"></i>
           <span class="d-none d-md-inline-block ms-2">Crear Congregación</span>
         </a>
@@ -23,6 +27,7 @@
           class="btn d-flex align-items-center"
           [ngClass]="{ 'btn-secondary': isFiltrosVisibles, 'btn-outline-secondary': !isFiltrosVisibles }"
           (click)="esconderFiltros()"
+          [attr.aria-label]="isFiltrosVisibles ? 'Ocultar Filtros' : 'Ver Filtros'"
         >
           <i class="fa fa-filter"></i>
           <span class="d-none d-md-inline-block ms-2">
@@ -35,6 +40,7 @@
           class="btn btn-outline-primary d-flex align-items-center"
           (click)="exportarDatosFiltrados()"
           title="Exportar a Excel"
+          aria-label="Exportar a Excel"
         >
           <i class="fa fa-download" aria-hidden="true"></i>
           <span class="d-none d-md-inline-block ms-2">Exportar</span>
@@ -98,7 +104,7 @@
       }
 
       <div class="table-responsive">
-        <table class="table table-bordered table-striped mx-auto">
+        <table class="table tabla-tarjetas table-bordered table-striped mx-auto">
           <thead>
             <tr>
               <th>Item</th>
@@ -115,10 +121,10 @@
             @for ( congregacion of congregacionesFiltradas | filterByNombrePipe : 'congregacion' : filtroNombre; track
             congregacion; let i = $index) {
             <tr>
-              <td>{{ i + 1 }}</td>
-              <td>{{ congregacion.congregacion }}</td>
+              <td data-label="Item">{{ i + 1 }}</td>
+              <td data-label="Nombre">{{ congregacion.congregacion }}</td>
 
-              <td>
+              <td data-label="Obrero Encargado">
                 <div class="d-flex align-items-center gap-2">
                   @if (congregacion.idObreroEncargado) {
                     <app-avatar-usuario [usuarioId]="congregacion.idObreroEncargado" [nombre]="buscarObrero(congregacion.idObreroEncargado)" [tamano]="32" />
@@ -129,7 +135,7 @@
                   </span>
                 </div>
               </td>
-              <td>
+              <td data-label="Obrero Auxiliar">
                 <div class="d-flex align-items-center gap-2">
                   @if (congregacion?.idObreroEncargadoDos) {
                     <app-avatar-usuario [usuarioId]="congregacion?.idObreroEncargadoDos" [nombre]="buscarObrero(congregacion?.idObreroEncargadoDos)" [tamano]="32" />
@@ -140,20 +146,21 @@
                   </span>
                 </div>
               </td>
-              <td>{{ buscarPais(congregacion.pais_id) }}</td>
-              <td>{{ congregacion.email }}</td>
-              <td>
+              <td data-label="País">{{ buscarPais(congregacion.pais_id) }}</td>
+              <td data-label="Email">{{ congregacion.email }}</td>
+              <td data-label="Estado">
                 @if (congregacion.estado) {
                 <span class="badge badge-primary">Activo</span>
                 } @if (!congregacion.estado) {
                 <span class="badge badge-danger">Deshabilitado</span>
                 }
               </td>
-              <td>
+              <td data-label="Acciones">
                 @if (!!congregacion.estado) {
                 <a
                   data-toggle="tooltip"
                   data-original-title="Editar"
+                  aria-label="Editar"
                   class="btn bg-primary mx-1"
                   (click)="actualizarCongregacion(congregacion.id)"
                   ><i class="fas fa-pencil-alt"></i
@@ -162,6 +169,7 @@
                 <a
                   data-toggle="tooltip"
                   data-original-title="Crear Acceso"
+                  aria-label="Crear Acceso"
                   class="btn bg-info mx-1"
                   (click)="crearCredenciales(congregacion.congregacion, congregacion.email)"
                   ><i class="fa-solid fa fa-key"></i
@@ -170,6 +178,7 @@
                 <a
                   data-toggle="tooltip"
                   data-original-title="Borrar"
+                  aria-label="Borrar"
                   class="btn bg-danger mx-1"
                   (click)="borrarCongregacion(congregacion)"
                   ><i class="fas fa-trash-alt"></i
@@ -178,6 +187,7 @@
                 <a
                   data-toggle="tooltip"
                   data-original-title="Activar"
+                  aria-label="Activar"
                   class="btn bg-secondary mx-1"
                   (click)="activarCongregacion(congregacion)"
                   ><i class="fas fa-check-square"></i

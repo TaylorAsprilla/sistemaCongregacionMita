@@ -36,7 +36,13 @@
             [class.is-invalid]="control.get('numero')?.invalid && control.get('numero')?.touched"
           />
           @if (numerosMita.length > 2) {
-          <button type="button" class="btn btn-outline-danger" (click)="eliminarCampo(i)" title="Eliminar número">
+          <button
+            type="button"
+            class="btn btn-outline-danger"
+            (click)="eliminarCampo(i)"
+            title="Eliminar número"
+            aria-label="Eliminar número"
+          >
             <i class="fa fa-user-xmark"></i>
           </button>
           } @if (control.get('numero')?.invalid && control.get('numero')?.touched) {

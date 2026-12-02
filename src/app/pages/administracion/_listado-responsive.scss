@@ -1,0 +1,167 @@
+// Reglas responsive compartidas por los listados CRUD de administración, configuración,
+// multimedia y accesos QR. Se incluye con `@use` desde el SCSS de cada componente, así que
+// respeta el encapsulado de estilos de Angular.
+//
+// - Cabecera de tarjeta (título + botones) que se apila en celular.
+// - Botones de acción de 40 px.
+// - `.tabla-tarjetas`: en celular cada fila se muestra como una tarjeta y cada celda lleva
+//   su encabezado desde `data-label`. En tablet y escritorio la tabla se ve como siempre,
+//   con desplazamiento interno (`.table-responsive`) si no cabe.
+
+$movil-max: 767.98px;
+
+:host {
+  display: block;
+  max-width: 100%;
+}
+
+.card-title,
+.card-header p {
+  overflow-wrap: anywhere;
+}
+
+.card-header {
+  &.d-flex {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  // El tema global pinta de blanco los i.fas: dentro de botones con contorno quedarían invisibles
+  .btn-outline-primary i.fas,
+  .btn-outline-secondary i.fas {
+    color: inherit;
+  }
+}
+
+// Botones de acción en celdas: objetivo táctil de 40 px
+td .btn,
+td a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  margin: 2px;
+
+  i.ml-1 {
+    margin-left: 0 !important;
+  }
+}
+
+td.text-nowrap {
+  @media (max-width: $movil-max) {
+    white-space: normal !important;
+  }
+}
+
+@media (max-width: $movil-max) {
+  // Cabecera: el bloque de título ocupa toda la fila y los botones pasan debajo
+  .card-header {
+    > .col-8,
+    > .row > .col-8 {
+      flex: 0 0 100%;
+      width: 100%;
+      max-width: 100%;
+      padding: 0.75rem 0.75rem 0 !important;
+    }
+
+    > .row > .col {
+      flex: 0 0 100%;
+      width: 100%;
+    }
+
+    .float-end {
+      float: none !important;
+      padding: 0 0.75rem 0.75rem !important;
+
+      .btn {
+        width: 100%;
+        min-height: 44px;
+        justify-content: center;
+      }
+    }
+
+    > .d-flex.gap-2 {
+      padding: 0 0.75rem 0.75rem;
+
+      .btn {
+        min-width: 44px;
+        min-height: 44px;
+        justify-content: center;
+      }
+    }
+  }
+
+  .card-body {
+    padding: 0.75rem;
+
+    .card-body {
+      padding: 0.5rem 0;
+    }
+  }
+
+  // Tabla convertida en tarjetas
+  .table-responsive:has(> .tabla-tarjetas) {
+    overflow-x: visible;
+  }
+
+  table.tabla-tarjetas {
+    border: 0;
+
+    thead,
+    tfoot {
+      display: none;
+    }
+
+    tbody,
+    tr,
+    td {
+      display: block;
+      width: 100%;
+    }
+
+    tr {
+      margin-bottom: 0.75rem;
+      border: 1px solid #dee2e6;
+      border-radius: 0.5rem;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    td {
+      position: relative;
+      min-height: 2.75rem;
+      padding: 0.5rem 0.75rem 0.5rem calc(38% + 1rem);
+      border: 0;
+      border-bottom: 1px solid #eef0f2;
+      text-align: left !important;
+      overflow-wrap: anywhere;
+
+      &:last-child {
+        border-bottom: 0;
+      }
+
+      &::before {
+        content: attr(data-label);
+        position: absolute;
+        top: 0.5rem;
+        left: 0.75rem;
+        width: 38%;
+        font-weight: 600;
+        color: #495057;
+        overflow-wrap: anywhere;
+      }
+
+      // Celdas sin encabezado (mensajes de «sin resultados»)
+      &:not([data-label]),
+      &[colspan] {
+        padding-left: 0.75rem;
+        text-align: center !important;
+
+        &::before {
+          content: none;
+        }
+      }
+    }
+  }
+}

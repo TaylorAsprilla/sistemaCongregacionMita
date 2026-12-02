@@ -1,0 +1,42 @@
+// El iframe del reporte ocupa el ancho de la tarjeta (sin el ancho fijo de sus atributos) y
+// conserva la proporción en escritorio; en celular y tablet usa una altura útil para leerlo.
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.card,
+.card-header,
+.card-body {
+  min-width: 0;
+}
+
+.card-body iframe {
+  display: block;
+  width: 100%;
+  max-width: 1024px;
+  height: auto;
+  margin: 0 auto;
+  border: 0;
+  aspect-ratio: 1024 / 612;
+}
+
+@media (max-width: 991.98px) {
+  .card-body iframe {
+    aspect-ratio: auto;
+    height: 75vh;
+    min-height: 480px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .card-header,
+  .card-body {
+    padding: 0.5rem;
+  }
+
+  .card-body iframe {
+    height: 70vh;
+    min-height: 420px;
+  }
+}

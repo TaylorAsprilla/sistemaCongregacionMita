@@ -40,7 +40,7 @@ import { AvatarUsuarioComponent } from 'src/app/shared/avatar-usuario/avatar-usu
             Buscar obrero o número de informe
             <input #busquedaInput class="form-control" type="search" (input)="buscar(busquedaInput.value)" />
           </label>
-          <label>
+          <label class="selector-cantidad">
             Informes por página
             <select class="form-select" [ngModel]="porPagina()" (ngModelChange)="cambiarCantidad($event)">
               <option [ngValue]="10">10</option>
@@ -58,7 +58,7 @@ import { AvatarUsuarioComponent } from 'src/app/shared/avatar-usuario/avatar-usu
         } @else if (datos(); as d) {
           <p class="small text-muted">{{ d.total }} informe(s)</p>
           <div class="table-responsive">
-            <table class="table table-striped align-middle">
+            <table class="table table-striped align-middle tabla-obreros">
               <thead>
                 <tr>
                   <th scope="col">Informe</th>
@@ -73,18 +73,18 @@ import { AvatarUsuarioComponent } from 'src/app/shared/avatar-usuario/avatar-usu
               <tbody>
                 @for (informe of d.informes; track informe.id) {
                   <tr>
-                    <td>#{{ informe.id }}</td>
-                    <td>
+                    <td data-label="Informe">#{{ informe.id }}</td>
+                    <td data-label="Nombre del obrero">
                       <div class="d-flex align-items-center gap-2">
                         <app-avatar-usuario [usuarioId]="informe.usuario_id" [nombre]="informe.obrero" [tamano]="28" />
                         <span>{{ informe.obrero || 'Usuario #' + informe.usuario_id }}</span>
                       </div>
                     </td>
-                    <td>{{ informe.estado }}</td>
-                    <td>{{ informe.pais }}</td>
-                    <td>{{ informe.ciudad }}</td>
-                    <td>{{ informe.campo }}</td>
-                    <td>
+                    <td data-label="Estado del informe">{{ informe.estado }}</td>
+                    <td data-label="Congregación país">{{ informe.pais }}</td>
+                    <td data-label="Congregación ciudad">{{ informe.ciudad }}</td>
+                    <td data-label="Congregación campo">{{ informe.campo }}</td>
+                    <td data-label="Acción">
                       <a class="btn btn-sm btn-outline-primary"
                         [routerLink]="['/sistema', rutas.VER_INFORME, informe.id]"
                         [queryParams]="{ origen: rutas.DASHBOARD_SUPERVISION, anio: filtros().anio, trimestre: filtros().trimestre,
@@ -99,7 +99,7 @@ import { AvatarUsuarioComponent } from 'src/app/shared/avatar-usuario/avatar-usu
               </tbody>
             </table>
           </div>
-          <div class="d-flex justify-content-between align-items-center">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 paginacion">
             <button class="btn btn-sm btn-outline-primary" [disabled]="d.pagina <= 1" (click)="pagina.set(d.pagina - 1)">Anterior</button>
             <span>Página {{ d.pagina }} de {{ d.totalPaginas }}</span>
             <button class="btn btn-sm btn-outline-primary" [disabled]="d.pagina >= d.totalPaginas" (click)="pagina.set(d.pagina + 1)">Siguiente</button>
@@ -108,6 +108,37 @@ import { AvatarUsuarioComponent } from 'src/app/shared/avatar-usuario/avatar-usu
       </div>
     </section>
   `,
+  styles: [
+    `
+      :host { display: block; min-width: 0; }
+      .tabla-obreros td { overflow-wrap: break-word; }
+      /* En celular cada informe se muestra como una tarjeta con la etiqueta de cada dato. */
+      @media (max-width: 767.98px) {
+        .tabla-obreros thead { display: none; }
+        .tabla-obreros, .tabla-obreros tbody, .tabla-obreros tr, .tabla-obreros td { display: block; width: 100%; }
+        .tabla-obreros tr { margin-bottom: 0.75rem; border: 1px solid #e5e7eb; border-radius: 0.5rem; overflow: hidden; }
+        .tabla-obreros td { padding: 0.45rem 0.75rem; border-bottom: 1px solid #f0f2f4; overflow-wrap: anywhere; }
+        .tabla-obreros td:last-child { border-bottom: 0; }
+        .tabla-obreros td[data-label]::before {
+          content: attr(data-label);
+          display: block;
+          margin-bottom: 0.1rem;
+          color: #4b5563;
+          font-size: 0.75rem;
+          font-weight: 600;
+        }
+        .tabla-obreros td .btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          min-height: 40px;
+        }
+        .selector-cantidad { width: 100%; }
+        .paginacion .btn { min-height: 40px; }
+      }
+    `,
+  ],
 })
 export class InformesObrerosComponent {
   private servicio = inject(DashboardSupervisionService);

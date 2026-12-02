@@ -14,9 +14,9 @@
         <div class="d-flex flex-wrap align-items-center gap-2">
           <!-- Botón Crear País - Solo visible para roles que no sean ADMINISTRADOR_PAIS -->
           @if (!usuarioService.isAdministradorPais) {
-            <a class="btn btn-primary d-flex align-items-center" (click)="crearPais()">
+            <a class="btn btn-primary d-flex align-items-center" aria-label="Crear país" (click)="crearPais()">
               <i class="fas fa-plus"></i>
-              <span class="d-none d-md-inline-block ms-2">Crear Congregación</span>
+              <span class="d-none d-md-inline-block ms-2">Crear País</span>
             </a>
           }
 
@@ -25,6 +25,7 @@
             class="btn d-flex align-items-center"
             [ngClass]="{ 'btn-secondary': isFiltrosVisibles, 'btn-outline-secondary': !isFiltrosVisibles }"
             (click)="esconderFiltros()"
+            [attr.aria-label]="isFiltrosVisibles ? 'Ocultar Filtros' : 'Ver Filtros'"
           >
             <i class="fa fa-filter"></i>
             <span class="d-none d-md-inline-block ms-2">
@@ -37,6 +38,7 @@
             class="btn btn-outline-primary d-flex align-items-center"
             (click)="exportarDatosFiltrados()"
             title="Exportar a Excel"
+            aria-label="Exportar a Excel"
           >
             <i class="fa fa-download" aria-hidden="true"></i>
             <span class="d-none d-md-inline-block ms-2">Exportar</span>
@@ -81,7 +83,7 @@
         }
 
         <div class="table-responsive">
-          <table class="table table-bordered table-striped mx-auto">
+          <table class="table tabla-tarjetas table-bordered table-striped mx-auto">
             <thead>
               <tr>
                 <th>Item</th>
@@ -96,9 +98,9 @@
             <tbody>
               @for (pais of paisesFiltrados | filterByNombrePipe: 'pais' : filtroNombre; track pais; let i = $index) {
                 <tr>
-                  <td>{{ i + 1 }}</td>
-                  <td>{{ pais.pais }}</td>
-                  <td>
+                  <td data-label="Item">{{ i + 1 }}</td>
+                  <td data-label="Nombre">{{ pais.pais }}</td>
+                  <td data-label="Obrero Encargado">
                     <div class="d-flex align-items-center gap-2">
                       @if (pais.idObreroEncargado) {
                         <app-avatar-usuario [usuarioId]="pais.idObreroEncargado" [nombre]="buscarObrero(pais.idObreroEncargado)" [tamano]="32" />
@@ -109,14 +111,14 @@
                       </span>
                     </div>
                   </td>
-                  <td>
+                  <td data-label="Administrador">
                     {{ buscarAdministrador(pais.idAdministrador) }}
                     @if (pais.idAdministrador) {
                       <span class="badge text-bg-info">{{ pais.idAdministrador }}</span>
                     }
                   </td>
-                  <td>{{ buscarDivisa(pais.idDivisa) }}</td>
-                  <td>
+                  <td data-label="Divisa">{{ buscarDivisa(pais.idDivisa) }}</td>
+                  <td data-label="Estado">
                     @if (pais.estado) {
                       <span class="badge badge-primary">Activo</span>
                     }
@@ -124,11 +126,12 @@
                       <span class="badge badge-danger">Deshabilitado</span>
                     }
                   </td>
-                  <td>
+                  <td data-label="Acciones">
                     @if (!!pais.estado) {
                       <a
                         data-toggle="tooltip"
                         data-original-title="Editar"
+                        aria-label="Editar"
                         class="btn bg-info"
                         (click)="actualizarPais(pais.id)"
                         ><i class="fas fa-pencil-alt ml-1"></i
@@ -139,6 +142,7 @@
                       <a
                         data-toggle="tooltip"
                         data-original-title="Borrar"
+                        aria-label="Borrar"
                         class="btn bg-danger ml-1"
                         (click)="borrarPais(pais)"
                         ><i class="fas fa-trash-alt"></i
@@ -148,6 +152,7 @@
                       <a
                         data-toggle="tooltip"
                         data-original-title="Activar"
+                        aria-label="Activar"
                         class="btn bg-secondary ml-1"
                         (click)="activarPais(pais)"
                         ><i class="fas fa-check-square"></i

@@ -57,6 +57,8 @@ import { PuntoSerie, Serie } from 'src/app/core/interfaces/dashboard-supervision
       :host { display: block; min-width: 0; max-width: 100%; }
       .grafica { height: 280px; width: 100%; min-width: 0; overflow: hidden; }
       .selector { max-width: 320px; min-width: 0; }
+      /* El tema global pinta de blanco i.fas: el icono del aviso hereda el color del texto. */
+      small i { color: inherit; }
       @media (max-width: 576px) {
         .grafica { height: 220px; }
         .selector { max-width: 100%; }

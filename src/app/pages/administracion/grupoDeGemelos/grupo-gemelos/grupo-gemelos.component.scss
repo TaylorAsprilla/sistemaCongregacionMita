@@ -1,0 +1,29 @@
+@use '../../formulario-responsive';
+
+// Botón «Eliminar número»: objetivo táctil de 40 px
+.btn-outline-danger {
+  min-width: 40px;
+  min-height: 40px;
+  flex-shrink: 0;
+}
+
+[formArrayName='numerosMita'] > .d-flex {
+  flex-wrap: wrap;
+
+  .form-control {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .invalid-feedback {
+    flex-basis: 100%;
+    margin-left: 0 !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .btn-outline-primary {
+    width: 100%;
+    min-height: 44px;
+  }
+}

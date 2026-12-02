@@ -269,5 +269,34 @@ $favorable-borde: #9fd8b5;
 
   .grupo-solo {
     flex-wrap: wrap;
+
+    .btn {
+      min-height: 40px;
+    }
   }
+
+  /* Nombre arriba y botón «Ver detalle» a todo el ancho debajo. */
+  .ficha > header {
+    flex-wrap: wrap;
+
+    > .min-w-0 {
+      flex: 1 1 100%;
+    }
+  }
+
+  .ver-detalle {
+    width: 100%;
+    min-height: 40px;
+  }
+
+  .pagina-anterior,
+  .pagina-siguiente {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+
+.obreros .obrero {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
