@@ -1,0 +1,15 @@
+/* 404 legible de 360 px a escritorio, sin desbordar */
+.error-body {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.error-body h1 {
+  font-size: clamp(5rem, 28vw, 13rem);
+  line-height: 1;
+}
+
+.error-body h3,
+.error-body p {
+  overflow-wrap: anywhere;
+}

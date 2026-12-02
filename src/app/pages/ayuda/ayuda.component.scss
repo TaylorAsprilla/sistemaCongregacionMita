@@ -1,0 +1,13 @@
+// El visor del manual ocupa el ancho disponible sin provocar desplazamiento horizontal
+:host {
+  display: block;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+ng2-pdf-viewer,
+pdf-viewer {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}

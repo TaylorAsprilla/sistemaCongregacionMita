@@ -1,0 +1,18 @@
+@use '../../../administracion/listado-responsive';
+@use '../../../administracion/formulario-responsive';
+
+// Enlaces de ejemplo: las URL largas se parten en lugar de desbordar
+code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+// Iconos de plataforma de la tabla: el tema global no debe dejarlos en blanco
+td i.fa-broadcast-tower {
+  color: var(--bs-success, #198754);
+}
+
+// Botones Guardar / Cancelar
+form > .card:first-of-type:has(> button[type='submit']) .btn {
+  margin-top: 0 !important;
+}

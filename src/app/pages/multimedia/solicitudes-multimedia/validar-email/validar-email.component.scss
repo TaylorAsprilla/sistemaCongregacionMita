@@ -1,0 +1,20 @@
+:host {
+  display: block;
+  max-width: 100%;
+}
+
+.card-title,
+p {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+  .card.p-4 {
+    padding: 1rem !important;
+  }
+
+  .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+}

@@ -1,3 +1,5 @@
+@use '../../administracion/listado-responsive';
+
 .filtros-qr-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -32,5 +34,39 @@
 
   .filtros-qr-acciones .btn {
     width: 100%;
+  }
+}
+// El tema global pinta de blanco los i.fas: el icono del título va sobre fondo blanco
+.filtros-qr .card-title i.fas {
+  color: #0d6efd;
+}
+
+.filtros-qr .btn-outline-secondary i.fas {
+  color: inherit;
+}
+
+.filtros-qr .card-title {
+  overflow-wrap: anywhere;
+}
+
+// Paginación: los números pasan a la línea siguiente en lugar de desbordar
+.pagination {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+
+  .page-link {
+    min-width: 36px;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .filtros-qr .form-control,
+  .filtros-qr .form-select {
+    font-size: 16px;
   }
 }
