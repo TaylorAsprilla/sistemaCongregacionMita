@@ -6,6 +6,7 @@ import pdfFonts from 'pdfmake/build/vfs_fonts';
 import { Observable, firstValueFrom } from 'rxjs';
 import {
   AlertaDashboard,
+  Cobertura,
   ETIQUETAS_ESTADO_ENTREGA,
   ETIQUETAS_TIPO_ALERTA,
   ETIQUETAS_TIPO_UNIDAD,
@@ -15,13 +16,33 @@ import {
   Serie,
   UnidadFila,
   Variacion,
+  semestreDeTrimestre,
 } from 'src/app/core/interfaces/dashboard-supervision.interface';
 import { DashboardSupervisionService } from './dashboard-supervision.service';
 
-const NOTA_COMPARACION =
+/**
+ * Nota de las exportaciones. Sin las frases del antiguo aviso de cobertura («Cobertura desde…»,
+ * «Los informes abiertos son provisionales…») ni la del histórico pendiente de conciliación, que ya no
+ * se muestran en la pantalla.
+ */
+export const NOTA_COMPARACION =
   'Las variaciones se calculan únicamente entre periodos completos con cobertura y congregaciones con informes cerrados en ambos periodos. ' +
-  'Los informes abiertos son provisionales. Ausencia de registros no equivale a cero actividad. La asistencia acumulada no representa personas únicas. ' +
   'Los indicadores describen la información registrada; la interpretación corresponde al administrador.';
+
+const TITULO_EXPORTACION = 'Dashboard Ejecutivo de Supervisión Congregacional';
+
+/** Desglose de los entregados, solo si el backend envía los campos. */
+export const desgloseEntregados = (
+  c: Cobertura,
+): { manual: number; automatico: number; sinDato: number } | null => {
+  const numero = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+  if (!numero(c.entregadosManualmente) || !numero(c.cerradosAutomaticamente)) return null;
+  return {
+    manual: c.entregadosManualmente,
+    automatico: c.cerradosAutomaticamente,
+    sinDato: numero(c.cerradosSinDato) ? c.cerradosSinDato : 0,
+  };
+};
 
 /** Exporta el estado actual del dashboard (mismos filtros) a Excel y PDF. */
 @Injectable({
@@ -51,9 +72,21 @@ export class DashboardSupervisionExportService {
     return [primera, ...paginas].flatMap((p) => p.unidades);
   }
 
-  private nombreArchivo(resumen: ResumenDashboard, extension: string): string {
+  /** Nombre del archivo según la agrupación: `Supervision_Q3_2026`, `Supervision_S2_2026` o `Supervision_2026`. */
+  nombreArchivo(resumen: ResumenDashboard, filtros: FiltrosDashboard, extension: string): string {
     const p = resumen.contexto.periodo;
-    return `Supervision_Q${p.trimestre}_${p.anio}.${extension}`;
+    const anio = p?.anio ?? filtros.anio;
+    const trimestre = p?.trimestre ?? filtros.trimestre;
+    const agrupacion = resumen.contexto.filtros?.agrupacion ?? filtros.agrupacion;
+    if (agrupacion === 'ANIO') return `Supervision_${anio}.${extension}`;
+    if (agrupacion === 'SEMESTRE') return `Supervision_S${semestreDeTrimestre(trimestre)}_${anio}.${extension}`;
+    return `Supervision_Q${trimestre}_${anio}.${extension}`;
+  }
+
+  /** Título con la etiqueta del periodo que envía el backend («T3 2026», «S2 2026», «2026»). */
+  tituloExportacion(resumen: ResumenDashboard): string {
+    const etiqueta = resumen.contexto.periodo?.etiqueta;
+    return etiqueta ? `${TITULO_EXPORTACION} · ${etiqueta}` : TITULO_EXPORTACION;
   }
 
   private textoVariacion(v: Variacion | undefined): string {
@@ -61,15 +94,6 @@ export class DashboardSupervisionExportService {
     if (v.estado !== 'VARIACION' || v.porcentaje === null) return v.mensaje;
     const signo = v.porcentaje > 0 ? '+' : '';
     return `${signo}${v.porcentaje.toLocaleString('es', { maximumFractionDigits: 1 })} %`;
-  }
-
-  private notaIntegridad(r: ResumenDashboard): string {
-    const i = r.contexto.integridad;
-    if (!i || (!i.informesSinAmbitoHistorico && !i.informesSinAmbitoComparacion)) return '';
-    return `Histórico pendiente de conciliación. Informes sin Congregación identificada: ${i.informesSinAmbitoPeriodo} en el periodo, ` +
-      `${i.informesSinAmbitoComparacion} en la comparación y ${i.informesSinAmbitoHistorico} en el rango histórico. ` +
-      'Conteos globales, no atribuibles al filtro geográfico. Registros excluidos de los indicadores y series; resultados parciales. ' +
-      'Sin informe identificado no necesariamente significa entrega pendiente.';
   }
 
   // ---------------------------------------------------------------- Excel
@@ -89,7 +113,7 @@ export class DashboardSupervisionExportService {
     const buffer = await libro.xlsx.writeBuffer();
     saveAs(
       new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
-      this.nombreArchivo(resumen, 'xlsx'),
+      this.nombreArchivo(resumen, filtros, 'xlsx'),
     );
   }
 
@@ -102,23 +126,18 @@ export class DashboardSupervisionExportService {
     hoja.views = [{ state: 'frozen', ySplit: 1 }];
   }
 
-  private hojaResumen(hoja: Worksheet, r: ResumenDashboard, alcance: string): void {
+  hojaResumen(hoja: Worksheet, r: ResumenDashboard, alcance: string): void {
     hoja.columns = [
       { key: 'a', width: 42 },
       { key: 'b', width: 18 },
       { key: 'c', width: 18 },
       { key: 'd', width: 28 },
     ];
-    hoja.addRow(['Dashboard Ejecutivo de Supervisión Congregacional']).font = { bold: true, size: 14 };
+    hoja.addRow([this.tituloExportacion(r)]).font = { bold: true, size: 14 };
     hoja.addRow(['Periodo', r.contexto.periodo.etiqueta]);
     hoja.addRow(['Comparado con el', r.contexto.descripcionComparacion]);
     hoja.addRow(['Alcance', alcance]);
     hoja.addRow(['Generado', new Date(r.contexto.generadoEn).toLocaleString('es')]);
-    if (r.contexto.coberturaTemporal) {
-      hoja.addRow(['Inicio de cobertura', r.contexto.coberturaTemporal.inicioCobertura]);
-      hoja.addRow(['Cobertura temporal', r.contexto.coberturaTemporal.mensaje]);
-    }
-    if (this.notaIntegridad(r)) hoja.addRow([this.notaIntegridad(r)]);
     hoja.addRow([]);
 
     hoja.addRow(['Cobertura']).font = { bold: true };
@@ -129,6 +148,12 @@ export class DashboardSupervisionExportService {
     hoja.addRow(['  Congregación Campo', c.porTipo.CAMPO]);
     hoja.addRow(['Congregaciones con obrero asignado', c.conObrero]);
     hoja.addRow(['Informes entregados (cerrados)', c.entregados]);
+    const desglose = desgloseEntregados(c);
+    if (desglose) {
+      hoja.addRow(['  Entregados por el obrero', desglose.manual]);
+      hoja.addRow(['  Cerrados automáticamente al vencer el plazo', desglose.automatico]);
+      if (desglose.sinDato > 0) hoja.addRow(['  Sin dato de cierre', desglose.sinDato]);
+    }
     hoja.addRow(['Informes en elaboración', c.enElaboracion]);
     hoja.addRow([r.contexto.integridad?.informesSinAmbitoPeriodo ? 'Ciudades sin informe identificado (conciliación pendiente)' : 'Informes pendientes', c.pendientes]);
     hoja.addRow(['Congregaciones sin obrero', c.sinObrero]);
@@ -270,9 +295,10 @@ export class DashboardSupervisionExportService {
     const c = r.cobertura;
     const encabezadoTabla = (textos: string[]) => textos.map((t) => ({ text: t, style: 'th' }));
     const numero = (v: number | null) => (v === null ? '—' : v.toLocaleString('es', { maximumFractionDigits: 1 }));
+    const desglose = desgloseEntregados(c);
 
     const contenido: any[] = [
-      { text: 'Dashboard Ejecutivo de Supervisión Congregacional', style: 'titulo' },
+      { text: this.tituloExportacion(r), style: 'titulo' },
       {
         text: [
           { text: 'Periodo: ', bold: true }, `${r.contexto.periodo.etiqueta}   `,
@@ -282,11 +308,18 @@ export class DashboardSupervisionExportService {
         margin: [0, 0, 0, 10],
       },
       { text: 'Cobertura', style: 'subtitulo' },
-      ...(r.contexto.coberturaTemporal
-        ? [{ text: `Cobertura desde ${r.contexto.coberturaTemporal.inicioCobertura}. ${r.contexto.coberturaTemporal.mensaje}`, style: 'nota' }]
-        : []),
-      ...(this.notaIntegridad(r) ? [{ text: this.notaIntegridad(r), style: 'nota' }] : []),
       { text: `Entregados: ${c.entregados} de ${c.conObrero} (${numero(c.porcentajeEntregado ?? null)} %). Iniciados: ${numero(c.porcentajeConInforme)} %.`, style: 'nota' },
+      ...(desglose
+        ? [
+            {
+              text:
+                `Entregados por el obrero: ${desglose.manual} · ` +
+                `Cerrados automáticamente al vencer el plazo: ${desglose.automatico}` +
+                (desglose.sinDato > 0 ? ` · Sin dato de cierre: ${desglose.sinDato}` : ''),
+              style: 'nota',
+            },
+          ]
+        : []),
       {
         table: {
           widths: ['*', '*', '*', '*', '*', '*'],
@@ -437,6 +470,6 @@ export class DashboardSupervisionExportService {
     if (!(pdfMake as any).vfs) {
       (pdfMake as any).vfs = (pdfFonts as any).pdfMake?.vfs || pdfFonts;
     }
-    pdfMake.createPdf(documento).download(this.nombreArchivo(r, 'pdf'));
+    pdfMake.createPdf(documento).download(this.nombreArchivo(r, filtros, 'pdf'));
   }
 }

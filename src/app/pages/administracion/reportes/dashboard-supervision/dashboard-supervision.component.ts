@@ -18,6 +18,7 @@ import {
   ResumenDashboard,
   TendenciasDashboard,
   UnidadRef,
+  adjetivoAgrupacion,
 } from 'src/app/core/interfaces/dashboard-supervision.interface';
 import { DashboardSupervisionExportService } from 'src/app/services/dashboard-supervision/dashboard-supervision-export.service';
 import { DashboardSupervisionService } from 'src/app/services/dashboard-supervision/dashboard-supervision.service';
@@ -34,6 +35,16 @@ import {
   SolicitudEstadoCongregaciones,
 } from './components/estado-congregaciones/estado-congregaciones.component';
 import { ResumenEstadoPaisesComponent } from './components/resumen-estado-paises/resumen-estado-paises.component';
+import { HistorialEntregaComponent } from './components/historial-entrega/historial-entrega.component';
+import {
+  AlcanceSupervision,
+  borrarFiltrosGuardados,
+  filtrosPorDefecto,
+  guardarFiltros,
+  paisesAsignados,
+  resolverFiltrosIniciales,
+  unidadDetalleUrl,
+} from './filtros-supervision.estado';
 
 const ICONOS_INDICADOR: Record<string, string> = {
   asistenciaGeneral: 'fa-users',
@@ -59,6 +70,7 @@ const ICONOS_INDICADOR: Record<string, string> = {
     InformesObrerosComponent,
     EstadoCongregacionesComponent,
     ResumenEstadoPaisesComponent,
+    HistorialEntregaComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard-supervision.component.html',
@@ -71,6 +83,12 @@ export class DashboardSupervisionComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   readonly supervisionPais = this.route.snapshot.data['supervisionPais'] === true;
   readonly supervisionObrero = this.route.snapshot.data['supervisionObrero'] === true;
+  /** Alcance con el que se recuerdan los filtros en `localStorage`. */
+  readonly alcanceFiltros: AlcanceSupervision = this.supervisionObrero
+    ? 'OBRERO'
+    : this.supervisionPais
+      ? 'PAIS'
+      : 'ADMINISTRADOR';
   pestana = signal<'resumen' | 'informes'>(
     this.route.snapshot.queryParamMap.get('pestana') === 'informes' &&
     !this.supervisionPais && !this.supervisionObrero ? 'informes' : 'resumen',
@@ -95,6 +113,30 @@ export class DashboardSupervisionComponent implements OnDestroy {
   estadoResumen = signal<EstadoCongregaciones | null>(null);
   solicitudEstadoCongregaciones = signal<SolicitudEstadoCongregaciones | null>(null);
   private suscripcionEstado?: Subscription;
+  /** Congregación pedida en la URL (`detalle=CONGREGACION:{id}`): se abre en cuanto llegan los datos. */
+  private detallePendiente: UnidadRef | null = null;
+
+  /** Adjetivo del periodo elegido para los títulos («trimestral», «semestral», «anual»). */
+  readonly adjetivoPeriodo = computed(() => adjetivoAgrupacion(this.filtros()?.agrupacion));
+
+  /** Desglose de los entregados; solo si el backend envía los campos. */
+  readonly desgloseEntrega = computed(() => {
+    const c = this.resumen()?.cobertura;
+    const numero = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+    if (!c || !numero(c.entregadosManualmente) || !numero(c.cerradosAutomaticamente)) return null;
+    return {
+      manual: c.entregadosManualmente,
+      automatico: c.cerradosAutomaticamente,
+      sinDato: numero(c.cerradosSinDato) && c.cerradosSinDato > 0 ? c.cerradosSinDato : 0,
+    };
+  });
+
+  /** Historial de entrega por trimestre; se oculta si falta o si ningún trimestre tiene información. */
+  readonly entregaPorPeriodo = computed(() => {
+    const lista = this.tendencias()?.entregaPorPeriodo;
+    if (!Array.isArray(lista) || !lista.length) return null;
+    return lista.some((p) => typeof p?.entregados === 'number') ? lista : null;
+  });
 
   readonly gruposVariacion = GRUPOS_VARIACION;
   readonly hayComparacion = computed(() => (this.resumen()?.cobertura.unidadesComparadas ?? 0) > 0);
@@ -183,7 +225,7 @@ export class DashboardSupervisionComponent implements OnDestroy {
       lista.find((x) => x.id === id)?.nombre ?? String(id);
     if (f.campo_id) return `Congregación Campo: ${nombre(d.campos, f.campo_id)}`;
     if (f.congregacion_id) return `Congregación Ciudad: ${nombre(d.congregaciones, f.congregacion_id)}`;
-    if (f.pais_id) return `Congregación País: ${nombre(d.paises, f.pais_id)}`;
+    if (f.pais_id) return `Congregación País: ${nombre([...d.paises, ...paisesAsignados(d)], f.pais_id)}`;
     return 'Todas las congregaciones';
   });
 
@@ -196,21 +238,10 @@ export class DashboardSupervisionComponent implements OnDestroy {
       .subscribe({
         next: (d) => {
           this.disponibles.set(d);
-          const anio = Number(this.route.snapshot.queryParamMap.get('anio'));
-          const trimestre = Number(this.route.snapshot.queryParamMap.get('trimestre'));
-          this.filtros.set({
-            anio: d.anios.includes(anio) ? anio : d.periodoActivo.anio,
-            trimestre: d.trimestres.some((t) => t.valor === trimestre) ? trimestre : d.periodoActivo.trimestre,
-            pais_id: this.supervisionPais && d.paises.length === 1 ? d.paises[0].id :
-              d.paises.find((p) => p.id === Number(this.route.snapshot.queryParamMap.get('pais_id')))?.id ?? null,
-            congregacion_id: this.supervisionObrero ? d.congregaciones[0]?.id ?? null :
-              d.congregaciones.find((c) => c.id === Number(this.route.snapshot.queryParamMap.get('congregacion_id')))?.id ?? null,
-            campo_id:
-              this.supervisionObrero && d.congregaciones.length === 0
-                ? d.campos[0]?.id ?? null
-                : d.campos.find((c) => c.id === Number(this.route.snapshot.queryParamMap.get('campo_id')))?.id ?? null,
-            comparacion: 'TRIMESTRE_ANTERIOR',
-          });
+          // Prioridad: parámetros de la URL > filtros guardados > valores por defecto.
+          const parametros = this.route.snapshot.queryParamMap;
+          this.detallePendiente = unidadDetalleUrl(d, parametros);
+          this.filtros.set(resolverFiltrosIniciales(d, this.alcanceFiltros, parametros).filtros);
           this.cargandoInicial.set(false);
         },
         error: (e) => {
@@ -222,6 +253,17 @@ export class DashboardSupervisionComponent implements OnDestroy {
     effect(() => {
       const filtros = this.filtros();
       if (filtros) untracked(() => this.cargar(filtros));
+    });
+
+    // Las gráficas de ngx-charts se dimensionan con el ancho de su contenedor; si se crearon con la
+    // pestaña de resumen oculta, se recalculan al volver a ella.
+    let pestanaAnterior = this.pestana();
+    effect(() => {
+      const pestana = this.pestana();
+      if (pestana === 'resumen' && pestanaAnterior !== 'resumen') {
+        untracked(() => setTimeout(() => window.dispatchEvent(new Event('resize'))));
+      }
+      pestanaAnterior = pestana;
     });
   }
 
@@ -248,6 +290,7 @@ export class DashboardSupervisionComponent implements OnDestroy {
           this.resumen.set(resumen);
           this.tendencias.set(tendencias);
           this.cargando.set(false);
+          this.abrirDetallePendiente();
         },
         error: (e) => {
           this.error.set(e?.error?.msg ?? 'No fue posible cargar la información con los filtros seleccionados.');
@@ -277,8 +320,24 @@ export class DashboardSupervisionComponent implements OnDestroy {
       });
   }
 
+  /** Abre (una sola vez) el detalle de la congregación pedida en la URL. */
+  private abrirDetallePendiente(): void {
+    const unidad = this.detallePendiente;
+    if (!unidad) return;
+    this.detallePendiente = null;
+    this.unidadSeleccionada.set(unidad);
+  }
+
   aplicarFiltros(filtros: FiltrosDashboard): void {
+    guardarFiltros(this.alcanceFiltros, filtros);
     this.filtros.set({ ...filtros });
+  }
+
+  /** Vuelve a los valores por defecto del alcance y olvida los filtros guardados. */
+  restablecerFiltros(): void {
+    const d = this.disponibles();
+    borrarFiltrosGuardados(this.alcanceFiltros);
+    if (d) this.filtros.set(filtrosPorDefecto(d, this.alcanceFiltros));
   }
 
   icono(clave: string): string {

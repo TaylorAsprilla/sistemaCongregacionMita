@@ -1,9 +1,23 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Subject, Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
-import { FiltrosDashboard, InformesSupervision } from 'src/app/core/interfaces/dashboard-supervision.interface';
+import {
+  FiltrosDashboard,
+  InformesSupervision,
+  descripcionPeriodoFiltros,
+} from 'src/app/core/interfaces/dashboard-supervision.interface';
 import { RUTAS } from 'src/app/routes/menu-items';
 import { DashboardSupervisionService } from 'src/app/services/dashboard-supervision/dashboard-supervision.service';
 import { AvatarUsuarioComponent } from 'src/app/shared/avatar-usuario/avatar-usuario.component';
@@ -18,7 +32,7 @@ import { AvatarUsuarioComponent } from 'src/app/shared/avatar-usuario/avatar-usu
       <div class="card-body">
         <h2 id="tituloInformesObreros" class="h5">Informes de todos los obreros</h2>
         <p class="small text-muted">
-          Trimestre {{ filtros().trimestre }} de {{ filtros().anio }}. Informes abiertos y cerrados de los obreros
+          {{ descripcionPeriodo() }}. Informes abiertos y cerrados de los obreros
           a cargo de las congregaciones del alcance seleccionado. Usa los filtros de país, ciudad y campo del Dashboard.
         </p>
         <div class="d-flex flex-wrap gap-3 mb-3">
@@ -108,6 +122,7 @@ export class InformesObrerosComponent {
   busqueda = signal('');
   pagina = signal(1);
   porPagina = signal(10);
+  readonly descripcionPeriodo = computed(() => descripcionPeriodoFiltros(this.filtros()));
 
   constructor() {
     this.busquedaEntrada.pipe(debounceTime(350), distinctUntilChanged(), takeUntilDestroyed())
@@ -118,7 +133,14 @@ export class InformesObrerosComponent {
     let periodoAnterior = '';
     effect(() => {
       const filtros = this.filtros();
-      const periodo = JSON.stringify([filtros.anio, filtros.trimestre, filtros.pais_id, filtros.congregacion_id, filtros.campo_id]);
+      const periodo = JSON.stringify([
+        filtros.anio,
+        filtros.trimestre,
+        filtros.agrupacion,
+        filtros.pais_id,
+        filtros.congregacion_id,
+        filtros.campo_id,
+      ]);
       if (periodoAnterior !== periodo) untracked(() => this.pagina.set(1));
       periodoAnterior = periodo;
       const consulta = { busqueda: this.busqueda(), pagina: this.pagina(), porPagina: this.porPagina() };

@@ -3,7 +3,7 @@
   <header class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
     <div>
       @if (supervisionObrero) {
-        <h1 class="h3 mb-2">Comportamiento trimestral de tu congregación</h1>
+        <h1 class="h3 mb-2">Comportamiento {{ adjetivoPeriodo() }} de tu congregación</h1>
       }
       @if (resumen(); as r) {
         <p class="subtitulo-periodo mb-0 small">
@@ -126,6 +126,15 @@
                     }
                     · Solo informes cerrados
                   </small>
+                  @if (desgloseEntrega(); as dg) {
+                    <small class="ayuda d-block mt-1 desglose-entrega">
+                      Entregados por el obrero: <strong>{{ dg.manual | number }}</strong>
+                      · Cerrados automáticamente al vencer el plazo: <strong>{{ dg.automatico | number }}</strong>
+                      @if (dg.sinDato > 0) {
+                        · Sin dato de cierre: <strong>{{ dg.sinDato | number }}</strong>
+                      }
+                    </small>
+                  }
                 </div>
               </div>
             </div>
@@ -214,6 +223,7 @@
               [paisFijo]="supervisionPais"
               [unidadObrero]="supervisionObrero"
               (aplicar)="aplicarFiltros($event)"
+              (restablecer)="restablecerFiltros()"
             />
           </div>
         </details>
@@ -222,7 +232,7 @@
           <section class="card tarjeta mb-3" aria-labelledby="tituloEntregaPais">
             <div class="card-body">
               <h2 id="tituloEntregaPais" class="seccion-titulo">
-                <i class="fas fa-earth-americas" aria-hidden="true"></i> Informe trimestral por país
+                <i class="fas fa-earth-americas" aria-hidden="true"></i> Informe de {{ r.contexto.periodo.etiqueta }} por país
               </h2>
               <p class="small text-muted mb-3">
                 Porcentaje de <strong>Congregaciones Ciudad con responsable asignado</strong> de cada país que ya
@@ -265,7 +275,7 @@
               </p>
               <ul class="mb-2">
                 <li>
-                  <strong>Informe pendiente:</strong> tiene obrero asignado y no ha registrado el informe del trimestre
+                  <strong>Informe pendiente:</strong> tiene obrero asignado y no ha registrado el informe del periodo
                   consultado.
                 </li>
                 <li>
@@ -328,7 +338,7 @@
           <div class="nota-neutral mb-3">
             <i class="fas fa-circle-info" aria-hidden="true"></i>
             Se muestran los datos registrados del periodo seleccionado.
-            Las comparaciones requieren trimestres completos con cobertura, sin informes pendientes de conciliación,
+            Las comparaciones requieren periodos completos con cobertura, sin informes pendientes de conciliación,
             e informes cerrados de la misma Congregación en ambos periodos.
           </div>
         }
@@ -501,6 +511,20 @@
                 El mes actual es provisional. Los meses sin registros se muestran sin información.
               </p>
               <app-grafica-tendencias [series]="mensuales" claveInicial="asistenciaMensual" />
+            </div>
+          </section>
+        }
+        @if (entregaPorPeriodo(); as historial) {
+          <section class="card tarjeta mb-3" aria-labelledby="tituloHistorialEntrega">
+            <div class="card-body">
+              <h2 id="tituloHistorialEntrega" class="seccion-titulo">
+                <i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Entrega del informe por trimestre
+              </h2>
+              <p class="small text-muted mb-3">
+                Estado del informe de las Congregaciones Ciudad con responsable en cada trimestre del histórico.
+                Los trimestres sin cobertura se muestran como «Sin información».
+              </p>
+              <app-historial-entrega [periodos]="historial" />
             </div>
           </section>
         }

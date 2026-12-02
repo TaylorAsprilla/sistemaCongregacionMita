@@ -4,6 +4,7 @@ import { environment } from 'environment';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
+  AGRUPACION_POR_DEFECTO,
   AlertasDashboard,
   ConsultaEstadoCongregaciones,
   ConsultaUnidades,
@@ -69,10 +70,15 @@ export class DashboardSupervisionService {
     return { headers: { 'x-token': this.token }, params };
   }
 
+  /**
+   * Parámetros comunes a todas las peticiones del dashboard. `agrupacion` se envía siempre
+   * (TRIMESTRE por defecto): un backend que aún no lo conozca lo ignora.
+   */
   private parametrosFiltros(filtros: FiltrosDashboard): Record<string, unknown> {
     return {
       anio: filtros.anio,
       trimestre: filtros.trimestre,
+      agrupacion: filtros.agrupacion ?? AGRUPACION_POR_DEFECTO,
       pais_id: filtros.pais_id,
       congregacion_id: filtros.congregacion_id,
       campo_id: filtros.campo_id,
@@ -176,12 +182,9 @@ export class DashboardSupervisionService {
       .get<{ ok: boolean; detalle: DetalleUnidad }>(
         `${this.endpoint}/unidades/${tipo}/${id}`,
         this.opciones({
-          anio: filtros.anio,
-          trimestre: filtros.trimestre,
-          pais_id: filtros.pais_id,
+          ...this.parametrosFiltros(filtros),
           congregacion_id: tipo === 'CONGREGACION' ? id : filtros.congregacion_id,
           campo_id: tipo === 'CAMPO' ? id : filtros.campo_id,
-          comparacion: filtros.comparacion,
         }),
       )
       .pipe(map((r) => r.detalle));

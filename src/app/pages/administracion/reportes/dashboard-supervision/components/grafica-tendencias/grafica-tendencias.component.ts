@@ -53,8 +53,10 @@ import { PuntoSerie, Serie } from 'src/app/core/interfaces/dashboard-supervision
   `,
   styles: [
     `
-      .grafica { height: 280px; width: 100%; }
-      .selector { max-width: 320px; }
+      /* La gráfica toma el ancho de su tarjeta: sin anchos fijos que desborden en pantallas de 360 px. */
+      :host { display: block; min-width: 0; max-width: 100%; }
+      .grafica { height: 280px; width: 100%; min-width: 0; overflow: hidden; }
+      .selector { max-width: 320px; min-width: 0; }
       @media (max-width: 576px) {
         .grafica { height: 220px; }
         .selector { max-width: 100%; }
