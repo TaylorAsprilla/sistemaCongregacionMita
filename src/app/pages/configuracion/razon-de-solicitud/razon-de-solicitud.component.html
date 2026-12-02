@@ -23,7 +23,7 @@
       </div>
       <div class="card-body">
         <div class="table-responsive">
-          <table class="table table-bordered table-striped mx-auto">
+          <table class="table tabla-tarjetas table-bordered table-striped mx-auto">
             <thead>
               <tr>
                 <th>Item</th>
@@ -35,9 +35,9 @@
             <tbody>
               @for (razonSolicitud of razonSolicitudes; track razonSolicitud; let i = $index) {
                 <tr>
-                  <td>{{ i + 1 }}</td>
-                  <td>{{ razonSolicitud.solicitud }}</td>
-                  <td>
+                  <td data-label="Item">{{ i + 1 }}</td>
+                  <td data-label="Nombre">{{ razonSolicitud.solicitud }}</td>
+                  <td data-label="Estado">
                     @if (razonSolicitud.estado) {
                       <span class="badge badge-primary">Activo</span>
                     }
@@ -45,11 +45,12 @@
                       <span class="badge badge-danger">Deshabilitado</span>
                     }
                   </td>
-                  <td>
+                  <td data-label="Acciones">
                     @if (!!razonSolicitud.estado) {
                       <a
                         data-toggle="tooltip"
                         data-original-title="Editar"
+                        aria-label="Editar"
                         class="btn bg-info"
                         (click)="actualizarRazonSolicitud(razonSolicitud.id)"
                         ><i class="fas fa-pencil-alt ml-1"></i
@@ -59,6 +60,7 @@
                       <a
                         data-toggle="tooltip"
                         data-original-title="Borrar"
+                        aria-label="Borrar"
                         class="btn bg-danger ml-1"
                         (click)="borrarRazonSolicitud(razonSolicitud)"
                         ><i class="fas fa-trash-alt"></i
@@ -68,6 +70,7 @@
                       <a
                         data-toggle="tooltip"
                         data-original-title="Activar"
+                        aria-label="Activar"
                         class="btn bg-secondary ml-1"
                         (click)="activarRazonSolicitud(razonSolicitud)"
                         ><i class="fas fa-check-square"></i
