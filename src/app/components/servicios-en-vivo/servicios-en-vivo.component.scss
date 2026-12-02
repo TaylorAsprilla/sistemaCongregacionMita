@@ -1,105 +1,259 @@
-.responsive-video {
+// Escenario de la transmisión: el reproductor es el protagonista y todo lo demás
+// (título, conectados, controles) queda en una barra oscura que no compite con el video.
+$escenario-fondo: #0b1220;
+$escenario-fondo-barra: #111a2e;
+$escenario-texto: #e8eefc;
+$escenario-texto-suave: #9fb0d0;
+$escenario-borde: rgba(255, 255, 255, 0.1);
+$escenario-acento: #4da3ff;
+$escenario-vivo: #ff3b4e;
+
+.escenario-columna {
+  margin-bottom: 1.5rem;
+}
+
+.escenario {
   position: relative;
-  padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
-  height: 0;
   overflow: hidden;
-  max-width: 100%;
-  background: black;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, $escenario-fondo-barra 0%, $escenario-fondo 100%);
+  border: 1px solid $escenario-borde;
+  // Resplandor tenue alrededor, como una sala con la pantalla encendida.
+  box-shadow:
+    0 0 0 1px rgba(77, 163, 255, 0.08),
+    0 18px 50px rgba(5, 10, 25, 0.45),
+    0 0 90px rgba(77, 163, 255, 0.12);
+  color: $escenario-texto;
 }
 
-.responsive-video iframe,
-.responsive-video youtube-player {
+.escenario__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid $escenario-borde;
+}
+
+.escenario__titulos {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  flex: 1 1 14rem;
+}
+
+.escenario__en-vivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 0 0 auto;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 59, 78, 0.16);
+  border: 1px solid rgba(255, 59, 78, 0.45);
+  color: #ff8a96;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.escenario__punto {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: $escenario-vivo;
+  animation: escenario-pulso 1.8s ease-out infinite;
+}
+
+.escenario__titulo {
+  margin: 0;
+  min-width: 0;
+  color: $escenario-texto;
+  font-size: 1.1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.escenario__acciones {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+}
+
+.escenario__conectados {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: $escenario-texto-suave;
+  font-size: 0.85rem;
+  white-space: nowrap;
+
+  i.fa {
+    color: $escenario-acento;
+    font-size: 0.8rem;
+  }
+}
+
+.escenario__conectados-numero {
+  color: $escenario-texto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.escenario__boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 0.7rem;
+  border: 1px solid $escenario-borde;
+  border-radius: 0.6rem;
+  background: rgba(255, 255, 255, 0.06);
+  color: $escenario-texto;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  i.fa {
+    color: inherit;
+    font-size: 0.8rem;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $escenario-acento;
+    outline-offset: 2px;
+  }
+
+  &--activo {
+    background: rgba(77, 163, 255, 0.2);
+    border-color: rgba(77, 163, 255, 0.55);
+  }
+}
+
+// Reproductor 16:9 sin marcos: el video ocupa todo el ancho del escenario.
+.escenario__pantalla {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.escenario__video {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
+  border: 0;
 }
 
-// Overlay para proteger el iframe
-.iframe-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-  pointer-events: none; // Permite interacción con el video pero dificulta inspección
-  user-select: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
+.escenario__descripcion {
+  margin: 0;
+  padding: 0.85rem 1rem 1rem;
+  color: $escenario-texto-suave;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
-// Animación de pulso para el indicador activo
-@keyframes pulse {
+// Modo cine: el escenario cubre la ventana, el resto de la página se atenúa y el video
+// ocupa el mayor tamaño posible sin salirse de la pantalla.
+.escenario--cine,
+.escenario:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+  background: #04070d;
+
+  .escenario__pantalla {
+    flex: 1 1 auto;
+    width: auto;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  .escenario__descripcion {
+    display: none;
+  }
+}
+
+@keyframes escenario-pulso {
   0% {
-    box-shadow: 0 0 0 0 rgba(25, 135, 84, 0.7);
+    box-shadow: 0 0 0 0 rgba(255, 59, 78, 0.7);
   }
   70% {
-    box-shadow: 0 0 0 10px rgba(25, 135, 84, 0);
+    box-shadow: 0 0 0 8px rgba(255, 59, 78, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(25, 135, 84, 0);
+    box-shadow: 0 0 0 0 rgba(255, 59, 78, 0);
   }
 }
 
-.sesion-activa {
-  width: 60px;
-  height: 60px;
-  min-width: 60px;
-}
-
-.punto-sesion-activa {
-  width: 14px;
-  height: 14px;
-  top: 5px;
-  right: 5px;
-  animation: pulse 2s infinite;
-  border: 2px solid white;
-}
-
-// Reproductor: siempre al 100 % del ancho disponible con relación 16:9
-.ratio.ratio-16x9 {
-  width: 100%;
-  max-width: 100%;
-
-  iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
+@media (prefers-reduced-motion: reduce) {
+  .escenario__punto {
+    animation: none;
   }
+
+  .escenario__boton {
+    transition: none;
+  }
+}
+
+.alert-info i.fas {
+  // El tema global pinta de blanco los i.fas: se fija el color sobre el aviso claro.
+  color: #055160;
 }
 
 h3 {
   overflow-wrap: anywhere;
 }
 
-small {
-  overflow-wrap: anywhere;
-}
-
-// El tema global pinta de blanco los i.fas: se fija el color sobre el aviso claro
-.alert-info i.fas {
-  color: #055160;
-}
-
-@media (max-width: 576px) {
-  .card-body {
-    padding: 0.75rem;
+// Celular: el escenario va de borde a borde y la barra se compacta.
+@media (max-width: 767px) {
+  .escenario-columna {
+    padding-left: 0;
+    padding-right: 0;
   }
 
-  h3 {
-    font-size: 1.15rem;
+  .escenario {
+    border-radius: 0.75rem;
   }
 
-  .sesion-activa {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
+  .escenario__barra {
+    padding: 0.6rem 0.75rem;
+  }
 
-    span.fs-5 {
-      font-size: 1rem !important;
-    }
+  .escenario__titulo {
+    font-size: 1rem;
+  }
+
+  .escenario__conectados-texto,
+  .escenario__boton-texto {
+    display: none;
+  }
+
+  .escenario__acciones {
+    margin-left: auto;
   }
 }
