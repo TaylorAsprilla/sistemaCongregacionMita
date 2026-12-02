@@ -267,3 +267,155 @@ a:hover {
   right: 1rem;
   z-index: 10;
 }
+
+// ---------------------------------------------------------------------------
+// Responsive
+// ---------------------------------------------------------------------------
+.login-page {
+  position: relative;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.form-signin {
+  h2 {
+    overflow-wrap: anywhere;
+  }
+
+  // El estilo global reduce los placeholders a 12 px: en el acceso se leen al tamaño del campo
+  .form-control::placeholder {
+    font-size: 1rem;
+  }
+
+  // Recordar / ¿Olvidó su contraseña?
+  > .d-flex.justify-content-between {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+
+    .form-check-label {
+      margin-top: 0 !important;
+    }
+
+    .form-check {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding-left: 0;
+
+      .form-check-input {
+        float: none;
+        flex-shrink: 0;
+        margin: 0 0.5rem 0 0 !important;
+      }
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
+  .input-group-text {
+    min-width: 48px;
+    justify-content: center;
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 767.98px) {
+  // El selector de idioma pasa a ocupar su propia fila, sin tapar el escudo ni el formulario
+  .auth-idioma {
+    position: static;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.75rem 1rem 0;
+  }
+
+  .h-custom {
+    align-items: flex-start;
+  }
+
+  .login-page:not(.qr-page) .login-emblem {
+    width: 30%;
+    max-width: 120px;
+  }
+
+  .form-signin {
+    h2 {
+      font-size: 1.5rem;
+    }
+
+    .form-control,
+    .form-select {
+      font-size: 16px;
+    }
+
+    .text-lg-start .btn {
+      width: 100%;
+      min-height: 48px;
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+  }
+
+  .qr-page .qr-card {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .qr-page .qr-choice {
+    display: block;
+    width: 100%;
+
+    + .qr-choice {
+      margin-left: 0;
+      margin-top: 0.5rem;
+    }
+  }
+
+  .qr-page .qr-form .qr-code-boxes {
+    gap: 0.3rem;
+  }
+}
+
+// Modal «sesiones activas» antes de iniciar sesión (SweetAlert con HTML)
+::ng-deep .swal2-popup.swal-sesiones-login {
+  width: min(36em, calc(100vw - 24px));
+  max-width: 100%;
+  padding: 1rem;
+
+  .swal2-title {
+    font-size: 1.35rem;
+    overflow-wrap: anywhere;
+  }
+
+  .swal2-html-container {
+    margin: 0.75rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    max-height: 55vh;
+    overflow-y: auto;
+  }
+
+  @media (max-width: 575.98px) {
+    .swal2-icon {
+      margin-top: 0.5rem;
+      transform: scale(0.8);
+    }
+
+    .swal2-actions {
+      width: 100%;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .swal2-actions .swal2-styled {
+      width: 100%;
+      min-height: 44px;
+      margin: 0;
+    }
+  }
+}

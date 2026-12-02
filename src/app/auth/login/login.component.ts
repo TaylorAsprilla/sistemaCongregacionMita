@@ -212,6 +212,8 @@ export default class LoginComponent implements OnInit, OnDestroy {
       confirmButtonText: this.t('auth.sesiones.confirmar'),
       cancelButtonText: this.t('comun.boton.cancelar'),
       allowOutsideClick: false,
+      // Clase de presentación: ajusta el modal a pantallas de celular (ver login.component.scss)
+      customClass: { popup: 'swal-sesiones-login' },
     }).then((result) => {
       if (result.isConfirmed) {
         // Usuario confirmó, proceder con login (esto cerrará las otras sesiones en el backend)
