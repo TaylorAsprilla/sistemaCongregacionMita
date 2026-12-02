@@ -237,6 +237,14 @@ describe('VerCensoComponent: activos y feligreses que transcendieron', () => {
       expect(filas()[0].textContent.trim()).toBe('No hay feligreses registrados como transcendidos.');
     });
 
+    it('si el servidor no envía el resumen avisa que está desactualizado y no dice que no hay transcendidos', () => {
+      mostrar({ usuarios: [], totalUsuarios: 0, resumen: null });
+
+      expect(filas().length).toBe(1);
+      expect(filas()[0].textContent).toContain('El servidor aún no tiene disponible la sección de transcendidos');
+      expect(filas()[0].textContent).not.toContain('No hay feligreses registrados');
+    });
+
     it('los filtros de búsqueda siguen funcionando', () => {
       componente.filterText = 'Luis';
       fixture.detectChanges();

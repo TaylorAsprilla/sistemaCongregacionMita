@@ -165,7 +165,7 @@ a.email:hover {
   border-radius: 0.5rem 0.5rem 0 0;
   background: transparent;
   color: #495057;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 
   &:hover {
@@ -476,7 +476,7 @@ a.email:hover {
     tbody td.censo-celda-nombre {
       grid-template-columns: minmax(0, 1fr);
       order: -1;
-      font-weight: 600;
+      font-weight: 500;
       border-radius: 0.5rem 0.5rem 0 0;
       background-color: rgba(13, 71, 161, 0.06);
 

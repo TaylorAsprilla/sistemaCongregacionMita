@@ -353,6 +353,14 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
     return this.enTranscendidos ? 'Feligreses que transcendieron' : 'Feligreses activos actualmente';
   }
 
+  /**
+   * El servidor actual siempre envía `resumen`; si falta al pedir transcendidos, el backend es anterior a
+   * esa sección (ignora `?estado=`) y una lista vacía no significa que no haya transcendidos.
+   */
+  get servidorSinTranscendidos(): boolean {
+    return this.enTranscendidos && !this.resumen && !this.esperandoLista;
+  }
+
   /** Mientras llega la lista de la pestaña elegida no se dibujan filas de la pestaña anterior. */
   get esperandoLista(): boolean {
     return this.cambiandoPestana && this.cargandoLista;

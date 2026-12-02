@@ -399,7 +399,11 @@
         } @else if (enTranscendidos && usuariosFiltrados.length === 0) {
           <tr class="censo-fila-mensaje">
             <td colspan="8" class="text-center text-muted py-4 censo-vacio">
-              @if (usuarios.length === 0) {
+              @if (servidorSinTranscendidos) {
+                <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+                El servidor aún no tiene disponible la sección de transcendidos. Avise al administrador para actualizar
+                el sistema.
+              } @else if (usuarios.length === 0) {
                 No hay feligreses registrados como transcendidos.
               } @else {
                 Ningún feligrés transcendido coincide con los filtros aplicados.
