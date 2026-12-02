@@ -1,5 +1,5 @@
 import { NgbModal, NgbDropdown, NgbDropdownToggle, NgbDropdownMenu } from '@ng-bootstrap/ng-bootstrap';
-import { Component, EventEmitter, OnInit, Output, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { UsuarioModel } from 'src/app/core/models/usuario.model';
 import { ROLES, RUTAS } from 'src/app/routes/menu-items';
@@ -46,6 +46,10 @@ export class HeaderComponent implements OnInit {
   private fotoDialogo = inject(FotoPerfilDialogoService);
 
   @Output() toggleSidebar = new EventEmitter<void>();
+  /** Estado del menú lateral, para `aria-expanded` del botón que lo abre. */
+  @Input() menuLateralAbierto = false;
+
+  @ViewChild('botonMenuLateral') private botonMenuLateral?: ElementRef<HTMLButtonElement>;
 
   usuario: UsuarioModel | undefined;
   multimediaCongregacion: MultimediaCongregacionModel | undefined;
@@ -95,6 +99,11 @@ export class HeaderComponent implements OnInit {
       this.nombre = congregacion;
       this.email = email;
     }
+  }
+
+  /** Devuelve el foco al botón del menú lateral (al cerrarlo con Escape o tocando fuera). */
+  enfocarBotonMenuLateral(): void {
+    this.botonMenuLateral?.nativeElement.focus();
   }
 
   /** Abre el selector de fotografía sin salir de la página actual. */

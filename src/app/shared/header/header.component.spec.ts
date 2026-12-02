@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
@@ -89,6 +89,36 @@ describe('HeaderComponent enlaces de usuario', () => {
     expect(enlace('Sign Out')).toBeDefined();
     expect(enlace('Cerrar Sesión')).toBeUndefined();
     expect(fixture.nativeElement.querySelector('.itemMenu').textContent.trim()).toBe('Home');
+  });
+
+  it('el menú lateral se abre con un botón accesible que refleja su estado', () => {
+    renderizar();
+    const boton = fixture.nativeElement.querySelector('button.sidebartoggler') as HTMLButtonElement;
+    expect(boton).not.toBeNull();
+    expect(boton.getAttribute('type')).toBe('button');
+    expect(boton.getAttribute('aria-label')).toBe('Mostrar u ocultar el menú');
+    expect(boton.getAttribute('aria-controls')).toBe('menu-lateral');
+    expect(boton.getAttribute('aria-expanded')).toBe('false');
+    expect(boton.closest('a')).toBeNull();
+
+    const emitido = jasmine.createSpy('toggleSidebar');
+    fixture.componentInstance.toggleSidebar.subscribe(emitido);
+    boton.click();
+    expect(emitido).toHaveBeenCalledTimes(1);
+
+    fixture.componentRef.setInput('menuLateralAbierto', true);
+    fixture.detectChanges();
+    expect(boton.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('Inicio es un botón que navega al inicio', () => {
+    renderizar();
+    const router = TestBed.inject(Router);
+    const navegar = spyOn(router, 'navigateByUrl').and.resolveTo(true);
+    const inicio = fixture.nativeElement.querySelector('button.itemMenu') as HTMLButtonElement;
+    expect(inicio.getAttribute('type')).toBe('button');
+    inicio.click();
+    expect(navegar).toHaveBeenCalledWith(`${RUTAS.SISTEMA}/${RUTAS.INICIO}`);
   });
 
   it('Cerrar sesion ejecuta el cierre existente', () => {

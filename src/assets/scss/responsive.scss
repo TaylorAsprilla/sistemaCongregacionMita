@@ -80,10 +80,10 @@ File: scss
       left: 70px;
     }
   }
-  .flex-wrap {
-    flex-wrap: nowrap !important;
-    -webkit-flex-wrap: nowrap !important;
-  }
+  /*
+   * Se eliminó la regla del tema que forzaba `.flex-wrap { flex-wrap: nowrap !important }` desde 768 px:
+   * anulaba la utilidad de Bootstrap y desbordaba filas en tablet. `.flex-wrap` vuelve a hacer `wrap`.
+   */
 }
 
 /*-- ==============================================================
@@ -95,7 +95,8 @@ File: scss
   .topbar {
     width: 100%;
     .top-navbar {
-      padding-right: 15px;
+      /* Sin margen extra a la derecha: en 360 px deben caber logo, menú, idioma, campana y avatar. */
+      padding-right: 4px;
       -webkit-box-orient: horizontal;
       -webkit-box-direction: normal;
       flex-direction: row;
@@ -104,9 +105,11 @@ File: scss
       .navbar-collapse {
         display: flex;
         width: 100%;
+        min-width: 0;
       }
       .navbar-header {
         width: 70px;
+        flex-shrink: 0;
       }
       .navbar-brand span {
         display: none;

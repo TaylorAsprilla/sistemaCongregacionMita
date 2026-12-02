@@ -70,6 +70,253 @@ body {
   overflow: auto;
 }
 
+/* =====================================================================================================
+   DISEÑO RESPONSIVE GLOBAL
+   Rangos: celular < 768 px · tablet 768-1023 px · escritorio >= 1024 px (el menú lateral se colapsa
+   por debajo de 1170 px). Nada debe ensanchar la página: el contenido se desplaza dentro de
+   `.page-wrapper` y las tablas anchas dentro de `.table-responsive`.
+   ===================================================================================================== */
+
+/* Foco visible con teclado (el tema quita el `outline` de todo con `* { outline: none }`).
+   Especificidad mínima (`:where`): cualquier estilo propio de un componente lo sustituye. */
+:where(a, button, summary, [role='button'], [role='tab'], [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 2px solid #1976d2;
+  outline-offset: 2px;
+}
+
+/* Medios: nunca más anchos que su contenedor. */
+img,
+video,
+canvas,
+iframe,
+embed,
+object {
+  max-width: 100%;
+}
+
+video {
+  height: auto;
+}
+
+/* Vídeos incrustados (YouTube, Vimeo) fuera de un contenedor `.ratio`: 16:9 a todo el ancho disponible.
+   `.video-16x9` aplica lo mismo a cualquier iframe o vídeo. */
+iframe:is([src*='youtube.com'], [src*='youtube-nocookie.com'], [src*='player.vimeo.com']):not(.ratio > iframe),
+.video-16x9 {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+/* Tablas: `.table-responsive` se desplaza dentro de su contenedor (también con el dedo). */
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Hijos flex que deben poder encogerse (textos largos, tablas) en lugar de empujar la fila. */
+.min-w-0 {
+  min-width: 0 !important;
+}
+
+/* Texto en una línea con elipsis; combinar con un ancho máximo o con `.min-w-0` dentro de un flex. */
+.texto-truncado {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* -----------------------------------------------------------------------------------------------------
+   .acciones-responsive: fila de botones o enlaces de acción que se reparte en varias líneas y, por
+   debajo de 576 px, se apila con cada botón a todo el ancho.
+     <div class="acciones-responsive">
+       <button class="btn btn-primary">Guardar</button>
+       <button class="btn btn-secondary">Cancelar</button>
+     </div>
+   Variante `.acciones-responsive--fin` para alinear a la derecha en pantallas grandes.
+   ----------------------------------------------------------------------------------------------------- */
+.acciones-responsive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.acciones-responsive--fin {
+  justify-content: flex-end;
+}
+
+@media (max-width: 575.98px) {
+  .acciones-responsive {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .acciones-responsive > .btn,
+  .acciones-responsive > a,
+  .acciones-responsive > button {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+/* -----------------------------------------------------------------------------------------------------
+   .tabla-apilada: por debajo de 576 px cada fila de la tabla se muestra como una tarjeta y cada celda
+   como «Etiqueta: valor». La etiqueta sale del atributo `data-label` de cada `<td>` (sin él, o vacío,
+   la celda ocupa toda la fila, útil para la columna de acciones).
+     <table class="table tabla-apilada">
+       <thead><tr><th>Nombre</th><th>País</th><th>Acciones</th></tr></thead>
+       <tbody>
+         <tr>
+           <td data-label="Nombre">{{ nombre }}</td>
+           <td data-label="País">{{ pais }}</td>
+           <td><button class="btn btn-sm btn-info">Ver</button></td>
+         </tr>
+       </tbody>
+     </table>
+   Desde 576 px es una tabla normal (puede ir dentro de `.table-responsive`).
+   ----------------------------------------------------------------------------------------------------- */
+@media (max-width: 575.98px) {
+  .tabla-apilada thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .tabla-apilada,
+  .tabla-apilada tbody,
+  .tabla-apilada tr,
+  .tabla-apilada td {
+    display: block;
+    width: 100%;
+  }
+
+  .tabla-apilada tr {
+    margin-bottom: 0.75rem;
+    border: 1px solid #e9ecef;
+    border-radius: 0.5rem;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .tabla-apilada td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-bottom: 1px solid #f1f3f5;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .tabla-apilada td:last-child {
+    border-bottom: 0;
+  }
+
+  .tabla-apilada td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 40%;
+    color: #455a64;
+    font-weight: 500;
+    text-align: left;
+  }
+
+  .tabla-apilada td:not([data-label]),
+  .tabla-apilada td[data-label=''] {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    text-align: left;
+  }
+
+  .tabla-apilada td[data-label='']::before {
+    content: none;
+  }
+}
+
+/* -----------------------------------------------------------------------------------------------------
+   Celular (< 768 px)
+   ----------------------------------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  /* Formularios a todo el ancho y con 16 px como mínimo (evita el zoom automático de iOS al enfocar). */
+  .form-control,
+  .form-select,
+  .custom-select,
+  textarea {
+    width: 100%;
+  }
+
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+  }
+
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='button'], [type='submit'], [type='reset'], [type='image']),
+  select,
+  textarea,
+  .form-control,
+  .form-select {
+    font-size: 16px !important;
+  }
+
+  /* Celdas: los textos largos (correos, enlaces) se parten en lugar de ensanchar la tabla. */
+  .table td,
+  .table th {
+    overflow-wrap: anywhere;
+  }
+
+  /* Tarjetas más compactas. */
+  .card {
+    margin-bottom: 16px;
+  }
+
+  .card-body {
+    padding: 0.875rem;
+  }
+
+  .card-header,
+  .card-footer {
+    padding: 0.625rem 0.875rem;
+  }
+
+  /* Grupos de botones y barras de herramientas se reparten en varias líneas. */
+  .btn-group,
+  .btn-toolbar {
+    flex-wrap: wrap;
+  }
+
+  /* Modales de ng-bootstrap: 95 % del ancho y desplazamiento interno. */
+  .modal-dialog:not([class*='modal-fullscreen']) {
+    width: 95%;
+    max-width: 95%;
+    margin: 0.75rem auto;
+  }
+
+  .modal-content:has(> .modal-body) {
+    max-height: calc(100vh - 1.5rem);
+    max-height: calc(100dvh - 1.5rem);
+  }
+
+  .modal-content > .modal-body {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* PrimeNG */
+  .p-dialog {
+    max-width: 95vw;
+  }
+}
+
+/* Diálogos de Angular Material (y demás paneles flotantes del CDK): nunca más anchos que la pantalla. */
+.cdk-overlay-pane {
+  max-width: 95vw !important;
+}
+
 /* Tour guiado de la fotografía de perfil (driver.js) */
 .driver-popover.tour-foto-perfil {
   border-radius: 12px;

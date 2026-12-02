@@ -1,0 +1,37 @@
+/* Títulos largos: se parten en lugar de ensanchar la página. */
+.page-titles h4 {
+  overflow-wrap: anywhere;
+}
+
+/* Celular: título compacto y migas de pan en una sola línea, truncadas con elipsis. */
+@media (max-width: 767px) {
+  .page-titles {
+    margin-bottom: 16px;
+    padding: 10px 4px;
+  }
+
+  .page-titles h4 {
+    font-size: 1.05rem;
+    margin-bottom: 4px;
+  }
+
+  .page-titles .breadcrumb {
+    flex-wrap: nowrap;
+    margin-bottom: 0;
+    overflow: hidden;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .page-titles .breadcrumb-item {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Los niveles anteriores ceden espacio antes que la página actual. */
+  .page-titles .breadcrumb-item:not(.active) {
+    flex-shrink: 3;
+  }
+}
