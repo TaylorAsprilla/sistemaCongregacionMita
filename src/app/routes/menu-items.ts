@@ -560,7 +560,7 @@ export const ROUTES: RouteInfo[] = [
     path: '',
     id: 'congregaciones',
     title: 'menu.congregaciones',
-    icon: 'mdi mdi-apps',
+    icon: 'fa fa-th-large',
     class: 'has-arrow',
     extralink: false,
     role: [ROLES.ADMINISTRADOR, ROLES.SUPERVISOR, ROLES.SUPERVISOR_LOCAL, ROLES.ASISTENTE_OOTS],
