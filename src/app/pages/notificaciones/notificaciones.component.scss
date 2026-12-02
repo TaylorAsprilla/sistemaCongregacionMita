@@ -66,3 +66,47 @@
     flex: 1 1 100%;
   }
 }
+
+// El tema global pinta de blanco los iconos sólidos: dentro del botón con contorno toman su color
+.btn-outline-primary i.fa-solid,
+.btn-outline-primary i.fas {
+  color: inherit;
+}
+
+.notificaciones-pagina__titulo,
+.notificaciones-pagina__encabezado p {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 576px) {
+  .notificaciones-pagina {
+    padding-top: 0.5rem;
+  }
+
+  .notificaciones-pagina__encabezado > .btn {
+    width: 100%;
+    min-height: 40px;
+  }
+
+  // Filtros de estado: los tres botones se reparten el ancho
+  .notificaciones-pagina__filtros .btn-group {
+    display: flex;
+    flex: 1 1 100%;
+
+    .btn {
+      flex: 1 1 0;
+      min-height: 40px;
+    }
+  }
+
+  .filtro-categoria {
+    min-width: 0;
+    min-height: 40px;
+    font-size: 16px;
+  }
+
+  .notificaciones-pagina__paginacion .btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

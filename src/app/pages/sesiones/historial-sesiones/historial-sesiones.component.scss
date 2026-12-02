@@ -92,3 +92,47 @@
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
   }
 }
+
+// El tema global pinta de blanco los i.fas: sobre fondo claro toman el color del texto
+.text-muted i.fas,
+.btn-outline-danger i.fas,
+.alert i.fas {
+  color: inherit;
+}
+
+h3,
+h5,
+.text-muted {
+  overflow-wrap: anywhere;
+}
+
+// Cabecera (título + «Cerrar todas las sesiones») y fila del dispositivo con sus insignias
+.card-body > .d-flex.justify-content-between,
+.col > .d-flex.align-items-center {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.alert.d-flex {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.col {
+  min-width: 0;
+}
+
+@media (max-width: 575.98px) {
+  .container-fluid.py-4 {
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+}

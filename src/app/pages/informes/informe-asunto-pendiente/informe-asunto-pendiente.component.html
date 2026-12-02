@@ -1,8 +1,8 @@
 <app-contexto-informe></app-contexto-informe>
 <div class="row mb-3">
   <div class="col-md-12">
-    <button type="button" class="btn btn-secondary" (click)="navegarAlInforme()">
-      <i class="fa fa-arrow-left mr-1"></i> Volver al Informe
+    <button type="button" class="btn btn-secondary boton-volver" (click)="navegarAlInforme()">
+      <i class="fa fa-arrow-left mr-1" aria-hidden="true"></i> Volver al Informe
     </button>
   </div>
 </div>
@@ -74,11 +74,11 @@
       </div>
       <div class="card-footer">
         <button type="submit" class="btn btn-primary mr-2" (click)="guardarAsunto()" [disabled]="asuntoForm.invalid">
-          <i class="fa fa-save mr-1"></i> {{ editando ? 'Actualizar' : 'Guardar' }}
+          <i class="fa fa-save mr-1" aria-hidden="true"></i> {{ editando ? 'Actualizar' : 'Guardar' }}
         </button>
         @if (editando) {
           <button type="button" class="btn btn-secondary ml-2" (click)="cancelarEdicion()">
-            <i class="fa fa-times mr-1"></i> Cancelar
+            <i class="fa fa-times mr-1" aria-hidden="true"></i> Cancelar
           </button>
         }
       </div>
@@ -96,7 +96,7 @@
           <p class="text-center text-muted">No hay registros</p>
         } @else {
           <div class="table-responsive">
-            <table class="table table-striped table-hover table-sm">
+            <table class="table table-striped table-hover table-sm tabla-registros">
               <thead>
                 <tr>
                   <th>Tipo</th>
@@ -108,7 +108,7 @@
               <tbody>
                 @for (asunto of asuntos; track asunto.id) {
                   <tr>
-                    <td>
+                    <td data-label="Tipo">
                       <span
                         class="badge"
                         [class.badge-primary]="esTipoAsunto(asunto.tipo, 'ADMINISTRATIVO')"
@@ -117,15 +117,29 @@
                         >{{ obtenerEtiquetaTipoAsunto(asunto.tipo) }}</span
                       >
                     </td>
-                    <td>{{ asunto.asunto }}</td>
-                    <td>{{ asunto.responsable }}</td>
-                    <td>
-                      <button class="btn btn-sm btn-warning mr-1" (click)="editarAsunto(asunto)" title="Editar">
-                        <i class="fa fa-edit"></i>
-                      </button>
-                      <button class="btn btn-sm btn-danger" (click)="eliminarAsunto(asunto.id)" title="Eliminar">
-                        <i class="fa fa-trash"></i>
-                      </button>
+                    <td data-label="Asunto">{{ asunto.asunto }}</td>
+                    <td data-label="Responsable">{{ asunto.responsable }}</td>
+                    <td data-label="Acciones">
+                      <div class="acciones-registro">
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-warning"
+                          (click)="editarAsunto(asunto)"
+                          title="Editar"
+                          aria-label="Editar asunto pendiente"
+                        >
+                          <i class="fa fa-edit" aria-hidden="true"></i>
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-danger"
+                          (click)="eliminarAsunto(asunto.id)"
+                          title="Eliminar"
+                          aria-label="Eliminar asunto pendiente"
+                        >
+                          <i class="fa fa-trash" aria-hidden="true"></i>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 }

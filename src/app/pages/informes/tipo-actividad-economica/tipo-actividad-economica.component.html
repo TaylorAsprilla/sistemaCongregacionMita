@@ -24,7 +24,7 @@
             </select>
           </div>
 
-          <div class="form-group d-flex">
+          <div class="form-group d-flex flex-wrap gap-2">
             <button
               type="submit"
               class="submit btn btn-primary mr-2"
@@ -54,20 +54,32 @@
           <p class="text-center text-muted">No hay actividades económicas registradas</p>
         }
         @for (tipoActividad of tiposActividadEconomica; track tipoActividad.id) {
-          <div class="d-flex justify-content-between align-items-center mb-3 p-2 border rounded">
-            <div>
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-3 p-2 border rounded item-catalogo">
+            <div class="item-catalogo__texto">
               <strong>{{ tipoActividad.nombre }}</strong>
               <br />
               <span class="badge" [ngClass]="tipoActividad.estado ? 'badge-success' : 'badge-danger'">
                 {{ tipoActividad.estado ? 'Activo' : 'Inactivo' }}
               </span>
             </div>
-            <div>
-              <button class="btn btn-sm btn-warning mr-2" (click)="editarActividad(tipoActividad)" title="Editar">
-                <i class="fa fa-edit"></i>
+            <div class="acciones-registro">
+              <button
+                type="button"
+                class="btn btn-sm btn-warning"
+                (click)="editarActividad(tipoActividad)"
+                title="Editar"
+                aria-label="Editar tipo de actividad económica"
+              >
+                <i class="fa fa-edit" aria-hidden="true"></i>
               </button>
-              <button class="btn btn-sm btn-danger" (click)="eliminarActividad(tipoActividad)" title="Eliminar">
-                <i class="fa fa-trash"></i>
+              <button
+                type="button"
+                class="btn btn-sm btn-danger"
+                (click)="eliminarActividad(tipoActividad)"
+                title="Eliminar"
+                aria-label="Eliminar tipo de actividad económica"
+              >
+                <i class="fa fa-trash" aria-hidden="true"></i>
               </button>
             </div>
           </div>

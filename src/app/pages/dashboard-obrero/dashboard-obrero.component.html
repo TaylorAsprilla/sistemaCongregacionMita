@@ -284,6 +284,7 @@
               <span>Congregaciones</span>
               <button
                 mat-icon-button
+                aria-label="Ver en pantalla completa: Congregaciones"
                 (click)="abrirGraficaFullscreen('Congregaciones', chartCongregaciones, 'bar-vertical')"
                 matTooltip="Ver en pantalla completa"
               >
@@ -293,20 +294,21 @@
           </mat-card-header>
           <mat-card-content>
             @if (hasValidChartData(chartCongregaciones)) {
-              <ngx-charts-bar-vertical
-                [results]="chartCongregaciones"
-                [xAxis]="showXAxis"
-                [yAxis]="showYAxis"
-                [legend]="false"
-                [showXAxisLabel]="false"
-                [showYAxisLabel]="false"
-                [gradient]="gradient"
-                [scheme]="colorScheme"
-                [animations]="animations"
-                [view]="viewCongregacionesChart()"
-                [showDataLabel]="true"
-              >
-              </ngx-charts-bar-vertical>
+              <div class="grafica-barras" [style.min-width.px]="chartCongregaciones.length * anchoMinimoBarra">
+                <ngx-charts-bar-vertical
+                  [results]="chartCongregaciones"
+                  [xAxis]="showXAxis"
+                  [yAxis]="showYAxis"
+                  [legend]="false"
+                  [showXAxisLabel]="false"
+                  [showYAxisLabel]="false"
+                  [gradient]="gradient"
+                  [scheme]="colorScheme"
+                  [animations]="animations"
+                  [showDataLabel]="true"
+                >
+                </ngx-charts-bar-vertical>
+              </div>
             } @else {
               <p class="no-data">Sin datos disponibles</p>
             }
@@ -321,6 +323,7 @@
             <span>Campos</span>
             <button
               mat-icon-button
+              aria-label="Ver en pantalla completa: Campos"
               (click)="abrirGraficaFullscreen('Campos', chartCampos, 'bar-vertical')"
               matTooltip="Ver en pantalla completa"
             >
@@ -330,20 +333,21 @@
         </mat-card-header>
         <mat-card-content>
           @if (hasValidChartData(chartCampos)) {
-            <ngx-charts-bar-vertical
-              [results]="chartCampos"
-              [xAxis]="showXAxis"
-              [yAxis]="showYAxis"
-              [legend]="false"
-              [showXAxisLabel]="false"
-              [showYAxisLabel]="false"
-              [gradient]="gradient"
-              [scheme]="colorScheme"
-              [animations]="animations"
-              [view]="viewCamposChart()"
-              [showDataLabel]="true"
-            >
-            </ngx-charts-bar-vertical>
+            <div class="grafica-barras" [style.min-width.px]="chartCampos.length * anchoMinimoBarra">
+              <ngx-charts-bar-vertical
+                [results]="chartCampos"
+                [xAxis]="showXAxis"
+                [yAxis]="showYAxis"
+                [legend]="false"
+                [showXAxisLabel]="false"
+                [showYAxisLabel]="false"
+                [gradient]="gradient"
+                [scheme]="colorScheme"
+                [animations]="animations"
+                [showDataLabel]="true"
+              >
+              </ngx-charts-bar-vertical>
+            </div>
           } @else {
             <p class="no-data">Sin datos disponibles</p>
           }
@@ -359,6 +363,7 @@
               <span>Tipo de Miembro</span>
               <button
                 mat-icon-button
+                aria-label="Ver en pantalla completa: Tipo de Miembro"
                 (click)="abrirGraficaFullscreen('Tipo de Miembro', chartTipoMiembro, 'bar-horizontal')"
                 matTooltip="Ver en pantalla completa"
               >
@@ -368,19 +373,21 @@
           </mat-card-header>
           <mat-card-content>
             @if (hasValidChartData(chartTipoMiembro)) {
-              <ngx-charts-bar-horizontal
-                [results]="chartTipoMiembro"
-                [xAxis]="showXAxis"
-                [yAxis]="showYAxis"
-                [legend]="false"
-                [showXAxisLabel]="false"
-                [showYAxisLabel]="false"
-                [gradient]="gradient"
-                [scheme]="colorScheme"
-                [animations]="animations"
-                [showDataLabel]="true"
-              >
-              </ngx-charts-bar-horizontal>
+              <div class="grafica-secundaria">
+                <ngx-charts-bar-horizontal
+                  [results]="chartTipoMiembro"
+                  [xAxis]="showXAxis"
+                  [yAxis]="showYAxis"
+                  [legend]="false"
+                  [showXAxisLabel]="false"
+                  [showYAxisLabel]="false"
+                  [gradient]="gradient"
+                  [scheme]="colorScheme"
+                  [animations]="animations"
+                  [showDataLabel]="true"
+                >
+                </ngx-charts-bar-horizontal>
+              </div>
             } @else {
               <p class="no-data">Sin datos</p>
             }
@@ -394,6 +401,7 @@
               <span>Feligreses por Ministerio</span>
               <button
                 mat-icon-button
+                aria-label="Ver en pantalla completa: Feligreses por Ministerio"
                 (click)="abrirGraficaFullscreen('Feligreses por Ministerio', chartMinisterios, 'bar-horizontal')"
                 matTooltip="Ver en pantalla completa"
               >
@@ -403,19 +411,21 @@
           </mat-card-header>
           <mat-card-content>
             @if (hasValidChartData(chartMinisterios)) {
-              <ngx-charts-bar-horizontal
-                [results]="chartMinisterios"
-                [xAxis]="showXAxis"
-                [yAxis]="showYAxis"
-                [legend]="false"
-                [showXAxisLabel]="false"
-                [showYAxisLabel]="false"
-                [gradient]="gradient"
-                [scheme]="colorScheme"
-                [animations]="animations"
-                [showDataLabel]="true"
-              >
-              </ngx-charts-bar-horizontal>
+              <div class="grafica-secundaria">
+                <ngx-charts-bar-horizontal
+                  [results]="chartMinisterios"
+                  [xAxis]="showXAxis"
+                  [yAxis]="showYAxis"
+                  [legend]="false"
+                  [showXAxisLabel]="false"
+                  [showYAxisLabel]="false"
+                  [gradient]="gradient"
+                  [scheme]="colorScheme"
+                  [animations]="animations"
+                  [showDataLabel]="true"
+                >
+                </ngx-charts-bar-horizontal>
+              </div>
             } @else {
               <p class="no-data">Sin datos</p>
             }
@@ -429,6 +439,7 @@
               <span>Feligreses por Voluntariado</span>
               <button
                 mat-icon-button
+                aria-label="Ver en pantalla completa: Feligreses por Voluntariado"
                 (click)="abrirGraficaFullscreen('Feligreses por Voluntariado', chartVoluntariados, 'bar-horizontal')"
                 matTooltip="Ver en pantalla completa"
               >
@@ -438,19 +449,21 @@
           </mat-card-header>
           <mat-card-content>
             @if (hasValidChartData(chartVoluntariados)) {
-              <ngx-charts-bar-horizontal
-                [results]="chartVoluntariados"
-                [xAxis]="showXAxis"
-                [yAxis]="showYAxis"
-                [legend]="false"
-                [showXAxisLabel]="false"
-                [showYAxisLabel]="false"
-                [gradient]="gradient"
-                [scheme]="colorScheme"
-                [animations]="animations"
-                [showDataLabel]="true"
-              >
-              </ngx-charts-bar-horizontal>
+              <div class="grafica-secundaria">
+                <ngx-charts-bar-horizontal
+                  [results]="chartVoluntariados"
+                  [xAxis]="showXAxis"
+                  [yAxis]="showYAxis"
+                  [legend]="false"
+                  [showXAxisLabel]="false"
+                  [showYAxisLabel]="false"
+                  [gradient]="gradient"
+                  [scheme]="colorScheme"
+                  [animations]="animations"
+                  [showDataLabel]="true"
+                >
+                </ngx-charts-bar-horizontal>
+              </div>
             } @else {
               <p class="no-data">Sin datos</p>
             }
@@ -467,6 +480,7 @@
               <span>Estado Civil</span>
               <button
                 mat-icon-button
+                aria-label="Ver en pantalla completa: Estado Civil"
                 (click)="abrirGraficaFullscreen('Estado Civil', chartEstadoCivil, 'bar-horizontal')"
                 matTooltip="Ver en pantalla completa"
               >
@@ -476,19 +490,21 @@
           </mat-card-header>
           <mat-card-content>
             @if (hasValidChartData(chartEstadoCivil)) {
-              <ngx-charts-bar-horizontal
-                [results]="chartEstadoCivil"
-                [xAxis]="showXAxis"
-                [yAxis]="showYAxis"
-                [legend]="false"
-                [showXAxisLabel]="false"
-                [showYAxisLabel]="false"
-                [gradient]="gradient"
-                [scheme]="colorScheme"
-                [animations]="animations"
-                [showDataLabel]="true"
-              >
-              </ngx-charts-bar-horizontal>
+              <div class="grafica-secundaria">
+                <ngx-charts-bar-horizontal
+                  [results]="chartEstadoCivil"
+                  [xAxis]="showXAxis"
+                  [yAxis]="showYAxis"
+                  [legend]="false"
+                  [showXAxisLabel]="false"
+                  [showYAxisLabel]="false"
+                  [gradient]="gradient"
+                  [scheme]="colorScheme"
+                  [animations]="animations"
+                  [showDataLabel]="true"
+                >
+                </ngx-charts-bar-horizontal>
+              </div>
             } @else {
               <p class="no-data">Sin datos</p>
             }
@@ -502,6 +518,7 @@
               <span>Grado Académico</span>
               <button
                 mat-icon-button
+                aria-label="Ver en pantalla completa: Grado Académico"
                 (click)="abrirGraficaFullscreen('Grado Académico', chartGradoAcademico, 'pie')"
                 matTooltip="Ver en pantalla completa"
               >
@@ -511,17 +528,19 @@
           </mat-card-header>
           <mat-card-content>
             @if (hasValidChartData(chartGradoAcademico)) {
-              <ngx-charts-pie-chart
-                [results]="chartGradoAcademico"
-                [legend]="false"
-                [labels]="true"
-                [doughnut]="false"
-                [gradient]="gradient"
-                [scheme]="colorScheme"
-                [animations]="animations"
-                [trimLabels]="false"
-              >
-              </ngx-charts-pie-chart>
+              <div class="grafica-secundaria">
+                <ngx-charts-pie-chart
+                  [results]="chartGradoAcademico"
+                  [legend]="false"
+                  [labels]="true"
+                  [doughnut]="false"
+                  [gradient]="gradient"
+                  [scheme]="colorScheme"
+                  [animations]="animations"
+                  [trimLabels]="false"
+                >
+                </ngx-charts-pie-chart>
+              </div>
             } @else {
               <p class="no-data">Sin datos</p>
             }
@@ -535,6 +554,7 @@
               <span>Género</span>
               <button
                 mat-icon-button
+                aria-label="Ver en pantalla completa: Género"
                 (click)="abrirGraficaFullscreen('Género', chartGenero, 'pie')"
                 matTooltip="Ver en pantalla completa"
               >
@@ -544,17 +564,19 @@
           </mat-card-header>
           <mat-card-content>
             @if (hasValidChartData(chartGenero)) {
-              <ngx-charts-pie-chart
-                [results]="chartGenero"
-                [legend]="false"
-                [labels]="true"
-                [doughnut]="false"
-                [gradient]="gradient"
-                [scheme]="colorScheme"
-                [animations]="animations"
-                [trimLabels]="false"
-              >
-              </ngx-charts-pie-chart>
+              <div class="grafica-secundaria">
+                <ngx-charts-pie-chart
+                  [results]="chartGenero"
+                  [legend]="false"
+                  [labels]="true"
+                  [doughnut]="false"
+                  [gradient]="gradient"
+                  [scheme]="colorScheme"
+                  [animations]="animations"
+                  [trimLabels]="false"
+                >
+                </ngx-charts-pie-chart>
+              </div>
             } @else {
               <p class="no-data">Sin datos</p>
             }

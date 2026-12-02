@@ -1,0 +1,123 @@
+/*
+ * Estilos responsive compartidos por los editores de sección del informe trimestral
+ * (actividades, diezmos, metas, visitas, logros...). Se incluyen con `@use '../editor-seccion';`
+ * en el SCSS de cada componente para que queden encapsulados en él.
+ */
+
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.card {
+  min-width: 0;
+  margin-bottom: 1rem;
+}
+
+.card-title {
+  overflow-wrap: anywhere;
+}
+
+/* Botones de guardar/cancelar: separación por `gap` y ajuste de línea. */
+.card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  .btn {
+    margin: 0 !important;
+  }
+}
+
+.tabla-registros {
+  margin-bottom: 0;
+
+  th,
+  td {
+    vertical-align: middle;
+    overflow-wrap: break-word;
+  }
+}
+
+/* Botones de editar/eliminar con área táctil de 40 px. */
+.acciones-registro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    margin: 0 !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .card-header,
+  .card-body,
+  .card-footer {
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+  }
+
+  .boton-volver,
+  .card-footer .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .card-footer .btn {
+    flex: 1 1 100%;
+  }
+
+  /* En celular cada registro se muestra como una tarjeta con la etiqueta de la columna. */
+  .tabla-registros {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    tbody,
+    tr,
+    td {
+      display: block;
+      width: 100%;
+    }
+
+    tr {
+      margin-bottom: 0.65rem;
+      border: 1px solid #dee2e6;
+      border-radius: 0.4rem;
+      overflow: hidden;
+    }
+
+    td {
+      padding: 0.45rem 0.65rem;
+      border: 0;
+      border-bottom: 1px solid #eef0f2;
+      text-align: left;
+
+      &:last-child {
+        border-bottom: 0;
+      }
+
+      /* La etiqueta va encima del valor para no partir contenidos con varios nodos. */
+      &::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 0.15rem;
+        color: #495057;
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+    }
+  }
+}
