@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { Workbook } from 'exceljs';
+// exceljs pesa cientos de kB: se carga solo al exportar.
 import * as fs from 'file-saver';
 import { formatDate } from '@angular/common';
 import { UsuariosPorCongregacionInterface } from 'src/app/core/interfaces/usuario.interface';
@@ -14,7 +14,8 @@ export class ExportarExcelComponent {
   @Input() usuarios: UsuariosPorCongregacionInterface[] = [];
   @Input() nombreArchivo: string = '';
 
-  exportarExcel(): void {
+  async exportarExcel(): Promise<void> {
+    const { Workbook } = await import('exceljs');
     const workbook = new Workbook();
     const worksheet = workbook.addWorksheet('Usuarios');
 

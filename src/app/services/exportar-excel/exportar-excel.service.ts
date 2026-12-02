@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
-import { Workbook } from 'exceljs';
+// exceljs pesa cientos de kB: se carga solo al exportar.
 import { saveAs } from 'file-saver';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ExportarExcelService {
-  exportToExcel(data: any[], fileName: string): void {
+  async exportToExcel(data: any[], fileName: string): Promise<void> {
+    const { Workbook } = await import('exceljs');
     const workbook = new Workbook();
     const worksheet = workbook.addWorksheet('Datos');
 

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Workbook, Worksheet } from 'exceljs';
+import type { Worksheet } from 'exceljs';
 import { saveAs } from 'file-saver';
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
@@ -100,6 +100,8 @@ export class DashboardSupervisionExportService {
 
   async exportarExcel(filtros: FiltrosDashboard, alcance: string): Promise<void> {
     const { resumen, alertas, unidades, seriesMensuales } = await this.obtenerDatos(filtros);
+    // exceljs pesa cientos de kB: se carga solo al exportar.
+    const { Workbook } = await import('exceljs');
     const libro = new Workbook();
     libro.creator = 'Sistema CMI';
     libro.created = new Date();
