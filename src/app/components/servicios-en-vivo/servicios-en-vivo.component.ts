@@ -17,6 +17,7 @@ import { LinkEventoModel, PLATAFORMAENUM, TIPOEVENTO_ID } from 'src/app/core/mod
 import { SessionMonitorService } from 'src/app/core/services/session-monitor.service';
 import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
+import { NieveNavidadService } from 'src/app/shared/nieve-navidad/nieve-navidad.service';
 import { EventoEnVivoService } from 'src/app/services/evento-en-vivo/evento-en-vivo.service';
 import { EventoEnVivo } from 'src/app/core/interfaces/evento-en-vivo.interface';
 import { CargandoInformacionComponent } from '../cargando-informacion/cargando-informacion.component';
@@ -36,6 +37,7 @@ export class ServiciosEnVivoComponent implements OnInit, OnChanges, OnDestroy, A
   private changeDetectorRef = inject(ChangeDetectorRef);
   private sessionMonitorService = inject(SessionMonitorService);
   private eventoEnVivoService = inject(EventoEnVivoService);
+  private nieveNavidad = inject(NieveNavidadService);
   domSanitizer = inject(DomSanitizer);
 
   @ViewChild('templateYouTubePlayer') templateYouTubePlayer: ElementRef<HTMLDivElement>;
@@ -63,6 +65,8 @@ export class ServiciosEnVivoComponent implements OnInit, OnChanges, OnDestroy, A
   readonly TIPOEVENTO_ID = TIPOEVENTO_ID;
 
   ngOnInit(): void {
+    // Sin nieve mientras haya transmisión en pantalla.
+    this.nieveNavidad.suprimir();
     const tag = document.createElement('script');
 
     tag.src = 'https://www.youtube.com/iframe_api';
@@ -224,6 +228,7 @@ export class ServiciosEnVivoComponent implements OnInit, OnChanges, OnDestroy, A
   }
 
   ngOnDestroy(): void {
+    this.nieveNavidad.restaurar();
     if (this.cineActivo) document.body.style.overflow = '';
     window.removeEventListener('resize', this.onResize);
     this.sondeoSesiones?.detener();

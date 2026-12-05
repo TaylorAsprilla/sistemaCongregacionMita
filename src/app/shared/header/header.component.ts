@@ -16,6 +16,7 @@ import { FotoPerfilDialogoService } from 'src/app/core/services/foto-perfil-dial
 import { NotificacionesCampanaComponent } from '../notificaciones-campana/notificaciones-campana.component';
 import { SelectorIdiomaComponent } from '../selector-idioma/selector-idioma.component';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { GuirnaldaNavidadComponent } from '../guirnalda-navidad/guirnalda-navidad.component';
 
 declare var $: any;
 
@@ -36,6 +37,7 @@ declare var $: any;
     AvatarUsuarioComponent,
     NotificacionesCampanaComponent,
     SelectorIdiomaComponent,
+    GuirnaldaNavidadComponent,
     TranslocoPipe,
   ],
 })

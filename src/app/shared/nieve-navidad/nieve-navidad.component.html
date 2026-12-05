@@ -1,4 +1,4 @@
-@if (activa) {
+@if (activa && !suprimida()) {
   <div class="nieve" aria-hidden="true">
     @for (copo of copos; track $index) {
       <span

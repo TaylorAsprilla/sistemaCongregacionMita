@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { NieveNavidadService } from './nieve-navidad.service';
 
 interface Copo {
   izquierda: number;
@@ -17,7 +18,7 @@ export function esTemporadaNavidena(fecha: Date = new Date()): boolean {
 }
 
 /**
- * Nieve decorativa. No intercepta clics (pointer-events: none) y se desactiva
+ * Nieve decorativa, discreta y oculta durante la transmisión en vivo. No intercepta clics (pointer-events: none) y se desactiva
  * con "reducir movimiento" del sistema operativo.
  */
 @Component({
@@ -28,17 +29,18 @@ export function esTemporadaNavidena(fecha: Date = new Date()): boolean {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NieveNavidadComponent {
+  readonly suprimida = inject(NieveNavidadService).suprimida;
   readonly activa = esTemporadaNavidena();
-  readonly copos: Copo[] = this.activa ? this.generarCopos(40) : [];
+  readonly copos: Copo[] = this.activa ? this.generarCopos(24) : [];
 
   private generarCopos(cantidad: number): Copo[] {
     return Array.from({ length: cantidad }, () => ({
       izquierda: Math.random() * 100,
-      tamano: 4 + Math.random() * 8,
+      tamano: 3 + Math.random() * 5,
       duracion: 8 + Math.random() * 10,
       retraso: -Math.random() * 18,
       deriva: -30 + Math.random() * 60,
-      opacidad: 0.5 + Math.random() * 0.5,
+      opacidad: 0.4 + Math.random() * 0.4,
     }));
   }
 }
