@@ -1,0 +1,25 @@
+@if (activa) {
+  <div class="nieve" [style.clip-path]="recorte()" aria-hidden="true">
+    @for (copo of copos; track $index) {
+      <span
+        class="copo"
+        [class]="'copo copo--' + copo.capa"
+        [style.left.%]="copo.izquierda"
+        [style.width.px]="copo.tamano"
+        [style.height.px]="copo.tamano"
+        [style.opacity]="copo.opacidad"
+        [style.animation-duration.s]="copo.duracionCaida"
+        [style.animation-delay.s]="copo.retrasoCaida"
+      >
+        <span
+          class="copo__interior"
+          [class.copo__interior--cristal]="copo.cristal"
+          [style.animation-duration.s]="copo.duracionVaiven"
+          [style.animation-delay.s]="copo.retrasoVaiven"
+          [style.--amplitud.px]="copo.amplitud"
+          [style.--giro]="copo.giro"
+        ></span>
+      </span>
+    }
+  </div>
+}

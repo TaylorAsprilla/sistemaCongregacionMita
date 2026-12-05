@@ -427,3 +427,28 @@ a:hover {
     }
   }
 }
+
+// ---------------------------------------------------------------------------
+// Temporada navideña (la clase `tema-navidad` la pone AppComponent solo en temporada).
+// Sobrio: fondo con un velo cálido y un filo dorado bajo el escudo; sin cambiar el formulario.
+// ---------------------------------------------------------------------------
+:host-context(.tema-navidad) .login-page:not(.qr-page) {
+  background-color: #f4f8fb;
+  background-image:
+    radial-gradient(ellipse at 15% 0%, rgba(176, 58, 58, 0.09), transparent 55%),
+    radial-gradient(ellipse at 90% 100%, rgba(46, 125, 80, 0.1), transparent 55%);
+}
+
+:host-context(.tema-navidad) .login-page:not(.qr-page) .login-emblem {
+  filter: drop-shadow(0 6px 14px rgba(176, 58, 58, 0.18));
+}
+
+:host-context(.tema-navidad) .login-page:not(.qr-page) .col-md-8 > .text-center:first-child::after {
+  content: '';
+  display: block;
+  width: 72px;
+  height: 2px;
+  margin: 0.9rem auto 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #c9a24b, transparent);
+}

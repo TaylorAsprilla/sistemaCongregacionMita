@@ -352,3 +352,8 @@ iframe:is([src*='youtube.com'], [src*='youtube-nocookie.com'], [src*='player.vim
   font-weight: 300;
   letter-spacing: 0.5px;
 }
+
+/* Con header (área autenticada) la guirnalda cuelga del header; la fija de arriba solo se usa en el acceso. */
+body:has(.topbar) .guirnalda-global {
+  display: none;
+}
