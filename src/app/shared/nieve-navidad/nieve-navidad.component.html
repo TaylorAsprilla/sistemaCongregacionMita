@@ -1,0 +1,16 @@
+@if (activa) {
+  <div class="nieve" aria-hidden="true">
+    @for (copo of copos; track $index) {
+      <span
+        class="copo"
+        [style.left.%]="copo.izquierda"
+        [style.width.px]="copo.tamano"
+        [style.height.px]="copo.tamano"
+        [style.opacity]="copo.opacidad"
+        [style.animation-duration.s]="copo.duracion"
+        [style.animation-delay.s]="copo.retraso"
+        [style.--deriva.px]="copo.deriva"
+      ></span>
+    }
+  </div>
+}
