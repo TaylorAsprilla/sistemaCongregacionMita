@@ -42,6 +42,12 @@ export class ServiciosEnVivoComponent implements OnInit, OnChanges, OnDestroy, A
 
   @ViewChild('templateYouTubePlayer') templateYouTubePlayer: ElementRef<HTMLDivElement>;
   @ViewChild('escenario') escenario?: ElementRef<HTMLElement>;
+
+  /** La nieve navideña no cae sobre el escenario de la transmisión (cae en el resto de la página). */
+  @ViewChild('escenario') set escenarioSinNieve(ref: ElementRef<HTMLElement> | undefined) {
+    if (ref) this.nieveNavidad.excluirZona(ref.nativeElement);
+    else this.nieveNavidad.liberarZona();
+  }
   videoWidth: number | undefined;
   videoHeight: number | undefined;
 
@@ -65,8 +71,6 @@ export class ServiciosEnVivoComponent implements OnInit, OnChanges, OnDestroy, A
   readonly TIPOEVENTO_ID = TIPOEVENTO_ID;
 
   ngOnInit(): void {
-    // Sin nieve mientras haya transmisión en pantalla.
-    this.nieveNavidad.suprimir();
     const tag = document.createElement('script');
 
     tag.src = 'https://www.youtube.com/iframe_api';
@@ -228,7 +232,7 @@ export class ServiciosEnVivoComponent implements OnInit, OnChanges, OnDestroy, A
   }
 
   ngOnDestroy(): void {
-    this.nieveNavidad.restaurar();
+    this.nieveNavidad.liberarZona();
     if (this.cineActivo) document.body.style.overflow = '';
     window.removeEventListener('resize', this.onResize);
     this.sondeoSesiones?.detener();
