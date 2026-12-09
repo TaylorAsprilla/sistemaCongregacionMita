@@ -24,6 +24,13 @@ export enum SessionErrorCode {
   SESSION_EXPIRED = 'SESSION_EXPIRED',
 
   /**
+   * La sesión fue invalidada a propósito desde el servidor: un administrador cambió los permisos,
+   * las credenciales o el estado de la cuenta, o cerró sus sesiones. Sin este código el cliente seguía
+   * consultando con la sesión muerta (por ejemplo, el contador de notificaciones cada minuto).
+   */
+  SESSION_INVALIDATED = 'SESSION_INVALIDATED',
+
+  /**
    * El token JWT expiró.
    * El token tiene un tiempo de vida limitado configurado en el backend.
    */
@@ -170,6 +177,14 @@ export function getSessionErrorMessage(
       return {
         title: '⏱️ Sesión expirada',
         message: 'Tu sesión ha expirado. Por favor inicia sesión nuevamente.',
+        icon: 'info',
+      };
+
+    case SessionErrorCode.SESSION_INVALIDATED:
+      return {
+        title: 'Sesión cerrada',
+        message:
+          'Tu sesión fue cerrada porque hubo un cambio en tu cuenta (permisos, credenciales o estado) o un administrador la cerró. Inicia sesión nuevamente.',
         icon: 'info',
       };
 
