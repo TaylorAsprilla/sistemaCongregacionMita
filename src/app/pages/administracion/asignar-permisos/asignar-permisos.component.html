@@ -71,7 +71,7 @@
                   </form>
                 </div>
               }
-              @if (!!usuarioEncontrado.login && !!usuarioEncontrado.password) {
+              @if (!!usuarioEncontrado.login) {
                 <div class="col-md-6 px-4">
                   <form [formGroup]="passwordUsuarioForm" (ngSubmit)="resetPassword()">
                     <div class="form-group">

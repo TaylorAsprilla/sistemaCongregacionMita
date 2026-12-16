@@ -465,6 +465,11 @@ export class UsuarioService {
   login(formData: LoginForm) {
     return this.httpClient.post(`${base_url}/login`, formData).pipe(
       tap((resp: any) => {
+        // Un login con usuario y contraseña nunca es una sesión QR: si la pestaña conservaba la marca de un
+        // acceso QR anterior, la cabecera ocultaría "Cambiar contraseña" y se trataría la sesión como QR.
+        sessionStorage.removeItem('isQRLogin');
+        sessionStorage.removeItem('nombre');
+
         if (!!resp.congregacion) {
           sessionStorage.setItem('congregacion', resp.congregacion.congregacion);
           sessionStorage.setItem('email', resp.congregacion.email);
