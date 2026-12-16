@@ -32,7 +32,11 @@ describe('VerCensoComponent: pestaña de eliminados (solo ADMINISTRADOR)', () =>
     }) as UsuariosPorCongregacionInterface;
 
   const eliminados = [
-    feligres(3001, { estado: 'ELIMINADO', fechaEliminacion: '2025-04-02T15:00:00.000Z' }),
+    feligres(3001, {
+      estado: 'ELIMINADO',
+      fechaEliminacion: '2025-04-02T15:00:00.000Z',
+      eliminadoPor: { id: 12345, nombre: 'Luis Gómez', numeroCelular: '+57 300 111 2233' },
+    }),
     feligres(3002, { estado: 'ELIMINADO', fechaEliminacion: null }),
   ];
 
@@ -110,6 +114,26 @@ describe('VerCensoComponent: pestaña de eliminados (solo ADMINISTRADOR)', () =>
     expect(segunda.querySelector('.censo-fecha').textContent.trim()).toBe('Sin registro');
     const botones = Array.from(primera.querySelectorAll<HTMLElement>('td:last-child [title]')).map((b) => b.title);
     expect(botones).toEqual(['Más Información', 'Reactivar: devolver al censo de activos']);
+  });
+
+  it('muestra quién eliminó: nombre, número Mita y celular con enlace para llamar', () => {
+    mostrar({ mostrarEliminados: true, estado: 'ELIMINADO', usuarios: eliminados, totalUsuarios: 2 });
+
+    const [primera, segunda] = filas();
+    const celdaPrimera = primera.querySelector('.censo-eliminado-por');
+    expect(celdaPrimera.textContent).toContain('Luis Gómez');
+    expect(celdaPrimera.textContent).toContain('12.345');
+    const enlace = celdaPrimera.querySelector<HTMLAnchorElement>('a.eliminado-por__celular');
+    expect(enlace.getAttribute('href')).toMatch(/^tel:\+?57300/);
+    expect(enlace.textContent).toContain('+57 300 111 2233');
+    expect(segunda.querySelector('.censo-eliminado-por').textContent.trim()).toBe('Sin registro');
+    expect(elemento().querySelectorAll('thead th').length).toBe(9);
+  });
+
+  it('fuera de la pestaña de eliminados no hay columna «Eliminado por»', () => {
+    mostrar({ usuarios: [], totalUsuarios: 0 });
+
+    expect(elemento().textContent).not.toContain('Eliminado por');
   });
 
   it('si no tiene permiso, un estado ELIMINADO no abre la sección', () => {

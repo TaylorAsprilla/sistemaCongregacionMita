@@ -386,19 +386,22 @@
               </button>
             </th>
           }
+          @if (enEliminados) {
+            <th scope="col" class="text-center">Eliminado por</th>
+          }
           <th scope="col" class="text-center censo-th-acciones">Acciones</th>
         </tr>
       </thead>
       <tbody>
         @if (esperandoLista) {
           <tr class="censo-fila-mensaje">
-            <td [attr.colspan]="enSeccionConsulta ? 8 : 7" class="text-center text-muted py-4" role="status">
+            <td [attr.colspan]="columnasTabla" class="text-center text-muted py-4" role="status">
               Cargando feligreses...
             </td>
           </tr>
         } @else if (enSeccionConsulta && usuariosFiltrados.length === 0) {
           <tr class="censo-fila-mensaje">
-            <td colspan="8" class="text-center text-muted py-4 censo-vacio">
+            <td [attr.colspan]="columnasTabla" class="text-center text-muted py-4 censo-vacio">
               @if (servidorSinTranscendidos) {
                 <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
                 El servidor aún no tiene disponible la sección de transcendidos. Avise al administrador para actualizar
@@ -526,6 +529,32 @@
                 {{ formatearFechaTranscendio(fechaDeSeccion(usuario)) }}
               </td>
             }
+            @if (enEliminados) {
+              <td class="censo-eliminado-por" data-label="Eliminado por">
+                @if (usuario.eliminadoPor; as quien) {
+                  <div class="eliminado-por">
+                    <span class="eliminado-por__nombre">
+                      <i class="fas fa-user-shield" aria-hidden="true"></i>
+                      {{ quien.nombre || 'Usuario sin nombre registrado' }}
+                    </span>
+                    <span class="badge badge-secondary eliminado-por__mita" title="Número Mita de quien eliminó">
+                      # Mita {{ quien.id | numeroMita }}
+                    </span>
+                    @if (quien.numeroCelular) {
+                      <a
+                        class="eliminado-por__celular"
+                        href="tel:{{ quien.numeroCelular | telegram }}"
+                        [attr.aria-label]="'Llamar a ' + (quien.nombre || 'quien eliminó') + ' al ' + quien.numeroCelular"
+                      >
+                        <i class="fa fa-phone" aria-hidden="true"></i> {{ quien.numeroCelular }}
+                      </a>
+                    }
+                  </div>
+                } @else {
+                  <span class="text-muted">Sin registro</span>
+                }
+              </td>
+            }
             @if (esSoloConsulta(usuario)) {
               <!-- Feligrés transcendido o eliminado: solo consulta y reactivación -->
               <td class="censo-acciones-consulta censo-celda-acciones" data-label="Acciones">
@@ -644,6 +673,9 @@
           <th class="text-center">Congregación</th>
           @if (enSeccionConsulta) {
             <th class="text-center">Fecha</th>
+          }
+          @if (enEliminados) {
+            <th class="text-center">Eliminado por</th>
           }
           <th class="text-center">Acciones</th>
         </tr>

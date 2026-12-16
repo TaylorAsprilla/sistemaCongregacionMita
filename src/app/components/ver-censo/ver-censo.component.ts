@@ -375,6 +375,11 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
     return this.enTranscendidos || this.enEliminados;
   }
 
+  /** Columnas de la tabla: la de eliminados añade «Eliminado por». */
+  get columnasTabla(): number {
+    return this.enEliminados ? 9 : this.enSeccionConsulta ? 8 : 7;
+  }
+
   /** Columna de fecha de la sección visible (se usa también como clave de orden). */
   get columnaFecha(): 'fechaTranscendio' | 'fechaEliminacion' {
     return this.enEliminados ? 'fechaEliminacion' : 'fechaTranscendio';
@@ -857,7 +862,14 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
       ...(enTranscendidos
         ? { 'Fecha en que transcendió': this.formatearFechaTranscendio(usuario.fechaTranscendio) }
         : {}),
-      ...(enEliminados ? { 'Fecha en que se eliminó': this.formatearFechaTranscendio(usuario.fechaEliminacion) } : {}),
+      ...(enEliminados
+        ? {
+            'Fecha en que se eliminó': this.formatearFechaTranscendio(usuario.fechaEliminacion),
+            'Eliminado por': usuario.eliminadoPor?.nombre || 'Sin registro',
+            'Número Mita de quien eliminó': usuario.eliminadoPor?.id ?? 'Sin registro',
+            'Celular de quien eliminó': usuario.eliminadoPor?.numeroCelular || 'Sin registro',
+          }
+        : {}),
       Nombre: `${usuario.primerNombre} ${usuario.segundoNombre || ''} ${usuario.primerApellido} ${
         usuario.segundoApellido || ''
       }`,
