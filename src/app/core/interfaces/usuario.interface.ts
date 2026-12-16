@@ -139,15 +139,19 @@ export interface UsuariosPorCongregacionInterface {
   estado: boolean | string;
   /** Solo en la sección de transcendidos: fecha ISO en que se registró, o null si no hay registro. */
   fechaTranscendio?: string | null;
+  /** Fecha en que se registró la eliminación (solo en la sección de eliminados, para el ADMINISTRADOR). */
+  fechaEliminacion?: string | null;
 }
 
 /** Secciones del censo: feligreses activos actualmente y feligreses que transcendieron. */
-export type EstadoCenso = 'ACTIVO' | 'TRANSCENDIO';
+export type EstadoCenso = 'ACTIVO' | 'TRANSCENDIO' | 'ELIMINADO';
 
 /** Estadística del censo dentro del ámbito de quien consulta. Un transcendido nunca cuenta como activo. */
 export interface ResumenCenso {
   activos: number;
   transcendieron: number;
+  /** Solo lo envía el servidor al ADMINISTRADOR; para el resto no existe. */
+  eliminados?: number;
 }
 
 export interface usuarioCongregacionPaisInterface {

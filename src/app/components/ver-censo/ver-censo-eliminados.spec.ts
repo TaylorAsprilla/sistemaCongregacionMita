@@ -1,0 +1,134 @@
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import Swal from 'sweetalert2';
+import { FotoPerfilService } from 'src/app/core/services/foto-perfil.service';
+import { UsuariosPorCongregacionInterface } from 'src/app/core/interfaces/usuario.interface';
+import { CampoService } from 'src/app/services/campo/campo.service';
+import { CongregacionService } from 'src/app/services/congregacion/congregacion.service';
+import { ExportarExcelService } from 'src/app/services/exportar-excel/exportar-excel.service';
+import { PaisService } from 'src/app/services/pais/pais.service';
+import { UsuarioService } from 'src/app/services/usuario/usuario.service';
+import { VerCensoComponent } from './ver-censo.component';
+
+describe('VerCensoComponent: pestaña de eliminados (solo ADMINISTRADOR)', () => {
+  let fixture: ComponentFixture<VerCensoComponent>;
+  let componente: VerCensoComponent;
+  let activarUsuario: jasmine.Spy;
+  let fire: jasmine.Spy;
+
+  const feligres = (id: number, datos: Partial<UsuariosPorCongregacionInterface> = {}) =>
+    ({
+      id,
+      primerNombre: 'Ana',
+      segundoNombre: '',
+      primerApellido: `Pérez${id}`,
+      segundoApellido: '',
+      email: `ana${id}@prueba.test`,
+      numeroCelular: '',
+      fechaNacimiento: new Date(1980, 0, 1),
+      estado: 'ACTIVO',
+      ...datos,
+    }) as UsuariosPorCongregacionInterface;
+
+  const eliminados = [
+    feligres(3001, { estado: 'ELIMINADO', fechaEliminacion: '2025-04-02T15:00:00.000Z' }),
+    feligres(3002, { estado: 'ELIMINADO', fechaEliminacion: null }),
+  ];
+
+  const mostrar = (entradas: Record<string, unknown>) => {
+    Object.entries(entradas).forEach(([nombre, valor]) => fixture.componentRef.setInput(nombre, valor));
+    fixture.detectChanges();
+  };
+  const elemento = (): HTMLElement => fixture.nativeElement;
+  const pestanas = () => Array.from(elemento().querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  const filas = () => Array.from(elemento().querySelectorAll<HTMLTableRowElement>('tbody tr'));
+
+  beforeEach(async () => {
+    activarUsuario = jasmine.createSpy('activarUsuario').and.returnValue(of({ ok: true }));
+    fire = spyOn(Swal, 'fire').and.resolveTo({ isConfirmed: true } as any);
+
+    await TestBed.configureTestingModule({
+      imports: [VerCensoComponent],
+      providers: [
+        { provide: UsuarioService, useValue: { activarUsuario } },
+        { provide: PaisService, useValue: { getPaises: () => of([]) } },
+        { provide: CongregacionService, useValue: { getCongregaciones: () => of([]) } },
+        { provide: CampoService, useValue: { getCampos: () => of([]) } },
+        { provide: ExportarExcelService, useValue: { exportToExcel: () => undefined } },
+        {
+          provide: FotoPerfilService,
+          useValue: {
+            cambio: signal({ id: 0, foto: null, revision: 0 }),
+            resolverUrl: () => Promise.resolve(null),
+            invalidar: () => undefined,
+          },
+        },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(VerCensoComponent);
+    componente = fixture.componentInstance;
+  });
+
+  it('sin permiso solo hay dos pestañas: no existe la de eliminados', () => {
+    mostrar({ usuarios: [], totalUsuarios: 0, resumen: { activos: 3, transcendieron: 1, eliminados: 9 } });
+
+    expect(pestanas().map((p) => p.textContent.trim())).not.toContain(jasmine.stringMatching(/Eliminados/));
+    expect(pestanas().length).toBe(2);
+  });
+
+  it('el ADMINISTRADOR ve la pestaña con su contador y al pulsarla emite ELIMINADO', () => {
+    const emitidos: string[] = [];
+    componente.cambioEstado.subscribe((estado) => emitidos.push(estado));
+    mostrar({
+      mostrarEliminados: true,
+      usuarios: [],
+      totalUsuarios: 0,
+      resumen: { activos: 3, transcendieron: 1, eliminados: 9 },
+    });
+
+    expect(pestanas().length).toBe(3);
+    expect(pestanas()[2].textContent).toContain('Eliminados');
+    expect(pestanas()[2].querySelector('.censo-pestana-conteo').textContent.trim()).toBe('9');
+
+    pestanas()[2].click();
+    expect(emitidos).toEqual(['ELIMINADO']);
+  });
+
+  it('en la sección de eliminados muestra la fecha y solo consulta y reactivar', () => {
+    mostrar({
+      mostrarEliminados: true,
+      estado: 'ELIMINADO',
+      usuarios: eliminados,
+      totalUsuarios: 2,
+      resumen: { activos: 3, transcendieron: 1, eliminados: 2 },
+    });
+
+    const [primera, segunda] = filas();
+    expect(primera.querySelector('.censo-fecha').textContent.trim()).toBe('02/04/2025');
+    expect(segunda.querySelector('.censo-fecha').textContent.trim()).toBe('Sin registro');
+    const botones = Array.from(primera.querySelectorAll<HTMLElement>('td:last-child [title]')).map((b) => b.title);
+    expect(botones).toEqual(['Más Información', 'Reactivar: devolver al censo de activos']);
+  });
+
+  it('si no tiene permiso, un estado ELIMINADO no abre la sección', () => {
+    mostrar({ estado: 'ELIMINADO', usuarios: eliminados, totalUsuarios: 2 });
+
+    expect(componente.enEliminados).toBeFalse();
+    expect(pestanas().length).toBe(2);
+  });
+
+  it('reactivar a un eliminado avisa que se eliminó por error y llama a activar', async () => {
+    mostrar({ mostrarEliminados: true, estado: 'ELIMINADO', usuarios: eliminados, totalUsuarios: 2 });
+    const actualizado = spyOn(componente.censoActualizado, 'emit');
+
+    componente.reactivarUsuarioHandler(eliminados[0]);
+    await fire.calls.mostRecent().returnValue;
+    await Promise.resolve();
+
+    expect(fire.calls.first().args[0].text).toContain('se eliminó por error');
+    expect(activarUsuario).toHaveBeenCalledWith({ id: 3001 });
+    expect(actualizado).toHaveBeenCalledTimes(1);
+  });
+});

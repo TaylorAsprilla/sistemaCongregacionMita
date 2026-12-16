@@ -368,17 +368,17 @@
               }
             </button>
           </th>
-          @if (enTranscendidos) {
+          @if (enSeccionConsulta) {
             <th
               scope="col"
               class="text-center"
               [attr.aria-sort]="
-                columnaOrdenada === 'fechaTranscendio' ? (ordenAscendente ? 'ascending' : 'descending') : null
+                columnaOrdenada === columnaFecha ? (ordenAscendente ? 'ascending' : 'descending') : null
               "
             >
-              <button type="button" class="censo-orden" (click)="ordenarPorColumna('fechaTranscendio')">
+              <button type="button" class="censo-orden" (click)="ordenarPorColumna(columnaFecha)">
                 Fecha
-                @if (columnaOrdenada === 'fechaTranscendio') {
+                @if (columnaOrdenada === columnaFecha) {
                   <i [class]="ordenAscendente ? 'fas fa-sort-up' : 'fas fa-sort-down'" aria-hidden="true"></i>
                 } @else {
                   <i class="fas fa-sort" aria-hidden="true"></i>
@@ -392,11 +392,11 @@
       <tbody>
         @if (esperandoLista) {
           <tr class="censo-fila-mensaje">
-            <td [attr.colspan]="enTranscendidos ? 8 : 7" class="text-center text-muted py-4" role="status">
+            <td [attr.colspan]="enSeccionConsulta ? 8 : 7" class="text-center text-muted py-4" role="status">
               Cargando feligreses...
             </td>
           </tr>
-        } @else if (enTranscendidos && usuariosFiltrados.length === 0) {
+        } @else if (enSeccionConsulta && usuariosFiltrados.length === 0) {
           <tr class="censo-fila-mensaje">
             <td colspan="8" class="text-center text-muted py-4 censo-vacio">
               @if (servidorSinTranscendidos) {
@@ -404,9 +404,13 @@
                 El servidor aún no tiene disponible la sección de transcendidos. Avise al administrador para actualizar
                 el sistema.
               } @else if (usuarios.length === 0) {
-                No hay feligreses registrados como transcendidos.
+                {{ enEliminados ? 'No hay feligreses eliminados.' : 'No hay feligreses registrados como transcendidos.' }}
               } @else {
-                Ningún feligrés transcendido coincide con los filtros aplicados.
+                {{
+                  enEliminados
+                    ? 'Ningún feligrés eliminado coincide con los filtros aplicados.'
+                    : 'Ningún feligrés transcendido coincide con los filtros aplicados.'
+                }}
               }
             </td>
           </tr>
@@ -517,13 +521,13 @@
                 }
               </p>
             </td>
-            @if (enTranscendidos) {
+            @if (enSeccionConsulta) {
               <td class="text-center text-nowrap censo-fecha" data-label="Fecha">
-                {{ formatearFechaTranscendio(usuario.fechaTranscendio) }}
+                {{ formatearFechaTranscendio(fechaDeSeccion(usuario)) }}
               </td>
             }
-            @if (esTranscendido(usuario)) {
-              <!-- Feligrés transcendido: solo consulta y reactivación -->
+            @if (esSoloConsulta(usuario)) {
+              <!-- Feligrés transcendido o eliminado: solo consulta y reactivación -->
               <td class="censo-acciones-consulta censo-celda-acciones" data-label="Acciones">
                 <div class="censo-acciones">
                   <button
@@ -638,7 +642,7 @@
           <th class="text-center">Edad</th>
           <th class="text-center">Celular</th>
           <th class="text-center">Congregación</th>
-          @if (enTranscendidos) {
+          @if (enSeccionConsulta) {
             <th class="text-center">Fecha</th>
           }
           <th class="text-center">Acciones</th>

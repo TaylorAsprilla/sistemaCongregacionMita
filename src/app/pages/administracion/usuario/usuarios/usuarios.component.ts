@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { EstadoCenso, ResumenCenso, UsuariosPorCongregacionInterface } from 'src/app/core/interfaces/usuario.interface';
 import { UsuarioModel } from 'src/app/core/models/usuario.model';
-import { RUTAS } from 'src/app/routes/menu-items';
+import { ROLES, RUTAS } from 'src/app/routes/menu-items';
 import { EnviarCorreoService } from 'src/app/services/enviar-correo/enviar-correo.service';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
 import Swal from 'sweetalert2';
@@ -35,6 +35,9 @@ export default class UsuariosComponent implements OnInit, OnDestroy {
   // Sección del censo visible (activos o transcendidos) y estadística del ámbito consultado
   estado: EstadoCenso = ESTADO_CENSO.ACTIVO;
   resumen: ResumenCenso | null = null;
+
+  /** Solo el permiso ADMINISTRADOR exacto ve la pestaña de eliminados (el backend lo exige igual). */
+  readonly esAdministrador: boolean = (this.usuarioService.role ?? []).includes(ROLES.ADMINISTRADOR);
 
   // Subscription
   usuarioSubscription: Subscription;
