@@ -90,6 +90,8 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
   @Input() estado: EstadoCenso = ESTADO_CENSO.ACTIVO;
   /** Estadística del censo (activos y transcendidos). Es null si el servidor no la envía. */
   @Input() resumen: ResumenCenso | null = null;
+  /** Muestra la pestaña de eliminados. Solo la activa la página del censo general para el ADMINISTRADOR. */
+  @Input() mostrarEliminados: boolean = false;
   /** La página está pidiendo la lista al servidor. */
   @Input() cargandoLista: boolean = false;
 
@@ -111,7 +113,7 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
   /** Un feligrés volvió al censo de activos (o ya lo estaba): la página debe recargar la lista. */
   @Output() censoActualizado = new EventEmitter<void>();
 
-  readonly pestanas: { estado: EstadoCenso; etiqueta: string; descripcion: string; icono: string }[] = [
+  private readonly pestanasBase: { estado: EstadoCenso; etiqueta: string; descripcion: string; icono: string }[] = [
     { estado: ESTADO_CENSO.ACTIVO, etiqueta: 'Activos', descripcion: 'Activos actualmente', icono: 'fas fa-users' },
     {
       estado: ESTADO_CENSO.TRANSCENDIO,
@@ -120,6 +122,20 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
       icono: 'fa fa-cloud',
     },
   ];
+  private readonly pestanasConEliminados = [
+    ...this.pestanasBase,
+    {
+      estado: ESTADO_CENSO.ELIMINADO as EstadoCenso,
+      etiqueta: 'Eliminados',
+      descripcion: 'Eliminados',
+      icono: 'fas fa-user-slash',
+    },
+  ];
+
+  /** Pestañas visibles: la de eliminados solo existe cuando la página la habilita (ADMINISTRADOR). */
+  get pestanas() {
+    return this.mostrarEliminados ? this.pestanasConEliminados : this.pestanasBase;
+  }
   readonly sinRegistroFecha = SIN_REGISTRO_FECHA;
   /** Se cambió de pestaña y aún no llega la lista nueva: no se muestran las filas de la anterior. */
   cambiandoPestana: boolean = false;
@@ -349,8 +365,31 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
     return this.estado === ESTADO_CENSO.TRANSCENDIO;
   }
 
+  /** La pestaña visible es la de eliminados (tabla en modo consulta, solo para el ADMINISTRADOR). */
+  get enEliminados(): boolean {
+    return this.estado === ESTADO_CENSO.ELIMINADO && this.mostrarEliminados;
+  }
+
+  /** Transcendidos o eliminados: filas de solo consulta y reactivación, con su columna de fecha. */
+  get enSeccionConsulta(): boolean {
+    return this.enTranscendidos || this.enEliminados;
+  }
+
+  /** Columna de fecha de la sección visible (se usa también como clave de orden). */
+  get columnaFecha(): 'fechaTranscendio' | 'fechaEliminacion' {
+    return this.enEliminados ? 'fechaEliminacion' : 'fechaTranscendio';
+  }
+
   get tituloConteo(): string {
+    if (this.enEliminados) {
+      return 'Feligreses eliminados';
+    }
     return this.enTranscendidos ? 'Feligreses que transcendieron' : 'Feligreses activos actualmente';
+  }
+
+  /** Fecha de la sección visible para una fila (transcendió o fue eliminado). */
+  fechaDeSeccion(usuario: UsuariosPorCongregacionInterface): string | null | undefined {
+    return this.enEliminados ? usuario?.fechaEliminacion : usuario?.fechaTranscendio;
   }
 
   /**
@@ -383,6 +422,9 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
    */
   conteoPestana(estado: EstadoCenso): number | null {
     if (this.resumen) {
+      if (estado === ESTADO_CENSO.ELIMINADO) {
+        return this.resumen.eliminados ?? null;
+      }
       return estado === ESTADO_CENSO.TRANSCENDIO ? this.resumen.transcendieron : this.resumen.activos;
     }
     return estado === this.estado && !this.esperandoLista ? (this.usuarios?.length ?? 0) : null;
@@ -426,6 +468,15 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
     return this.enTranscendidos || usuario?.estado === ESTADO_CENSO.TRANSCENDIO;
   }
 
+  /** Fila de solo consulta y reactivación: transcendido o eliminado, sea cual sea la pestaña. */
+  esSoloConsulta(usuario: UsuariosPorCongregacionInterface): boolean {
+    return (
+      this.enSeccionConsulta ||
+      usuario?.estado === ESTADO_CENSO.TRANSCENDIO ||
+      (this.mostrarEliminados && usuario?.estado === ESTADO_CENSO.ELIMINADO)
+    );
+  }
+
   nombreCompleto(usuario: UsuariosPorCongregacionInterface): string {
     return [usuario?.primerNombre, usuario?.segundoNombre, usuario?.primerApellido, usuario?.segundoApellido]
       .filter((parte) => !!parte)
@@ -438,11 +489,13 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
       return;
     }
     const nombre = this.nombreCompleto(usuario);
+    const eliminado = usuario?.estado === ESTADO_CENSO.ELIMINADO || this.enEliminados;
+    const motivo = eliminado ? 'se eliminó por error' : 'se marcó como transcendido por error';
 
     Swal.fire({
       title: 'Reactivar feligrés',
       // Se muestra como texto: el nombre nunca se interpreta como HTML.
-      text: `¿Desea devolver a ${nombre} al censo de activos? Use esta opción solo si se marcó como transcendido por error.`,
+      text: `¿Desea devolver a ${nombre} al censo de activos? Use esta opción solo si ${motivo}.`,
       icon: 'question',
       showCancelButton: true,
       confirmButtonColor: configuracion.CONFIRM_BUTTON_COLOR,
@@ -750,9 +803,10 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
           valorB = (b.usuarioCongregacionCongregacion?.[0]?.congregacion || '').toLowerCase();
           break;
         case 'fechaTranscendio':
+        case 'fechaEliminacion':
           // Las fechas sin registro quedan al principio en orden ascendente.
-          valorA = a.fechaTranscendio ? new Date(a.fechaTranscendio).getTime() : 0;
-          valorB = b.fechaTranscendio ? new Date(b.fechaTranscendio).getTime() : 0;
+          valorA = a[columna] ? new Date(a[columna]).getTime() : 0;
+          valorB = b[columna] ? new Date(b[columna]).getTime() : 0;
           break;
         default:
           return 0;
@@ -796,12 +850,14 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
 
   exportarDatosFiltrados(): void {
     const enTranscendidos = this.enTranscendidos;
+    const enEliminados = this.enEliminados;
     const datosParaExportar = this.usuariosFiltrados.map((usuario) => ({
       ID: usuario.id,
-      // En la sección de transcendidos se añade la fecha en que se registró.
+      // En las secciones de transcendidos y eliminados se añade la fecha en que se registró.
       ...(enTranscendidos
         ? { 'Fecha en que transcendió': this.formatearFechaTranscendio(usuario.fechaTranscendio) }
         : {}),
+      ...(enEliminados ? { 'Fecha en que se eliminó': this.formatearFechaTranscendio(usuario.fechaEliminacion) } : {}),
       Nombre: `${usuario.primerNombre} ${usuario.segundoNombre || ''} ${usuario.primerApellido} ${
         usuario.segundoApellido || ''
       }`,
@@ -822,7 +878,11 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
       'Pais Direccion': usuario.paisDireccion || '',
     }));
 
-    const nombreArchivo = enTranscendidos ? `${this.nombreArchivo} - transcendidos` : this.nombreArchivo;
+    const nombreArchivo = enTranscendidos
+      ? `${this.nombreArchivo} - transcendidos`
+      : enEliminados
+        ? `${this.nombreArchivo} - eliminados`
+        : this.nombreArchivo;
     this.exportarExcelService.exportToExcel(datosParaExportar, nombreArchivo);
   }
 

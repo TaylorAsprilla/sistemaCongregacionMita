@@ -78,4 +78,26 @@ describe('utilidades del censo', () => {
       expect(lista.estado).toBe('TRANSCENDIO');
     });
   });
+
+  describe('sección de eliminados (ADMINISTRADOR)', () => {
+    it('pide el estado ELIMINADO y conserva el contador solo si el servidor lo envía', () => {
+      expect(parametroEstadoCenso('ELIMINADO')).toBe('&estado=ELIMINADO');
+      expect(leerResumenCenso({ activos: 5, transcendieron: 1, eliminados: 3 })).toEqual({
+        activos: 5,
+        transcendieron: 1,
+        eliminados: 3,
+      });
+      expect(leerResumenCenso({ activos: 5, transcendieron: 1 })).toEqual({ activos: 5, transcendieron: 1 });
+    });
+
+    it('si se pidieron eliminados solo conserva filas ELIMINADO (un backend anterior devolvería activos)', () => {
+      const lista = normalizarRespuestaCenso(
+        { totalUsuarios: 2, usuarios: [fila(1, 'ACTIVO'), fila(2, 'ELIMINADO')] },
+        'ELIMINADO',
+      );
+      expect(lista.estado).toBe('ELIMINADO');
+      expect(lista.usuarios.map((u) => u.id)).toEqual([2]);
+      expect(lista.totalUsuarios).toBe(1);
+    });
+  });
 });

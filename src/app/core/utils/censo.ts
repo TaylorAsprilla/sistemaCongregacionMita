@@ -8,6 +8,7 @@ import {
 export const ESTADO_CENSO = {
   ACTIVO: 'ACTIVO',
   TRANSCENDIO: 'TRANSCENDIO',
+  ELIMINADO: 'ELIMINADO',
 } as const satisfies Record<string, EstadoCenso>;
 
 /** Texto que se muestra cuando un feligrés transcendido no tiene fecha registrada. */
@@ -21,7 +22,11 @@ export function leerResumenCenso(resumen: unknown): ResumenCenso | null {
   if (!dato || !esConteo(dato.activos) || !esConteo(dato.transcendieron)) {
     return null;
   }
-  return { activos: dato.activos, transcendieron: dato.transcendieron };
+  return {
+    activos: dato.activos,
+    transcendieron: dato.transcendieron,
+    ...(esConteo(dato.eliminados) ? { eliminados: dato.eliminados } : {}),
+  };
 }
 
 /**
@@ -30,8 +35,8 @@ export function leerResumenCenso(resumen: unknown): ResumenCenso | null {
  * ayudante, que sin parámetro devuelve cualquier estado).
  */
 export function parametroEstadoCenso(estado?: EstadoCenso, siempre: boolean = false): string {
-  if (estado === ESTADO_CENSO.TRANSCENDIO) {
-    return `&estado=${ESTADO_CENSO.TRANSCENDIO}`;
+  if (estado === ESTADO_CENSO.TRANSCENDIO || estado === ESTADO_CENSO.ELIMINADO) {
+    return `&estado=${estado}`;
   }
   return siempre && estado === ESTADO_CENSO.ACTIVO ? `&estado=${ESTADO_CENSO.ACTIVO}` : '';
 }
@@ -46,17 +51,15 @@ export function normalizarRespuestaCenso(
   estadoPedido: EstadoCenso = ESTADO_CENSO.ACTIVO,
 ): ListaCenso {
   const recibidos = Array.isArray(respuesta?.usuarios) ? respuesta.usuarios : [];
-  const pidioTranscendidos = estadoPedido === ESTADO_CENSO.TRANSCENDIO;
-  const usuarios = pidioTranscendidos
-    ? recibidos.filter((usuario) => usuario?.estado === ESTADO_CENSO.TRANSCENDIO)
-    : recibidos;
+  const pidioSeccion = estadoPedido === ESTADO_CENSO.TRANSCENDIO || estadoPedido === ESTADO_CENSO.ELIMINADO;
+  const usuarios = pidioSeccion ? recibidos.filter((usuario) => usuario?.estado === estadoPedido) : recibidos;
   const totalRecibido = Number(respuesta?.totalUsuarios);
 
   return {
     usuarios,
     totalUsuarios:
       usuarios.length === recibidos.length && Number.isFinite(totalRecibido) ? totalRecibido : usuarios.length,
-    estado: pidioTranscendidos ? ESTADO_CENSO.TRANSCENDIO : ESTADO_CENSO.ACTIVO,
+    estado: pidioSeccion ? estadoPedido : ESTADO_CENSO.ACTIVO,
     resumen: leerResumenCenso(respuesta?.resumen),
   };
 }
