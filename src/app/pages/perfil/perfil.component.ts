@@ -59,6 +59,11 @@ export class PerfilComponent implements OnInit, OnDestroy {
     return !!this.usuario && this.usuario.id === this.usuarioService.usuarioId;
   }
 
+  /** Quien solo tiene permisos de multimedia consulta el perfil sin poder modificarlo. */
+  get soloLectura(): boolean {
+    return this.usuarioService.soloPermisosMultimedia;
+  }
+
   get nombreCompleto(): string {
     const u = this.usuario;
     return u ? [u.primerNombre, u.segundoNombre, u.primerApellido, u.segundoApellido].filter(Boolean).join(' ') : '';

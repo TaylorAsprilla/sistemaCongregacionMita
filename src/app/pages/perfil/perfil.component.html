@@ -6,7 +6,14 @@
     [editable]="esPerfilPropio"
   />
 }
+@if (soloLectura) {
+  <div class="alert alert-info d-flex align-items-center mx-3 mt-3" role="status">
+    <i class="fa fa-lock me-2" aria-hidden="true"></i>
+    <span>Con su permiso de multimedia puede consultar su perfil, pero no modificar la información.</span>
+  </div>
+}
 <app-informacion-usuario
+  [soloLectura]="soloLectura"
   [campos]="campos"
   [codigoDeMarcadoSeparado]="false"
   [congregaciones]="congregaciones"

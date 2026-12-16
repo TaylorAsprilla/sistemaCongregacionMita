@@ -110,6 +110,16 @@ export class UsuarioService {
     return this.role.includes(ROLES.ADMINISTRADOR_PAIS);
   }
 
+  /**
+   * ¿Todos sus permisos son de multimedia? Entonces ve su perfil pero no puede cambiarlo. Es solo
+   * presentación: el backend rechaza el guardado (403 PERFIL_SOLO_LECTURA).
+   */
+  get soloPermisosMultimedia(): boolean {
+    const permisos = this.role ?? [];
+    const multimedia: string[] = [ROLES.MULTIMEDIA, ROLES.ADMINISTRADOR_MULTIMEDIA, ROLES.APROBADOR_MULTIMEDIA];
+    return permisos.length > 0 && permisos.every((permiso) => multimedia.includes(permiso));
+  }
+
   get isQRLogin() {
     return sessionStorage.getItem('isQRLogin') === 'isQRLogin';
   }

@@ -1016,6 +1016,7 @@
               <button (click)="previous()" type="button" name="previous" class="next btn btn-primary botonPrincipal">
                 Anterior
               </button>
+  @if (!soloLectura) {
               <button
                 type="submit"
                 class="btn btn-primary"
@@ -1024,6 +1025,7 @@
               >
                 <i class="fa fa-save" aria-hidden="true"></i> Registro
               </button>
+  }
             </div>
           </div>
         </fieldset>
