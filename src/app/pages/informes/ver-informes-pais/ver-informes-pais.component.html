@@ -302,6 +302,12 @@
                     </td>
                   }
                   <td data-label="Responsable">
+                      <div class="d-flex align-items-center gap-2">
+                        <app-avatar-usuario
+                          [usuarioId]="responsable.id"
+                          [nombre]="obtenerNombreCompleto(responsable)"
+                          [tamano]="32"
+                        />
                       <div class="datos-responsable">
                         <span>{{ obtenerNombreCompleto(responsable) }}</span>
                         @if (responsable.numeroCelular) {
@@ -309,6 +315,7 @@
                         } @else {
                           <span class="celular-responsable">Sin celular registrado</span>
                         }
+                      </div>
                       </div>
                   </td>
                   <td class="contacto-pendiente" data-label="Contactar">
@@ -417,7 +424,14 @@
                   @for (informe of informesPaginados; track informe.id; let i = $index) {
                     <tr>
                       <td data-label="Obrero">
-                        <span>{{ obtenerNombreCompleto(informe.usuario) }}</span>
+                        <div class="d-flex align-items-center gap-2">
+                          <app-avatar-usuario
+                            [usuarioId]="informe.usuario.id"
+                            [nombre]="obtenerNombreCompleto(informe.usuario)"
+                            [tamano]="32"
+                          />
+                          <span>{{ obtenerNombreCompleto(informe.usuario) }}</span>
+                        </div>
                       </td>
                       <td data-label="Celular">
                         @if (informe.usuario.numeroCelular) {

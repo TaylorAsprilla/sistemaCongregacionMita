@@ -6,11 +6,12 @@ import { FormsModule } from '@angular/forms';
 import { UsuariosPorCongregacionInterface } from 'src/app/core/interfaces/usuario.interface';
 import { Router } from '@angular/router';
 import { RUTAS } from 'src/app/routes/menu-items';
+import { AvatarUsuarioComponent } from 'src/app/shared/avatar-usuario/avatar-usuario.component';
 
 @Component({
   selector: 'app-ver-grupo-de-gemelos',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, AvatarUsuarioComponent],
   templateUrl: './ver-grupo-de-gemelos.component.html',
   styleUrl: './ver-grupo-de-gemelos.component.scss',
 })
