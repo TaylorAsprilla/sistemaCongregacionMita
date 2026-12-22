@@ -533,22 +533,20 @@
               <td class="censo-eliminado-por" [attr.data-label]="etiquetaQuienCambio">
                 @if (quienCambioEstado(usuario); as quien) {
                   <div class="eliminado-por">
-                    <span class="eliminado-por__nombre">
-                      <i class="fas fa-user-shield" aria-hidden="true"></i>
-                      {{ quien.nombre || 'Usuario sin nombre registrado' }}
+                    <span class="eliminado-por__nombre">{{ quien.nombre || 'Usuario sin nombre registrado' }}</span>
+                    <span class="eliminado-por__detalle">
+                      <span title="Número Mita de quien realizó el cambio">Mita {{ quien.id | numeroMita }}</span>
+                      @if (quien.numeroCelular) {
+                        <span aria-hidden="true">·</span>
+                        <a
+                          class="eliminado-por__celular"
+                          href="tel:{{ quien.numeroCelular | telegram }}"
+                          [attr.aria-label]="'Llamar a ' + (quien.nombre || 'quien realizó el cambio') + ' al ' + quien.numeroCelular"
+                        >
+                          {{ quien.numeroCelular }}
+                        </a>
+                      }
                     </span>
-                    <span class="badge badge-secondary eliminado-por__mita" title="Número Mita de quien realizó el cambio">
-                      # Mita {{ quien.id | numeroMita }}
-                    </span>
-                    @if (quien.numeroCelular) {
-                      <a
-                        class="eliminado-por__celular"
-                        href="tel:{{ quien.numeroCelular | telegram }}"
-                        [attr.aria-label]="'Llamar a ' + (quien.nombre || 'quien realizó el cambio') + ' al ' + quien.numeroCelular"
-                      >
-                        <i class="fa fa-phone" aria-hidden="true"></i> {{ quien.numeroCelular }}
-                      </a>
-                    }
                   </div>
                 } @else {
                   <span class="text-muted">Sin registro</span>

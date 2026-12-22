@@ -382,7 +382,7 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
 
   /** Encabezado de la columna de quien cambió el estado según la sección visible. */
   get etiquetaQuienCambio(): string {
-    return this.enEliminados ? 'Eliminado por' : 'Registrado por';
+    return this.enEliminados ? 'Eliminado por' : 'Transcendió por';
   }
 
   /** Quién eliminó o registró la transcendencia del feligrés (null si no hay registro de auditoría). */
@@ -872,9 +872,9 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
       ...(enTranscendidos
         ? {
             'Fecha en que transcendió': this.formatearFechaTranscendio(usuario.fechaTranscendio),
-            'Registrado por': usuario.transcendidoPor?.nombre || 'Sin registro',
-            'Número Mita de quien registró': usuario.transcendidoPor?.id ?? 'Sin registro',
-            'Celular de quien registró': usuario.transcendidoPor?.numeroCelular || 'Sin registro',
+            'Transcendió por': usuario.transcendidoPor?.nombre || 'Sin registro',
+            'Número Mita de quien lo transcendió': usuario.transcendidoPor?.id ?? 'Sin registro',
+            'Celular de quien lo transcendió': usuario.transcendidoPor?.numeroCelular || 'Sin registro',
           }
         : {}),
       ...(enEliminados
