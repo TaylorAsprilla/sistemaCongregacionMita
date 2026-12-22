@@ -70,6 +70,20 @@ export class BuscarUsuarioComponent implements OnInit, OnDestroy, OnChanges {
     });
   }
 
+  /** Al pegar un número Mita con separador de miles (1.256) se conserva solo 1256. */
+  pegarNumeroMita(evento: ClipboardEvent) {
+    const texto = evento.clipboardData?.getData('text') ?? '';
+    const soloDigitos = texto.replace(/\./g, '').replace(/\s/g, '');
+    if (soloDigitos === texto) {
+      return;
+    }
+    evento.preventDefault();
+    if (/^\d+$/.test(soloDigitos)) {
+      this.numeroMitaForm.get('numeroMita').setValue(soloDigitos);
+      this.numeroMitaForm.get('numeroMita').markAsDirty();
+    }
+  }
+
   buscarFeligres(id: string) {
     this.asignarPermisos = false;
     this.usuarioSubscription = this.usuarioService.getUsuario(Number(id)).subscribe({

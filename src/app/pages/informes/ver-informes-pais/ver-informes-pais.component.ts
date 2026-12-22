@@ -20,13 +20,14 @@ import Swal from 'sweetalert2';
 import { ROLES, RUTAS } from 'src/app/routes/menu-items';
 import { DashboardSupervisionComponent } from 'src/app/pages/administracion/reportes/dashboard-supervision/dashboard-supervision.component';
 import { obtenerPeriodoInforme, obtenerPeriodoInformeDesdeFecha } from 'src/app/core/utils/periodo-informe';
+import { AvatarUsuarioComponent } from 'src/app/shared/avatar-usuario/avatar-usuario.component';
 
 @Component({
   selector: 'app-ver-informes-pais',
   templateUrl: './ver-informes-pais.component.html',
   styleUrls: ['./ver-informes-pais.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, WhatsappPipe, TelegramPipe, DashboardSupervisionComponent],
+  imports: [CommonModule, FormsModule, WhatsappPipe, TelegramPipe, DashboardSupervisionComponent, AvatarUsuarioComponent],
 })
 export class VerInformesPaisComponent implements OnInit {
   private informeService = inject(InformeService);

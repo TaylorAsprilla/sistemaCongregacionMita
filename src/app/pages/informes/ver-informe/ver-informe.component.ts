@@ -37,13 +37,14 @@ import {
   obtenerPeriodoInforme,
   obtenerPeriodoInformeDesdeFecha,
 } from 'src/app/core/utils/periodo-informe';
+import { AvatarUsuarioComponent } from 'src/app/shared/avatar-usuario/avatar-usuario.component';
 
 @Component({
   selector: 'app-ver-informe',
   templateUrl: './ver-informe.component.html',
   styleUrls: ['./ver-informe.component.scss'],
   standalone: true,
-  imports: [CommonModule, LocalDatePipe],
+  imports: [CommonModule, LocalDatePipe, AvatarUsuarioComponent],
 })
 export class VerInformeComponent implements OnInit {
   private destroyRef = inject(DestroyRef);

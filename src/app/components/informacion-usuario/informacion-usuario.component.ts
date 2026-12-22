@@ -76,6 +76,8 @@ export class InformacionUsuarioComponent implements OnInit, OnChanges {
   @Input() usuarioMinisterios: number[] = [];
   @Input() usuarioVoluntariados: number[] = [];
   @Input() idUsuarioQueRegistra: number;
+  /** Solo consulta: los formularios quedan deshabilitados y no se puede guardar (perfil de quien solo tiene multimedia). */
+  @Input() soloLectura = false;
 
   @Input() usuarioForm: FormGroup;
   @Input() codigoDeMarcadoSeparado = false;
@@ -202,12 +204,14 @@ export class InformacionUsuarioComponent implements OnInit, OnChanges {
     const controlMinisterios = this.ministerios.map(() => this.formBuilder.control(false));
     this.registroCuatroForm.setControl('ministerio', this.formBuilder.array(controlMinisterios));
     this.patchValueMinisterios();
+    this.bloquearSiSoloLectura();
   }
 
   actualizarVoluntariadosFormArray() {
     const controlVoluntariados = this.voluntariados.map(() => this.formBuilder.control(false));
     this.registroCuatroForm.setControl('voluntariado', this.formBuilder.array(controlVoluntariados));
     this.patchValueVoluntariados();
+    this.bloquearSiSoloLectura();
   }
 
   informacionDelUsuario() {
@@ -318,6 +322,17 @@ export class InformacionUsuarioComponent implements OnInit, OnChanges {
 
     this.patchValueMinisterios();
     this.patchValueVoluntariados();
+    this.bloquearSiSoloLectura();
+  }
+
+  /** En modo de solo lectura deshabilita los cuatro formularios (el backend también rechaza el guardado). */
+  private bloquearSiSoloLectura(): void {
+    if (!this.soloLectura) {
+      return;
+    }
+    [this.registroUnoForm, this.registroDosForm, this.registroTresForm, this.registroCuatroForm].forEach((form) =>
+      form?.disable({ emitEvent: false }),
+    );
   }
 
   get ministeriosArr() {
@@ -430,6 +445,9 @@ export class InformacionUsuarioComponent implements OnInit, OnChanges {
   }
 
   guardarUsuario() {
+    if (this.soloLectura) {
+      return;
+    }
     if (
       this.step == 4 &&
       this.registroUnoForm.valid &&
@@ -658,6 +676,7 @@ export class InformacionUsuarioComponent implements OnInit, OnChanges {
       tipoDocumento_id: [this.tipoDeDocumento, Validators.required],
       numeroDocumento: [this.numeroDocumento, Validators.required],
     });
+    this.bloquearSiSoloLectura();
     return true;
   }
 

@@ -62,7 +62,14 @@
                 @if (responsablesInforme.length) {
                   <ul class="responsables-informe">
                     @for (responsable of responsablesInforme; track $index) {
-                      <li>
+                      <li class="d-flex align-items-center gap-2">
+                        @if (responsable.usuario_id) {
+                          <app-avatar-usuario
+                            [usuarioId]="responsable.usuario_id"
+                            [nombre]="responsable.nombre_responsable"
+                            [tamano]="28"
+                          />
+                        }
                         <strong>{{ responsable.nombre_responsable }}</strong>
                       </li>
                     }

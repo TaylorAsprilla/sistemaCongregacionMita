@@ -139,8 +139,12 @@ export interface UsuariosPorCongregacionInterface {
   estado: boolean | string;
   /** Solo en la sección de transcendidos: fecha ISO en que se registró, o null si no hay registro. */
   fechaTranscendio?: string | null;
+  /** Solo en transcendidos: quién registró que el feligrés transcendió, o null si no hay registro. */
+  transcendidoPor?: { id: number; nombre: string | null; numeroCelular: string | null } | null;
   /** Fecha en que se registró la eliminación (solo en la sección de eliminados, para el ADMINISTRADOR). */
   fechaEliminacion?: string | null;
+  /** Quién eliminó al feligrés (solo en la sección de eliminados, para el ADMINISTRADOR); null si no hay registro. */
+  eliminadoPor?: { id: number; nombre: string | null; numeroCelular: string | null } | null;
 }
 
 /** Secciones del censo: feligreses activos actualmente y feligreses que transcendieron. */
