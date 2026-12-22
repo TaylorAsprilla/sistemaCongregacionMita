@@ -10,6 +10,7 @@
           name="numeroMita"
           class="form-control"
           #txtNumeroMita
+          (paste)="pegarNumeroMita($event)"
           placeholder="Ingrese el número Mita"
         />
         @if (numeroMitaForm.get('numeroMita').hasError('required') && numeroMitaForm.get('numeroMita').touched) {
