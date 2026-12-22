@@ -375,9 +375,19 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
     return this.enTranscendidos || this.enEliminados;
   }
 
-  /** Columnas de la tabla: la de eliminados añade «Eliminado por». */
+  /** Columnas de la tabla: transcendidos y eliminados añaden la fecha y quién cambió el estado. */
   get columnasTabla(): number {
-    return this.enEliminados ? 9 : this.enSeccionConsulta ? 8 : 7;
+    return this.enSeccionConsulta ? 9 : 7;
+  }
+
+  /** Encabezado de la columna de quien cambió el estado según la sección visible. */
+  get etiquetaQuienCambio(): string {
+    return this.enEliminados ? 'Eliminado por' : 'Registrado por';
+  }
+
+  /** Quién eliminó o registró la transcendencia del feligrés (null si no hay registro de auditoría). */
+  quienCambioEstado(usuario: any): { id: number; nombre: string | null; numeroCelular: string | null } | null {
+    return (this.enEliminados ? usuario?.eliminadoPor : usuario?.transcendidoPor) ?? null;
   }
 
   /** Columna de fecha de la sección visible (se usa también como clave de orden). */
@@ -860,7 +870,12 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
       ID: usuario.id,
       // En las secciones de transcendidos y eliminados se añade la fecha en que se registró.
       ...(enTranscendidos
-        ? { 'Fecha en que transcendió': this.formatearFechaTranscendio(usuario.fechaTranscendio) }
+        ? {
+            'Fecha en que transcendió': this.formatearFechaTranscendio(usuario.fechaTranscendio),
+            'Registrado por': usuario.transcendidoPor?.nombre || 'Sin registro',
+            'Número Mita de quien registró': usuario.transcendidoPor?.id ?? 'Sin registro',
+            'Celular de quien registró': usuario.transcendidoPor?.numeroCelular || 'Sin registro',
+          }
         : {}),
       ...(enEliminados
         ? {

@@ -386,8 +386,8 @@
               </button>
             </th>
           }
-          @if (enEliminados) {
-            <th scope="col" class="text-center">Eliminado por</th>
+          @if (enSeccionConsulta) {
+            <th scope="col" class="text-center">{{ etiquetaQuienCambio }}</th>
           }
           <th scope="col" class="text-center censo-th-acciones">Acciones</th>
         </tr>
@@ -529,22 +529,22 @@
                 {{ formatearFechaTranscendio(fechaDeSeccion(usuario)) }}
               </td>
             }
-            @if (enEliminados) {
-              <td class="censo-eliminado-por" data-label="Eliminado por">
-                @if (usuario.eliminadoPor; as quien) {
+            @if (enSeccionConsulta) {
+              <td class="censo-eliminado-por" [attr.data-label]="etiquetaQuienCambio">
+                @if (quienCambioEstado(usuario); as quien) {
                   <div class="eliminado-por">
                     <span class="eliminado-por__nombre">
                       <i class="fas fa-user-shield" aria-hidden="true"></i>
                       {{ quien.nombre || 'Usuario sin nombre registrado' }}
                     </span>
-                    <span class="badge badge-secondary eliminado-por__mita" title="Número Mita de quien eliminó">
+                    <span class="badge badge-secondary eliminado-por__mita" title="Número Mita de quien realizó el cambio">
                       # Mita {{ quien.id | numeroMita }}
                     </span>
                     @if (quien.numeroCelular) {
                       <a
                         class="eliminado-por__celular"
                         href="tel:{{ quien.numeroCelular | telegram }}"
-                        [attr.aria-label]="'Llamar a ' + (quien.nombre || 'quien eliminó') + ' al ' + quien.numeroCelular"
+                        [attr.aria-label]="'Llamar a ' + (quien.nombre || 'quien realizó el cambio') + ' al ' + quien.numeroCelular"
                       >
                         <i class="fa fa-phone" aria-hidden="true"></i> {{ quien.numeroCelular }}
                       </a>
@@ -674,8 +674,8 @@
           @if (enSeccionConsulta) {
             <th class="text-center">Fecha</th>
           }
-          @if (enEliminados) {
-            <th class="text-center">Eliminado por</th>
+          @if (enSeccionConsulta) {
+            <th class="text-center">{{ etiquetaQuienCambio }}</th>
           }
           <th class="text-center">Acciones</th>
         </tr>
