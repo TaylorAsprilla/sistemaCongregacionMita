@@ -807,6 +807,17 @@ export const childRoutes: Routes = [
       role: ROLES_INFORME_PROPIO,
     },
   },
+  // Informe de práctica (capacitación): mismo componente que el informe real, en modo práctica.
+  {
+    path: RUTAS.INFORME_PRACTICA,
+    title: 'menu.pagina.informe-de-practica',
+    loadComponent: () => import('src/app/pages/informes/informe/informe.component').then((m) => m.InformeComponent),
+    canActivate: [RolesGuard],
+    data: {
+      role: ROLES_INFORME_PROPIO,
+      practica: true,
+    },
+  },
   {
     path: RUTAS.VER_INFORME,
     title: 'menu.pagina.consultar-informe',

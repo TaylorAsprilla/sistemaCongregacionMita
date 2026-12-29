@@ -10,6 +10,8 @@ interface InformePropio {
   id: number;
   estado: string;
   periodo: string | null;
+  /** Informe de práctica (capacitación): propio del obrero, no es un dato real. */
+  es_prueba?: boolean;
   createdAt: string;
   tipo_congregacion?: 'PAIS' | 'CONGREGACION' | 'CAMPO' | null;
   nombre_unidad?: string | null;

@@ -96,7 +96,12 @@
           <div class="informe-historico__contenido">
             <div class="informe-historico__identidad">
               <div>
-                <h2>{{ informe.nombre_unidad || 'Congregación histórica no disponible' }}</h2>
+                <h2>
+                  {{ informe.nombre_unidad || 'Congregación histórica no disponible' }}
+                  @if (informe.es_prueba) {
+                    <span class="badge text-bg-warning ms-2 align-middle">Práctica</span>
+                  }
+                </h2>
               </div>
             </div>
 
@@ -124,7 +129,13 @@
 
           <footer class="informe-historico__pie">
             <span class="informe-historico__estado">
-              <i class="fa fa-lock" aria-hidden="true"></i> Cerrado · solo lectura
+              @if (informe.es_prueba && informe.estado !== 'Cerrado') {
+                <i class="fa fa-flask" aria-hidden="true"></i> Informe de práctica · abierto
+              } @else if (informe.es_prueba) {
+                <i class="fa fa-flask" aria-hidden="true"></i> Informe de práctica · cerrado
+              } @else {
+                <i class="fa fa-lock" aria-hidden="true"></i> Cerrado · solo lectura
+              }
             </span>
             <span class="informe-historico__fecha">Creado {{ informe.createdAt | date: 'd MMM y' }}</span>
             <button type="button" (click)="verInforme(informe)" [attr.aria-label]="'Ver informe de ' + periodo(informe)">

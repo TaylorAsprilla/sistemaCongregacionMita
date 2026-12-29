@@ -83,6 +83,8 @@ export class DashboardSupervisionService {
       congregacion_id: filtros.congregacion_id,
       campo_id: filtros.campo_id,
       comparacion: filtros.comparacion,
+      // Solo se envía cuando está activo; el backend lo ignora si quien consulta no es ADMINISTRADOR.
+      incluir_pruebas: filtros.incluirPruebas ? true : undefined,
     };
   }
 

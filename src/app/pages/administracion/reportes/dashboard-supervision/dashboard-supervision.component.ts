@@ -3,6 +3,8 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription, forkJoin } from 'rxjs';
+import { PermisosDirective } from 'src/app/directive/permisos/permisos.directive';
+import { ROLES } from 'src/app/routes/menu-items';
 import Swal from 'sweetalert2';
 import {
   ClaveServicio,
@@ -71,6 +73,7 @@ const ICONOS_INDICADOR: Record<string, string> = {
     EstadoCongregacionesComponent,
     ResumenEstadoPaisesComponent,
     HistorialEntregaComponent,
+    PermisosDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard-supervision.component.html',
@@ -330,7 +333,22 @@ export class DashboardSupervisionComponent implements OnDestroy {
 
   aplicarFiltros(filtros: FiltrosDashboard): void {
     guardarFiltros(this.alcanceFiltros, filtros);
-    this.filtros.set({ ...filtros });
+    this.filtros.set({ ...filtros, ...(this.incluirPruebas() ? { incluirPruebas: true } : {}) });
+  }
+
+  get ROLES() {
+    return ROLES;
+  }
+
+  /** Solo ADMINISTRADOR (dashboard completo): incluye los informes de práctica en las cifras. */
+  readonly incluirPruebas = signal(false);
+
+  alternarIncluirPruebas(incluir: boolean): void {
+    this.incluirPruebas.set(incluir);
+    const actuales = this.filtros();
+    if (!actuales) return;
+    const { incluirPruebas: _anterior, ...resto } = actuales;
+    this.filtros.set(incluir ? { ...resto, incluirPruebas: true } : resto);
   }
 
   /** Vuelve a los valores por defecto del alcance y olvida los filtros guardados. */

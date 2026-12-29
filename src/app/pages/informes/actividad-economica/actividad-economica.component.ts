@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ActividadEconomicaModel } from 'src/app/core/models/actividad-economica.model';
 import { TipoActividadEconomicaModel } from 'src/app/core/models/tipo-actividad-economica.model';
-import { RUTAS } from 'src/app/routes/menu-items';
 import { ActividadEconomicaService } from 'src/app/services/actividad-economica/actividad-economica.service';
 import { TipoActividadEconomicaService } from 'src/app/services/tipo-actividad-economica/tipo-actividad-economica.service';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
@@ -221,7 +220,7 @@ export class ActividadEconomicaComponent implements OnInit, OnDestroy {
   }
 
   navegarAlInforme() {
-    return this.router.navigateByUrl(`${RUTAS.SISTEMA}/${RUTAS.INFORME}`);
+    return this.router.navigateByUrl(this.informeService.rutaPaginaInforme);
   }
 
   resetFormulario() {
