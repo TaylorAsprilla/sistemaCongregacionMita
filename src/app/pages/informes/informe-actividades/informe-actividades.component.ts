@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { TipoActividadModel } from 'src/app/core/models/tipo-actividad.model';
 import { ActividadModel } from 'src/app/core/models/actividad.model';
-import { RUTAS } from 'src/app/routes/menu-items';
 import { ActividadService } from 'src/app/services/actividad/actividad.service';
 import { TipoActividadService } from 'src/app/services/tipo-actividad/tipo-actividad.service';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
@@ -226,6 +225,6 @@ export class InformeActividadesComponent implements OnInit, OnDestroy {
   }
 
   navegarAlInforme() {
-    return this.router.navigateByUrl(`${RUTAS.SISTEMA}/${RUTAS.INFORME}`);
+    return this.router.navigateByUrl(this.informeService.rutaPaginaInforme);
   }
 }

@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import {
   generarSeccioninforme,
@@ -14,7 +14,8 @@ import {
   EstatusSeccionesInforme,
 } from 'src/app/core/interfaces/informe.interface';
 import { ESTADO_INFORME_ENUM, InformeModel } from 'src/app/core/models/informe.model';
-import { RUTAS } from 'src/app/routes/menu-items';
+import { ROLES, RUTAS } from 'src/app/routes/menu-items';
+import { PermisosDirective } from 'src/app/directive/permisos/permisos.directive';
 import { InformeService } from 'src/app/services/informe/informe.service';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
 import Swal from 'sweetalert2';
@@ -42,14 +43,25 @@ function escaparHtml(valor: string): string {
   templateUrl: './informe.component.html',
   styleUrls: ['./informe.component.scss'],
   standalone: true,
-  imports: [CommonModule, SeccionInformeComponent],
+  imports: [CommonModule, SeccionInformeComponent, PermisosDirective],
 })
 export class InformeComponent implements OnInit, OnDestroy {
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private informeService = inject(InformeService);
   private usuarioService = inject(UsuarioService);
   private resumenSubscription?: Subscription;
   cerrando = false;
+
+  /**
+   * Modo práctica (capacitación): la ruta `informe-practica` reutiliza este componente. Todo lo que
+   * se crea y se edita aquí es un informe de práctica propio: no es un dato real, no vence ni avisa a nadie.
+   */
+  readonly esPractica = this.route.snapshot.data['practica'] === true;
+
+  get ROLES() {
+    return ROLES;
+  }
 
   ngOnDestroy(): void {
     this.resumenSubscription?.unsubscribe();
@@ -176,7 +188,7 @@ export class InformeComponent implements OnInit, OnDestroy {
   verificarInformeAbierto(): void {
     const { fechaInicio } = this.obtenerFechasTrimestreActual();
     this.cargando = true;
-    this.informeService.getMisResponsabilidades(fechaInicio).subscribe({
+    this.informeService.getMisResponsabilidades(fechaInicio, this.esPractica).subscribe({
       next: (respuesta) => {
         this.ambitos = respuesta.ambitos;
         this.informesLegados = respuesta.legados ?? [];
@@ -238,8 +250,10 @@ export class InformeComponent implements OnInit, OnDestroy {
     }
 
     Swal.fire({
-      title: 'Generar informe',
-      text: `¿Desea generar el informe para ${ambito.nombre_unidad} (${this.tipoUnidadTexto(ambito)}) del ${this.formatearTrimestre(this.getTrimestresActual())} trimestre de ${this.getAnioInforme()}?`,
+      title: this.esPractica ? 'Generar informe de práctica' : 'Generar informe',
+      text: this.esPractica
+        ? `¿Desea generar un informe de práctica para ${ambito.nombre_unidad} (${this.tipoUnidadTexto(ambito)})? Es solo para ensayar: no se guarda como informe real.`
+        : `¿Desea generar el informe para ${ambito.nombre_unidad} (${this.tipoUnidadTexto(ambito)}) del ${this.formatearTrimestre(this.getTrimestresActual())} trimestre de ${this.getAnioInforme()}?`,
       icon: 'question',
       showCancelButton: true,
       confirmButtonText: 'Sí, generar',
@@ -257,6 +271,7 @@ export class InformeComponent implements OnInit, OnDestroy {
     this.informeLegadoSeleccionado = null;
     this.informeService.informeActivo = {
       ...informe,
+      es_prueba: this.esPractica,
       tipo_congregacion: ambito.tipo_congregacion,
       nombre_unidad: ambito.nombre_unidad,
       nombre_pais: ambito.nombre_pais,
@@ -313,7 +328,7 @@ export class InformeComponent implements OnInit, OnDestroy {
 
   verInforme(id: number): void {
     this.router.navigateByUrl(
-      `${RUTAS.SISTEMA}/${RUTAS.VER_INFORME}/${id}?origen=${RUTAS.INFORME}`,
+      `${RUTAS.SISTEMA}/${RUTAS.VER_INFORME}/${id}?origen=${this.esPractica ? RUTAS.INFORME_PRACTICA : RUTAS.INFORME}`,
     );
   }
 
@@ -368,12 +383,14 @@ export class InformeComponent implements OnInit, OnDestroy {
         `).join('')}
         <p class="informe-cierre-resumen__advertencia">
           <i class="fa fa-lock" aria-hidden="true"></i>
-          Al cerrarlo, estos responsables y la información del informe quedarán como registro histórico y ya no podrá editarse.
+          ${this.esPractica
+            ? 'Es un informe de práctica: al cerrarlo ya no podrá editarse, pero podrá eliminarlo y volver a practicar.'
+            : 'Al cerrarlo, estos responsables y la información del informe quedarán como registro histórico y ya no podrá editarse.'}
         </p>
       </div>
     `;
     Swal.fire({
-      title: 'Cerrar informe',
+      title: this.esPractica ? 'Cerrar informe de práctica' : 'Cerrar informe',
       html: resumen,
       icon: 'warning',
       showCancelButton: true,
@@ -441,12 +458,15 @@ export class InformeComponent implements OnInit, OnDestroy {
     nuevoInforme.periodo = this.obtenerFechasTrimestreActual().fechaInicio;
     nuevoInforme.tipo_congregacion = ambito.tipo_congregacion;
     nuevoInforme.congregacion_id = ambito.congregacion_id;
+    if (this.esPractica) nuevoInforme.es_prueba = true;
 
     this.informeService.crearInforme(nuevoInforme).subscribe(
       (respuesta: any) => {
         Swal.fire({
           title: '¡Éxito!',
-          text: 'El informe se ha generado correctamente.',
+          text: this.esPractica
+            ? 'El informe de práctica se ha generado correctamente.'
+            : 'El informe se ha generado correctamente.',
           icon: 'success',
         });
         const nuevoAmbito = {
@@ -473,6 +493,63 @@ export class InformeComponent implements OnInit, OnDestroy {
         });
       },
     );
+  }
+
+  /** Elimina el informe de práctica de esta unidad (aunque esté cerrado) para volver a practicar. */
+  reiniciarPractica(ambito: AmbitoInformeInterface): void {
+    const informe = ambito.informe;
+    if (!this.esPractica || !informe) return;
+    Swal.fire({
+      title: 'Eliminar informe de práctica',
+      text: `Se eliminará su informe de práctica de ${ambito.nombre_unidad} con todo lo que registró. Podrá generar uno nuevo y empezar de cero.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Cancelar',
+    }).then((resultado) => {
+      if (!resultado.isConfirmed) return;
+      this.informeService.eliminarInforme(informe.id).subscribe({
+        next: () => {
+          if (this.informeService.informeActivoId === informe.id) {
+            this.informeService.limpiarInformeActivo();
+            this.ambitoSeleccionado = null;
+            this.hayInformeAbierto = false;
+          }
+          this.verificarInformeAbierto();
+        },
+        error: (error) => {
+          console.error('Error al eliminar el informe de práctica:', error);
+          Swal.fire('Error', error.error?.msg ?? 'No se pudo eliminar el informe de práctica.', 'error');
+        },
+      });
+    });
+  }
+
+  /** Solo ADMINISTRADOR: borra todos los informes de práctica de todos los obreros. */
+  limpiarTodasLasPracticas(): void {
+    Swal.fire({
+      title: 'Borrar todos los informes de práctica',
+      text: 'Se borrarán de forma definitiva los informes de práctica de TODOS los obreros, con sus secciones. Los informes reales no se tocan.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, borrar todos',
+      cancelButtonText: 'Cancelar',
+    }).then((resultado) => {
+      if (!resultado.isConfirmed) return;
+      this.informeService.limpiarInformesPractica().subscribe({
+        next: (respuesta) => {
+          this.informeService.limpiarInformeActivo();
+          this.ambitoSeleccionado = null;
+          this.hayInformeAbierto = false;
+          Swal.fire('Listo', respuesta.msg, 'success');
+          this.verificarInformeAbierto();
+        },
+        error: (error) => {
+          console.error('Error al limpiar los informes de práctica:', error);
+          Swal.fire('Error', error.error?.msg ?? 'No se pudieron borrar los informes de práctica.', 'error');
+        },
+      });
+    });
   }
 
   /**

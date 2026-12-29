@@ -3,7 +3,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormBuilder, UntypedFormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { VisitaModel } from 'src/app/core/models/visita.model';
-import { RUTAS } from 'src/app/routes/menu-items';
 import { VisitaService } from 'src/app/services/visita/visita.service';
 import { InformeService } from 'src/app/services/informe/informe.service';
 import { MESES, MesItem, getNombreMes, obtenerMesesTrimestreActual } from 'src/app/core/constants/meses.constant';
@@ -188,7 +187,7 @@ export class InformeVisitasComponent implements OnInit {
   }
 
   navegarAlInforme(): void {
-    this.router.navigateByUrl(`${RUTAS.SISTEMA}/${RUTAS.INFORME}`);
+    this.router.navigateByUrl(this.informeService.rutaPaginaInforme);
   }
 
   private mostrarErrores(titulo: string, error: any, mensajeExtra: string = ''): void {

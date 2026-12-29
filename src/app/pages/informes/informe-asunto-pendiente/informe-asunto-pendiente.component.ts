@@ -8,7 +8,6 @@ import {
   normalizarTipoAsunto,
   obtenerEtiquetaTipoAsunto,
 } from 'src/app/core/models/asunto-pendiente.model';
-import { RUTAS } from 'src/app/routes/menu-items';
 import { AsuntoPendienteService } from 'src/app/services/asunto-pendiente/asunto-pendiente.service';
 import { InformeService } from 'src/app/services/informe/informe.service';
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
@@ -183,7 +182,7 @@ export class InformeAsuntoPendienteComponent implements OnInit {
   }
 
   navegarAlInforme(): void {
-    this.router.navigateByUrl(`${RUTAS.SISTEMA}/${RUTAS.INFORME}`);
+    this.router.navigateByUrl(this.informeService.rutaPaginaInforme);
   }
 
   obtenerEtiquetaTipoAsunto(tipo?: string | null): string {

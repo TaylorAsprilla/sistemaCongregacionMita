@@ -6,7 +6,6 @@ import { UntypedFormBuilder, UntypedFormGroup, Validators, FormsModule, Reactive
 import { Router } from '@angular/router';
 import { EstatusModel } from 'src/app/core/models/estatus.model';
 import { MetaModel } from 'src/app/core/models/meta.model';
-import { RUTAS } from 'src/app/routes/menu-items';
 import { EstatusService } from 'src/app/services/estatus/estatus.service';
 import { MetaService } from 'src/app/services/meta/meta.service';
 import { InformeService } from 'src/app/services/informe/informe.service';
@@ -305,7 +304,7 @@ export class InformeMetasComponent implements OnInit {
   }
 
   navegarAlInforme(): void {
-    this.router.navigateByUrl(`${RUTAS.SISTEMA}/${RUTAS.INFORME}`);
+    this.router.navigateByUrl(this.informeService.rutaPaginaInforme);
   }
 
   private mostrarErrores(titulo: string, error: any, mensajeExtra: string = ''): void {

@@ -8,6 +8,8 @@ export class InformeModel {
   public periodo?: string;
   public tipo_congregacion?: 'PAIS' | 'CONGREGACION' | 'CAMPO';
   public congregacion_id?: number;
+  /** Crea un informe de práctica (capacitación), propio del obrero. */
+  public es_prueba?: boolean;
 
   constructor(
     public id?: number,

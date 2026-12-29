@@ -3,7 +3,6 @@ import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } 
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { DiezmoModel } from 'src/app/core/models/diezmo.model';
-import { RUTAS } from 'src/app/routes/menu-items';
 import { DiezmoService } from 'src/app/services/diezmo/diezmo.service';
 import { InformeService } from 'src/app/services/informe/informe.service';
 import { CurrencyPipe } from '@angular/common';
@@ -196,6 +195,6 @@ export class InformeDiezmosComponent implements OnInit, OnDestroy {
   }
 
   navegarAlInforme() {
-    return this.router.navigateByUrl(`${RUTAS.SISTEMA}/${RUTAS.INFORME}`);
+    return this.router.navigateByUrl(this.informeService.rutaPaginaInforme);
   }
 }

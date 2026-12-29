@@ -5,7 +5,6 @@ import { UntypedFormBuilder, UntypedFormGroup, Validators, FormsModule, Reactive
 import { Router } from '@angular/router';
 import { AspectoEspiritualModel } from 'src/app/core/models/aspecto-espiritual.model';
 import { CategoriaActividadEspiritualModel } from 'src/app/core/models/categoria-actividad-espiritual.model';
-import { RUTAS } from 'src/app/routes/menu-items';
 import { AspectoEspiritualService } from 'src/app/services/aspecto-espiritual/aspecto-espiritual.service';
 import { CategoriaActividadEspiritualService } from 'src/app/services/categoria-actividad-espiritual/categoria-actividad-espiritual.service';
 import { InformeService } from 'src/app/services/informe/informe.service';
@@ -189,7 +188,7 @@ export class InformeAspectoEspiritualComponent implements OnInit {
   }
 
   navegarAlInforme(): void {
-    this.router.navigateByUrl(`${RUTAS.SISTEMA}/${RUTAS.INFORME}`);
+    this.router.navigateByUrl(this.informeService.rutaPaginaInforme);
   }
 
   private mostrarErrores(titulo: string, error: any, mensajeExtra: string = ''): void {

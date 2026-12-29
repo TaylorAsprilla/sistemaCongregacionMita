@@ -4,7 +4,6 @@ import { UntypedFormBuilder, UntypedFormGroup, Validators, FormsModule, Reactive
 import { Router } from '@angular/router';
 import { LocalDatePipe } from 'src/app/pipes/localDate/local-date.pipe';
 import { SituacionVisitaModel } from 'src/app/core/models/situacion-visita.model';
-import { RUTAS } from 'src/app/routes/menu-items';
 import { SituacionVisitaService } from 'src/app/services/situacion-visita/situacion-visita.service';
 import { InformeService } from 'src/app/services/informe/informe.service';
 import { obtenerFechaInicialPeriodoInforme, obtenerFechasPeriodoInforme } from 'src/app/core/utils/periodo-informe';
@@ -188,7 +187,7 @@ export class InformeSituacionVisitaComponent implements OnInit {
   }
 
   navegarAlInforme(): void {
-    this.router.navigateByUrl(`${RUTAS.SISTEMA}/${RUTAS.INFORME}`);
+    this.router.navigateByUrl(this.informeService.rutaPaginaInforme);
   }
 
   private mostrarErrores(titulo: string, error: any, mensajeExtra: string = ''): void {

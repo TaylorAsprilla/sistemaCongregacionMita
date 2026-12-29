@@ -1,7 +1,7 @@
 <div class="titulo">
   <div class="titulo-cabecera">
     <div>
-      <h1 class="h3 mb-1">Informes trimestrales</h1>
+      <h1 class="h3 mb-1">{{ esPractica ? 'Informe de práctica' : 'Informes trimestrales' }}</h1>
       <h2 class="h5 text-muted mb-0">
         {{ formatearTrimestre(getTrimestresActual()) }} trimestre de {{ getAnioInforme() }}
       </h2>
@@ -15,10 +15,29 @@
   <hr />
 </div>
 
+@if (esPractica) {
+  <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-3" role="note">
+    <div>
+      <strong><i class="fa fa-flask" aria-hidden="true"></i> Modo práctica.</strong>
+      Lo que registre aquí es solo para ensayar: <strong>no son datos reales</strong>, no los ve su supervisor, no vencen
+      y no generan avisos. Puede cerrarlos y eliminarlos para volver a practicar.
+      Para el informe real use <strong>Generar informe</strong>.
+    </div>
+    <button
+      *appPermisos="[ROLES.ADMINISTRADOR]"
+      class="btn btn-outline-danger btn-sm"
+      type="button"
+      (click)="limpiarTodasLasPracticas()"
+    >
+      <i class="fa fa-trash" aria-hidden="true"></i> Borrar todos los informes de práctica
+    </button>
+  </div>
+}
+
 <div class="informes-alertas">
   @if (informeProximoACerrar || hayInformeAbierto) {
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
-      @if (informeProximoACerrar) {
+      @if (informeProximoACerrar && !esPractica) {
         <div class="cierre-informe-banner cierre-informe-banner--danger flex-grow-1" role="alert">
           <i class="fa fa-exclamation-triangle cierre-informe-banner__icono"></i>
           <div class="cierre-informe-banner__contenido">
@@ -42,10 +61,17 @@
         <div class="cierre-informe-banner cierre-informe-banner--info flex-grow-1 mb-0">
           <i class="fa fa-info-circle cierre-informe-banner__icono"></i>
           <div class="cierre-informe-banner__contenido">
-            <p class="cierre-informe-banner__texto mb-0">
-              El informe de <strong>{{ ambitoSeleccionado?.nombre_unidad }}</strong> se cerrará automáticamente el
-              <strong>{{ fechaCierreInformeTexto }}</strong>.
-            </p>
+            @if (esPractica) {
+              <p class="cierre-informe-banner__texto mb-0">
+                Informe de práctica de <strong>{{ ambitoSeleccionado?.nombre_unidad }}</strong>: no se cierra
+                automáticamente. Ciérrelo usted para practicar la entrega.
+              </p>
+            } @else {
+              <p class="cierre-informe-banner__texto mb-0">
+                El informe de <strong>{{ ambitoSeleccionado?.nombre_unidad }}</strong> se cerrará automáticamente el
+                <strong>{{ fechaCierreInformeTexto }}</strong>.
+              </p>
+            }
           </div>
         </div>
       }
@@ -182,6 +208,15 @@
                   (click)="verInforme(ambito.informe!.id)"
                 >
                   <i class="fa fa-eye" aria-hidden="true"></i> Ver informe
+                </button>
+              }
+              @if (esPractica && ambito.informe) {
+                <button
+                  class="btn btn-outline-danger btn-sm ms-1"
+                  type="button"
+                  (click)="reiniciarPractica(ambito)"
+                >
+                  <i class="fa fa-trash" aria-hidden="true"></i> Eliminar
                 </button>
               }
             </div>

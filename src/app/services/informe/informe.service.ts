@@ -5,6 +5,7 @@ import { map } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { RegistroAuditoriaInforme } from 'src/app/core/interfaces/auditoria-informe.interface';
 import { InformeModel } from 'src/app/core/models/informe.model';
+import { RUTAS } from 'src/app/routes/menu-items';
 import {
   VerificarInformeAbiertoResponseInterface,
   InformeTrimestrePaisResponse,
@@ -67,6 +68,19 @@ export class InformeService {
     return Number.isInteger(id) && id > 0 ? id : null;
   }
 
+  /** El informe activo es de práctica (capacitación), no un dato real. */
+  get esInformeActivoDePractica(): boolean {
+    return this.informeActivo?.es_prueba === true;
+  }
+
+  /**
+   * Página principal del informe al que se debe volver: la de práctica si el informe activo es de
+   * práctica; la real en cualquier otro caso.
+   */
+  get rutaPaginaInforme(): string {
+    return `${RUTAS.SISTEMA}/${this.esInformeActivoDePractica ? RUTAS.INFORME_PRACTICA : RUTAS.INFORME}`;
+  }
+
   /**
    * Verifica si hay un informe activo cargado
    */
@@ -89,6 +103,7 @@ export class InformeService {
           id: number;
           estado: string;
           periodo: string | null;
+          es_prueba?: boolean;
           createdAt: string;
           tipo_congregacion?: 'PAIS' | 'CONGREGACION' | 'CAMPO' | null;
           nombre_unidad?: string | null;
@@ -108,9 +123,10 @@ export class InformeService {
       .pipe(map((respuesta) => respuesta.informes));
   }
 
-  getMisResponsabilidades(periodo: string) {
+  /** `practica = true` devuelve, por unidad, el informe de práctica propio en lugar del real. */
+  getMisResponsabilidades(periodo: string, practica = false) {
     return this.httpClient.get<MisResponsabilidadesInformeResponse>(
-      `${base_url}/informe/responsabilidades?periodo=${encodeURIComponent(periodo)}`,
+      `${base_url}/informe/responsabilidades?periodo=${encodeURIComponent(periodo)}${practica ? '&practica=true' : ''}`,
       this.headers,
     );
   }
@@ -222,6 +238,19 @@ export class InformeService {
       }
       return informe;
     }));
+  }
+
+  /** Elimina un informe propio (los de práctica se pueden eliminar aunque estén cerrados). */
+  eliminarInforme(id: number) {
+    return this.httpClient.delete(`${base_url}/informe/${id}`, this.headers);
+  }
+
+  /** Solo ADMINISTRADOR: borra de forma definitiva todos los informes de práctica. */
+  limpiarInformesPractica() {
+    return this.httpClient.delete<{ ok: boolean; msg: string; informes: number }>(
+      `${base_url}/informe/practica?confirmar=true`,
+      this.headers,
+    );
   }
 
   cerrarInforme(id: number) {
