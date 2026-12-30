@@ -175,8 +175,6 @@ export interface InformeSupervision {
   campo: string | null;
   estado: string;
   periodo: string;
-  /** Solo viene cuando el dashboard incluye informes de práctica. */
-  es_prueba?: boolean;
 }
 
 export interface InformesSupervision {
@@ -247,7 +245,6 @@ export interface FiltrosDashboard {
    * Solo ADMINISTRADOR: incluye los informes de práctica (capacitación) en las cifras. No se guarda
    * en los filtros recordados: cada visita empieza sin incluirlos.
    */
-  incluirPruebas?: boolean;
 }
 
 export interface PeriodoDashboard {

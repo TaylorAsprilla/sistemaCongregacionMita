@@ -97,7 +97,8 @@ export class MisInformesComponent implements OnInit {
       .getMisInformes()
       .pipe(finalize(() => (this.cargando = false)))
       .subscribe({
-        next: (informes) => (this.informes = informes),
+        // Los informes de práctica (sección retirada) se conservan en la base, pero ya no se muestran.
+        next: (informes) => (this.informes = informes.filter((informe) => !informe.es_prueba)),
         error: (error) => {
           console.error('Error al cargar los informes propios:', error);
           this.error = 'No se pudieron cargar tus informes. Intenta nuevamente.';

@@ -24,7 +24,7 @@ describe('GenerarInformeHomeComponent', () => {
     expect(html().textContent).toContain('Cali');
     expect(html().textContent).not.toContain('Bogotá');
     expect(html().querySelector('a')?.getAttribute('href')).toBe('/sistema/informe');
-    expect(getMisResponsabilidades.calls.mostRecent().args.slice(1)).toEqual([false, true]);
+    expect(getMisResponsabilidades.calls.mostRecent().args.slice(1)).toEqual([true]);
   });
 
   it('no se muestra si todas las unidades ya tienen informe', () => {

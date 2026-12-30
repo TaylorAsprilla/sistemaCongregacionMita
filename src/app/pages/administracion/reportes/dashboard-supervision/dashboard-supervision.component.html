@@ -17,21 +17,6 @@
         </p>
       }
     </div>
-    @if (!supervisionPais && !supervisionObrero) {
-      <div *appPermisos="[ROLES.ADMINISTRADOR]" class="form-check form-switch align-self-center">
-        <input
-          class="form-check-input"
-          type="checkbox"
-          role="switch"
-          id="incluirInformesPractica"
-          [checked]="incluirPruebas()"
-          (change)="alternarIncluirPruebas($any($event.target).checked)"
-        />
-        <label class="form-check-label small" for="incluirInformesPractica">
-          Incluir informes de práctica
-        </label>
-      </div>
-    }
     <div class="d-flex flex-wrap gap-2 acciones-exportar" [class.d-none]="pestana() === 'informes'">
       <button
         type="button"

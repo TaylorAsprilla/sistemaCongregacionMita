@@ -70,8 +70,6 @@ export class VerInformeComponent implements OnInit {
   informesDisponibles: { id: number; etiqueta: string }[] = [];
   informeConsultaId: number | null = null;
   informeCargado = false;
-  /** El informe mostrado es de práctica (capacitación): no es un dato real. */
-  informeDePractica = false;
 
   // Información del usuario
   nombreUsuario: string = '';
@@ -348,7 +346,6 @@ export class VerInformeComponent implements OnInit {
 
   private cargarInformacionUnidadInforme(informe: any): void {
     const unidad = informe.unidad ?? informe;
-    this.informeDePractica = informe.es_prueba === true;
     const sinSnapshot = 'Información histórica no disponible';
     this.responsablesInforme = Array.isArray(informe.responsables)
       ? informe.responsables
@@ -462,7 +459,7 @@ export class VerInformeComponent implements OnInit {
             margin: [0, 0, 0, 10],
           },
           {
-            text: this.informeDePractica ? 'INFORME TRIMESTRAL (PRÁCTICA)' : 'INFORME TRIMESTRAL',
+            text: 'INFORME TRIMESTRAL',
             style: 'header',
             alignment: 'center',
             margin: [0, -110, 0, 15],
@@ -1055,10 +1052,6 @@ export class VerInformeComponent implements OnInit {
       const origen = this.route.snapshot.queryParamMap.get('origen');
       if (origen === RUTAS.INFORME) {
         this.router.navigateByUrl(`${RUTAS.SISTEMA}/${RUTAS.INFORME}`);
-        return;
-      }
-      if (origen === RUTAS.INFORME_PRACTICA) {
-        this.router.navigateByUrl(`${RUTAS.SISTEMA}/${RUTAS.INFORME_PRACTICA}`);
         return;
       }
       if (origen === RUTAS.DASHBOARD_SUPERVISION) {

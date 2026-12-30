@@ -79,13 +79,9 @@ El `tsconfig.informes.spec.json` delimita la compilación de pruebas del flujo d
 - **Ver historial de cambios** permite consultar actor, fecha, sección y detalle de los cambios autorizados del informe seleccionado.
 - Las metas pendientes se consultan por el ámbito del informe actual, no por su creador. Completar una meta de un informe anterior primero crea su continuación en el informe abierto y luego completa esa continuación; no modifica la meta del informe histórico.
 
-### Informes de práctica (capacitación)
+### Informes de práctica (retirados)
 
-**Crear informe → Informe de práctica** (`/sistema/informe-practica`) reutiliza el componente del informe real en modo práctica, con una franja de aviso. Cada obrero practica sobre su propia Congregación con el informe completo (las nueve secciones) sin tocar datos reales: el informe de práctica es solo suyo, no lo ve el supervisor, no vence ni genera avisos, se puede cerrar para ensayar la entrega y se puede eliminar para empezar de cero. Aparece en **Mis informes anteriores** con la etiqueta **Práctica**.
-
-- **Migración:** requiere `022-informe-prueba.sql` del backend. Aplicarla **antes** de desplegar el backend y este frontend (ver `migrations/README.md` y `docs/INFORMES-PRUEBA.md` del backend).
-- Los editores de sección vuelven a la página correcta con `InformeService.rutaPaginaInforme` (real o práctica según el informe activo).
-- **ADMINISTRADOR:** botón *Borrar todos los informes de práctica* en la página de práctica, y el interruptor *Incluir informes de práctica* en el Dashboard de Supervisión (no se recuerda entre visitas). También existe la variable `INFORMES_PRUEBA_EN_ESTADISTICAS` del backend, que los incluye para todos; apagarla al terminar la capacitación.
+La sección de informes de práctica se retiró del frontend (menú, ruta `informe-practica`, modo práctica, etiquetas y los controles del ADMINISTRADOR). El backend y la base de datos no cambian (`022-informe-prueba.sql` sigue aplicada): los informes de práctica ya guardados se conservan pero no se muestran, y el dashboard los excluye por defecto.
 
 ### Visitas por Obrero y diaconizas, totales y censo de eliminados
 

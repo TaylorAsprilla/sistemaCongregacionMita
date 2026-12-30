@@ -78,9 +78,6 @@ import { AvatarUsuarioComponent } from 'src/app/shared/avatar-usuario/avatar-usu
                       <div class="d-flex align-items-center gap-2">
                         <app-avatar-usuario [usuarioId]="informe.usuario_id" [nombre]="informe.obrero" [tamano]="28" />
                         <span>{{ informe.obrero || 'Usuario #' + informe.usuario_id }}</span>
-                        @if (informe.es_prueba) {
-                          <span class="badge text-bg-warning">práctica</span>
-                        }
                       </div>
                     </td>
                     <td data-label="Estado del informe">{{ informe.estado }}</td>
