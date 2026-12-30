@@ -79,42 +79,14 @@ describe('InformeService', () => {
     expect(service.informeActivoId).toBeNull();
   });
 
-  describe('informes de práctica', () => {
-    it('vuelve a la página real cuando el informe activo no es de práctica', () => {
-      service.informeActivo = { id: 20, es_prueba: false };
-      expect(service.esInformeActivoDePractica).toBeFalse();
-      expect(service.rutaPaginaInforme).toBe('sistema/informe');
-    });
+  it('vuelve siempre a la página del informe y pide las responsabilidades sin parámetros de práctica', () => {
+    service.informeActivo = { id: 20 };
+    expect(service.rutaPaginaInforme).toBe('sistema/informe');
 
-    it('vuelve a la página de práctica cuando el informe activo es de práctica', () => {
-      service.informeActivo = { id: 21, es_prueba: true };
-      expect(service.esInformeActivoDePractica).toBeTrue();
-      expect(service.rutaPaginaInforme).toBe('sistema/informe-practica');
-    });
-
-    it('sin informe activo usa la página real', () => {
-      expect(service.rutaPaginaInforme).toBe('sistema/informe');
-    });
-
-    it('pide las responsabilidades reales por defecto y las de práctica con el parámetro', () => {
-      service.getMisResponsabilidades('2026-10-01').subscribe();
-      const real = http.expectOne((req) => req.url.includes('/informe/responsabilidades'));
-      expect(real.request.url).not.toContain('practica');
-      real.flush({ ok: true, periodo: '2026-10-01', ambitos: [], legados: [] });
-
-      service.getMisResponsabilidades('2026-10-01', true).subscribe();
-      const practica = http.expectOne((req) => req.url.includes('/informe/responsabilidades'));
-      expect(practica.request.url).toContain('&practica=true');
-      practica.flush({ ok: true, periodo: '2026-10-01', ambitos: [], legados: [] });
-    });
-
-    it('la limpieza total exige la confirmación explícita en la URL', () => {
-      service.limpiarInformesPractica().subscribe();
-      const peticion = http.expectOne((req) => req.url.includes('/informe/practica'));
-      expect(peticion.request.method).toBe('DELETE');
-      expect(peticion.request.url).toContain('confirmar=true');
-      peticion.flush({ ok: true, msg: 'Se borraron 0 informes de práctica.', informes: 0 });
-    });
+    service.getMisResponsabilidades('2026-10-01').subscribe();
+    const peticion = http.expectOne((req) => req.url.includes('/informe/responsabilidades'));
+    expect(peticion.request.url).not.toContain('practica');
+    peticion.flush({ ok: true, periodo: '2026-10-01', ambitos: [], legados: [] });
   });
 
 });

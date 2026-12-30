@@ -59,8 +59,6 @@ export interface AmbitoInformeInterface {
     usuario_id: number;
     estado: string;
     periodo: string | null;
-    /** Informe de práctica (capacitación): no es un dato real. */
-    es_prueba?: boolean;
     createdAt: string;
     updatedAt: string;
   } | null;

@@ -51,7 +51,7 @@ export class GenerarInformeHomeComponent implements OnInit {
     this.anio = anio;
 
     this.informeService
-      .getMisResponsabilidades(obtenerFechasPeriodoInforme().min, false, true)
+      .getMisResponsabilidades(obtenerFechasPeriodoInforme().min, true)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (respuesta) => {
