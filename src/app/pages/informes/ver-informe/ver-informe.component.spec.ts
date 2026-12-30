@@ -171,6 +171,55 @@ describe('VerInformeComponent: snapshot histórico', () => {
     expect(descargar).toHaveBeenCalled();
   });
 
+  describe('sumatorias', () => {
+    beforeEach(() => {
+      component.ngOnInit();
+      component.actividadesEclesiasticas = [{ asistencia: 10 }, { asistencia: 15 }, { asistencia: null }] as any;
+      component.actividadesEconomicas = [{ cantidadRecaudada: '100.50' }, { cantidadRecaudada: 49.5 }] as any;
+      component.diezmos = [
+        { sobresRestrictos: 2, sobresNoRestrictos: 3, restrictos: 10, noRestrictos: 20 },
+        { sobresRestrictos: 1, sobresNoRestrictos: 0, restrictos: 5, noRestrictos: 0 },
+      ] as any;
+      component.visitas = [
+        { mes: 1, visitasHogares: 4, referidasOots: 1, visitaHospital: 2, visitaRemota: 3, visitasHogaresDiaconizas: 6, visitaRemotaDiaconizas: 1 },
+        { mes: 2, visitasHogares: 1, referidasOots: 0, visitaHospital: 0, visitaRemota: 0 },
+      ] as any;
+    });
+
+    it('calcula asistencia total, promedio y total recaudado', () => {
+      expect(component.totalAsistencia).toBe(25);
+      expect(component.promedioAsistencia).toBeCloseTo(25 / 3);
+      expect(component.totalRecaudado).toBe(150);
+    });
+
+    it('separa las visitas del Obrero y de las diaconizas y suma el general', () => {
+      expect(component.totalesVisitas.obrero).toEqual({ hogares: 5, oots: 1, hospital: 2, remota: 3 });
+      expect(component.totalesVisitas.diaconizas).toEqual({ hogares: 6, oots: 0, hospital: 0, remota: 1 });
+      expect(component.totalesVisitas.general).toEqual({ hogares: 11, oots: 1, hospital: 2, remota: 4 });
+    });
+
+    it('el resumen consolidado reúne los totales de todas las secciones numéricas', () => {
+      const resumen = component.resumenTrimestre;
+      const total = (concepto: string) => resumen.find((fila) => fila.concepto.startsWith(concepto))?.total;
+      expect(total('Asistencia total')).toBe('25');
+      expect(total('Visitas a hogares')).toBe('11');
+      expect(total('Total recaudado')).toBe('$150.00');
+      expect(total('Total de diezmos')).toBe('$35.00');
+    });
+
+    it('el PDF incluye las filas de total y el resumen del trimestre', () => {
+      component.informeCargado = true;
+      const crearPdf = spyOn(pdfMake, 'createPdf').and.returnValue({ download: () => undefined });
+      spyOn(Swal, 'fire');
+      component.descargarPDF();
+      const documento = JSON.stringify(crearPdf.calls.mostRecent().args[0]);
+      expect(documento).toContain('TOTAL GENERAL');
+      expect(documento).toContain('RESUMEN DEL TRIMESTRE');
+      expect(documento).toContain('Diaconizas');
+      expect(documento).toContain('Promedio: 8.3');
+    });
+  });
+
   it('mantiene la indicación histórica si el informe no guarda responsables', () => {
     getInforme.and.returnValue(of({ informacioninforme: { usuario_id: 2593 } }));
     component.ngOnInit();

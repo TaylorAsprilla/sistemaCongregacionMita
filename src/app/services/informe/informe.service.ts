@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from 'environment';
 import { map } from 'rxjs/operators';
@@ -6,6 +6,7 @@ import { of } from 'rxjs';
 import { RegistroAuditoriaInforme } from 'src/app/core/interfaces/auditoria-informe.interface';
 import { InformeModel } from 'src/app/core/models/informe.model';
 import { RUTAS } from 'src/app/routes/menu-items';
+import { SKIP_LOADING } from 'src/app/core/interceptors/loading/loading.interceptor';
 import {
   VerificarInformeAbiertoResponseInterface,
   InformeTrimestrePaisResponse,
@@ -124,10 +125,10 @@ export class InformeService {
   }
 
   /** `practica = true` devuelve, por unidad, el informe de práctica propio en lugar del real. */
-  getMisResponsabilidades(periodo: string, practica = false) {
+  getMisResponsabilidades(periodo: string, practica = false, sinSpinner = false) {
     return this.httpClient.get<MisResponsabilidadesInformeResponse>(
       `${base_url}/informe/responsabilidades?periodo=${encodeURIComponent(periodo)}${practica ? '&practica=true' : ''}`,
-      this.headers,
+      sinSpinner ? { ...this.headers, context: new HttpContext().set(SKIP_LOADING, true) } : this.headers,
     );
   }
 

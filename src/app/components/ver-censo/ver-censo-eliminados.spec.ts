@@ -155,4 +155,44 @@ describe('VerCensoComponent: pestaña de eliminados (solo ADMINISTRADOR)', () =>
     expect(activarUsuario).toHaveBeenCalledWith({ id: 3001 });
     expect(actualizado).toHaveBeenCalledTimes(1);
   });
+
+  describe('obreros: eliminados solo de consulta', () => {
+    it('muestra la pestaña y la fecha, pero no quién eliminó ni el botón Reactivar', () => {
+      mostrar({
+        mostrarEliminados: true,
+        eliminadosSoloConsulta: true,
+        estado: 'ELIMINADO',
+        usuarios: eliminados,
+        totalUsuarios: 2,
+        resumen: { activos: 3, transcendieron: 1, eliminados: 2 },
+      });
+
+      expect(pestanas().length).toBe(3);
+      expect(filas()[0].querySelector('.censo-fecha').textContent.trim()).toBe('02/04/2025');
+      expect(elemento().textContent).not.toContain('Eliminado por');
+      expect(elemento().textContent).not.toContain('Luis Gómez');
+      expect(elemento().querySelector('.censo-eliminado-por')).toBeNull();
+      expect(elemento().querySelectorAll('thead th').length).toBe(8);
+      const botones = Array.from(filas()[0].querySelectorAll<HTMLElement>('td:last-child [title]')).map((b) => b.title);
+      expect(botones).toEqual(['Más Información']);
+    });
+
+    it('la fila vacía ocupa todas las columnas visibles', () => {
+      mostrar({ mostrarEliminados: true, eliminadosSoloConsulta: true, estado: 'ELIMINADO', usuarios: [], totalUsuarios: 0 });
+      expect(componente.columnasTabla).toBe(8);
+    });
+
+    it('los transcendidos siguen mostrando quién los registró y permitiendo reactivar', () => {
+      mostrar({
+        mostrarEliminados: true,
+        eliminadosSoloConsulta: true,
+        estado: 'TRANSCENDIO',
+        usuarios: [feligres(4001, { estado: 'TRANSCENDIO', fechaTranscendio: '2025-04-02T15:00:00.000Z' })],
+        totalUsuarios: 1,
+      });
+      expect(elemento().textContent).toContain('Transcendió por');
+      expect(componente.columnasTabla).toBe(9);
+      expect(componente.puedeReactivar(feligres(4001, { estado: 'TRANSCENDIO' }))).toBeTrue();
+    });
+  });
 });

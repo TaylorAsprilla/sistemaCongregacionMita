@@ -134,6 +134,11 @@
                     <td>{{ actividad.observaciones || '-' }}</td>
                   </tr>
                 }
+                <tr class="font-weight-bold bg-light fila-total">
+                  <td colspan="3">TOTAL ({{ actividadesEclesiasticas.length }} actividades)</td>
+                  <td>{{ totalAsistencia }}</td>
+                  <td>Promedio: {{ promedioAsistencia | number: '1.0-1' }}</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -147,28 +152,62 @@
         <h4 class="seccion-titulo mb-3">RESUMEN DE VISITAS REALIZADAS</h4>
         @if (visitas.length > 0) {
           <div class="table-responsive">
-            <table class="table table-bordered table-hover">
+            <table class="table table-bordered table-hover tabla-visitas">
               <thead class="thead-light">
                 <tr>
-                  <th>Mes</th>
-                  <th>Visitas Hogares</th>
-                  <th>Referidas OOTS</th>
-                  <th>Visitas Hospital</th>
-                  <th>Casos Atendidos Vía Remota</th>
-                  <th>Observaciones</th>
+                  <th rowspan="2" class="align-middle">Mes</th>
+                  <th colspan="2" class="text-center">Visitas Hogares</th>
+                  <th colspan="2" class="text-center">Referidas OOTS</th>
+                  <th colspan="2" class="text-center">Visitas Hospital</th>
+                  <th colspan="2" class="text-center">Casos Atendidos Vía Remota</th>
+                  <th rowspan="2" class="align-middle">Observaciones</th>
+                </tr>
+                <tr>
+                  <th class="text-center small">Obrero</th>
+                  <th class="text-center small">Diaconizas</th>
+                  <th class="text-center small">Obrero</th>
+                  <th class="text-center small">Diaconizas</th>
+                  <th class="text-center small">Obrero</th>
+                  <th class="text-center small">Diaconizas</th>
+                  <th class="text-center small">Obrero</th>
+                  <th class="text-center small">Diaconizas</th>
                 </tr>
               </thead>
               <tbody>
                 @for (visita of visitas; track visita.id) {
                   <tr>
                     <td>{{ getNombreMes(visita.mes) }}</td>
-                    <td>{{ visita.visitasHogares || 0 }}</td>
-                    <td>{{ visita.referidasOots || 0 }}</td>
-                    <td>{{ visita.visitaHospital || 0 }}</td>
-                    <td>{{ visita.visitaRemota ?? 0 }}</td>
+                    <td class="text-center">{{ visita.visitasHogares || 0 }}</td>
+                    <td class="text-center">{{ visita.visitasHogaresDiaconizas || 0 }}</td>
+                    <td class="text-center">{{ visita.referidasOots || 0 }}</td>
+                    <td class="text-center">{{ visita.referidasOotsDiaconizas || 0 }}</td>
+                    <td class="text-center">{{ visita.visitaHospital || 0 }}</td>
+                    <td class="text-center">{{ visita.visitaHospitalDiaconizas || 0 }}</td>
+                    <td class="text-center">{{ visita.visitaRemota ?? 0 }}</td>
+                    <td class="text-center">{{ visita.visitaRemotaDiaconizas || 0 }}</td>
                     <td>{{ visita.observaciones || '-' }}</td>
                   </tr>
                 }
+                <tr class="font-weight-bold bg-light fila-total">
+                  <td>TOTAL</td>
+                  <td class="text-center">{{ totalesVisitas.obrero.hogares }}</td>
+                  <td class="text-center">{{ totalesVisitas.diaconizas.hogares }}</td>
+                  <td class="text-center">{{ totalesVisitas.obrero.oots }}</td>
+                  <td class="text-center">{{ totalesVisitas.diaconizas.oots }}</td>
+                  <td class="text-center">{{ totalesVisitas.obrero.hospital }}</td>
+                  <td class="text-center">{{ totalesVisitas.diaconizas.hospital }}</td>
+                  <td class="text-center">{{ totalesVisitas.obrero.remota }}</td>
+                  <td class="text-center">{{ totalesVisitas.diaconizas.remota }}</td>
+                  <td></td>
+                </tr>
+                <tr class="font-weight-bold bg-light fila-total">
+                  <td>TOTAL GENERAL</td>
+                  <td colspan="2" class="text-center">{{ totalesVisitas.general.hogares }}</td>
+                  <td colspan="2" class="text-center">{{ totalesVisitas.general.oots }}</td>
+                  <td colspan="2" class="text-center">{{ totalesVisitas.general.hospital }}</td>
+                  <td colspan="2" class="text-center">{{ totalesVisitas.general.remota }}</td>
+                  <td>Obrero + Diaconizas</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -268,6 +307,11 @@
                     <td>{{ actividad.observaciones || '-' }}</td>
                   </tr>
                 }
+                <tr class="font-weight-bold bg-light fila-total">
+                  <td colspan="3">TOTAL</td>
+                  <td>{{ totalRecaudado | number: '1.0-2' }}</td>
+                  <td></td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -412,6 +456,31 @@
         } @else {
           <div class="alert alert-info">No se registraron asuntos pendientes en este trimestre.</div>
         }
+      </div>
+
+      <!-- Resumen consolidado del trimestre -->
+      <div class="seccion mb-5">
+        <h4 class="seccion-titulo mb-3">RESUMEN DEL TRIMESTRE</h4>
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm resumen-trimestre">
+            <thead class="thead-light">
+              <tr>
+                <th>Sección</th>
+                <th>Concepto</th>
+                <th class="text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (fila of resumenTrimestre; track $index) {
+                <tr>
+                  <td>{{ fila.seccion }}</td>
+                  <td>{{ fila.concepto }}</td>
+                  <td class="text-right font-weight-bold">{{ fila.total }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <!-- Pie de página -->

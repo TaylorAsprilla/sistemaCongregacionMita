@@ -12,6 +12,7 @@ import { ROLES } from 'src/app/routes/menu-items';
 import { MensajesInformativosService } from 'src/app/services/mensajes-informativos/mensajes-informativos.service';
 
 import { PermisosDirective } from '../../directive/permisos/permisos.directive';
+import { GenerarInformeHomeComponent } from '../../components/generar-informe-home/generar-informe-home.component';
 import { SeccionHomeComponent } from '../../components/seccion-home/seccion-home.component';
 import { ServiciosEnVivoComponent } from '../../components/servicios-en-vivo/servicios-en-vivo.component';
 import { MensajesInformativosBannerComponent } from '../../components/mensajes-informativos-banner/mensajes-informativos-banner.component';
@@ -21,7 +22,7 @@ import { MensajesInformativosBannerComponent } from '../../components/mensajes-i
   templateUrl: './inicio.component.html',
   styleUrls: ['./inicio.component.css'],
   standalone: true,
-  imports: [PermisosDirective, SeccionHomeComponent, ServiciosEnVivoComponent, MensajesInformativosBannerComponent],
+  imports: [PermisosDirective, GenerarInformeHomeComponent, SeccionHomeComponent, ServiciosEnVivoComponent, MensajesInformativosBannerComponent],
 })
 export default class InicioComponent implements OnInit {
   private mensajesInformativosService = inject(MensajesInformativosService);

@@ -7,6 +7,8 @@
     "src/app/components/*informe*/**/*.spec.ts",
     "src/app/services/informe/**/*.spec.ts",
     "src/app/core/utils/periodo-informe.spec.ts",
+    "src/app/core/models/visita.model.spec.ts",
+    "src/app/pages/informes/informe-visitas/informe-visitas.component.spec.ts",
     "src/**/*.d.ts"
   ]
 }
