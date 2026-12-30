@@ -34,6 +34,10 @@
             }
           </div>
 
+          <h4 class="h6 font-weight-bold border-bottom pb-1 mt-3">
+            <i class="fa fa-user mr-1" aria-hidden="true"></i> Realizadas por el Obrero encargado
+          </h4>
+
           <div class="form-group">
             <label for="inputVisitasHogares"
               >Visitas a Hogares <span class="text-danger" aria-hidden="true">*</span></label
@@ -93,6 +97,32 @@
             />
           </div>
 
+
+          <h4 class="h6 font-weight-bold border-bottom pb-1 mt-4">
+            <i class="fa fa-users mr-1" aria-hidden="true"></i> Realizadas por las diaconizas
+          </h4>
+          <p class="text-muted small">Opcional. Si las diaconizas no realizaron visitas este mes, déjelo en 0.</p>
+
+          <div class="form-group">
+            <label for="inputVisitasHogaresDiaconizas">Visitas a Hogares (diaconizas)</label>
+            <input type="number" min="0" class="form-control" formControlName="visitasHogaresDiaconizas" id="inputVisitasHogaresDiaconizas" />
+          </div>
+
+          <div class="form-group">
+            <label for="inputReferidasOotsDiaconizas">Referidas a la OOTS (diaconizas)</label>
+            <input type="number" min="0" class="form-control" formControlName="referidasOotsDiaconizas" id="inputReferidasOotsDiaconizas" />
+          </div>
+
+          <div class="form-group">
+            <label for="inputVisitaHospitalDiaconizas">Visitas a Hospitales (diaconizas)</label>
+            <input type="number" min="0" class="form-control" formControlName="visitaHospitalDiaconizas" id="inputVisitaHospitalDiaconizas" />
+          </div>
+
+          <div class="form-group">
+            <label for="inputVisitaRemotaDiaconizas">Casos atendidos vía remota (diaconizas)</label>
+            <input type="number" min="0" class="form-control" formControlName="visitaRemotaDiaconizas" id="inputVisitaRemotaDiaconizas" />
+          </div>
+
           <div class="form-group">
             <label for="inputObservaciones">Observaciones</label>
             <textarea
@@ -144,10 +174,22 @@
                 @for (visita of visitas; track visita.id) {
                   <tr>
                     <td data-label="Mes">{{ getNombreMes(visita.mes) }}</td>
-                    <td data-label="Hogares">{{ visita.visitasHogares }}</td>
-                    <td data-label="OOTS">{{ visita.referidasOots }}</td>
-                    <td data-label="Hospitales">{{ visita.visitaHospital }}</td>
-                    <td data-label="Remotas">{{ visita.visitaRemota ?? 0 }}</td>
+                    <td data-label="Hogares">
+                      {{ totalMes(visita, 'hogares') }}
+                      <small class="d-block text-muted">Obrero {{ visita.visitasHogares || 0 }} · Diaconizas {{ visita.visitasHogaresDiaconizas || 0 }}</small>
+                    </td>
+                    <td data-label="OOTS">
+                      {{ totalMes(visita, 'oots') }}
+                      <small class="d-block text-muted">Obrero {{ visita.referidasOots || 0 }} · Diaconizas {{ visita.referidasOotsDiaconizas || 0 }}</small>
+                    </td>
+                    <td data-label="Hospitales">
+                      {{ totalMes(visita, 'hospital') }}
+                      <small class="d-block text-muted">Obrero {{ visita.visitaHospital || 0 }} · Diaconizas {{ visita.visitaHospitalDiaconizas || 0 }}</small>
+                    </td>
+                    <td data-label="Remotas">
+                      {{ totalMes(visita, 'remota') }}
+                      <small class="d-block text-muted">Obrero {{ visita.visitaRemota || 0 }} · Diaconizas {{ visita.visitaRemotaDiaconizas || 0 }}</small>
+                    </td>
                     <td data-label="Acciones">
                       <div class="acciones-registro">
                         <button

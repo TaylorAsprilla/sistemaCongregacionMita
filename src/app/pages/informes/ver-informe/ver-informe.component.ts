@@ -19,7 +19,7 @@ import { AsuntoPendienteService } from 'src/app/services/asunto-pendiente/asunto
 import { UsuarioService } from 'src/app/services/usuario/usuario.service';
 import { TipoActividadService } from 'src/app/services/tipo-actividad/tipo-actividad.service';
 import { TipoActividadEconomicaService } from 'src/app/services/tipo-actividad-economica/tipo-actividad-economica.service';
-import { VisitaModel } from 'src/app/core/models/visita.model';
+import { VisitaModel, totalizarVisitas } from 'src/app/core/models/visita.model';
 import { SituacionVisitaModel } from 'src/app/core/models/situacion-visita.model';
 import { LogroModel } from 'src/app/core/models/logro.model';
 import { MetaModel } from 'src/app/core/models/meta.model';
@@ -574,6 +574,10 @@ export class VerInformeComponent implements OnInit {
           this.asuntosPendientes.length > 0
             ? this.crearTablaAsuntosPendientes()
             : { text: 'No hay asuntos pendientes registrados.', style: 'noData' },
+
+          // RESUMEN DEL TRIMESTRE
+          { text: 'RESUMEN DEL TRIMESTRE', style: 'sectionTitle', margin: [0, 20, 0, 10] },
+          this.crearTablaResumen(),
         ],
         styles: {
           header: {
@@ -696,6 +700,17 @@ export class VerInformeComponent implements OnInit {
             { text: act.asistencia?.toString() || '0', style: 'tableCell', alignment: 'center' },
             { text: act.observaciones || '-', style: 'tableCell' },
           ]),
+          [
+            {
+              text: `TOTAL (${this.actividadesEclesiasticas.length} actividades)`,
+              style: 'tableHeader',
+              colSpan: 3,
+            },
+            {},
+            {},
+            { text: this.totalAsistencia.toString(), style: 'tableHeader', alignment: 'center' },
+            { text: `Promedio: ${this.promedioAsistencia.toFixed(1)}`, style: 'tableHeader' },
+          ],
         ],
       },
       layout: 'lightHorizontalLines',
@@ -726,6 +741,13 @@ export class VerInformeComponent implements OnInit {
             { text: `$${Number(act.cantidadRecaudada || 0).toFixed(2)}`, style: 'tableCell', alignment: 'right' },
             { text: act.observaciones || '-', style: 'tableCell' },
           ]),
+          [
+            { text: 'TOTAL', style: 'tableHeader', colSpan: 3 },
+            {},
+            {},
+            { text: this.formatoMonto(this.totalRecaudado), style: 'tableHeader', alignment: 'right' },
+            { text: '', style: 'tableHeader' },
+          ],
         ],
       },
       layout: 'lightHorizontalLines',
@@ -734,29 +756,108 @@ export class VerInformeComponent implements OnInit {
   }
 
   /**
-   * Crea la tabla de visitas para el PDF
+   * Crea la tabla de visitas para el PDF: cada contador se separa entre el Obrero encargado y las diaconizas.
    */
   private crearTablaVisitas(): any {
+    const total = this.totalesVisitas;
+    const centro = (texto: string | number, estilo: string = 'tableCell') => ({
+      text: texto.toString(),
+      style: estilo,
+      alignment: 'center',
+    });
+    const grupo = (texto: string) => ({ text: texto, style: 'tableHeader', alignment: 'center', colSpan: 2 });
+    const sub = (texto: string) => ({ text: texto, style: 'tableHeader', alignment: 'center', fontSize: 8 });
     return {
       table: {
-        headerRows: 1,
-        widths: ['auto', 'auto', 'auto', 'auto', 'auto', '*'],
+        headerRows: 2,
+        widths: ['auto', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto', '*'],
         body: [
           [
-            { text: 'Mes', style: 'tableHeader' },
-            { text: 'Visitas Hogares', style: 'tableHeader' },
-            { text: 'Referidas OOTS', style: 'tableHeader' },
-            { text: 'Visitas Hospital', style: 'tableHeader' },
-            { text: 'Casos Vía Remota', style: 'tableHeader' },
-            { text: 'Observaciones', style: 'tableHeader' },
+            { text: 'Mes', style: 'tableHeader', rowSpan: 2 },
+            grupo('Visitas Hogares'),
+            {},
+            grupo('Referidas OOTS'),
+            {},
+            grupo('Visitas Hospital'),
+            {},
+            grupo('Casos Vía Remota'),
+            {},
+            { text: 'Observaciones', style: 'tableHeader', rowSpan: 2 },
+          ],
+          [
+            {},
+            sub('Obrero'),
+            sub('Diaconizas'),
+            sub('Obrero'),
+            sub('Diaconizas'),
+            sub('Obrero'),
+            sub('Diaconizas'),
+            sub('Obrero'),
+            sub('Diaconizas'),
+            {},
           ],
           ...this.visitas.map((visita) => [
             { text: this.getNombreMes(visita.mes), style: 'tableCell' },
-            { text: (visita.visitasHogares || 0).toString(), style: 'tableCell', alignment: 'center' },
-            { text: (visita.referidasOots || 0).toString(), style: 'tableCell', alignment: 'center' },
-            { text: (visita.visitaHospital || 0).toString(), style: 'tableCell', alignment: 'center' },
-            { text: (visita.visitaRemota ?? 0).toString(), style: 'tableCell', alignment: 'center' },
+            centro(visita.visitasHogares || 0),
+            centro(visita.visitasHogaresDiaconizas || 0),
+            centro(visita.referidasOots || 0),
+            centro(visita.referidasOotsDiaconizas || 0),
+            centro(visita.visitaHospital || 0),
+            centro(visita.visitaHospitalDiaconizas || 0),
+            centro(visita.visitaRemota ?? 0),
+            centro(visita.visitaRemotaDiaconizas || 0),
             { text: visita.observaciones || '-', style: 'tableCell' },
+          ]),
+          [
+            { text: 'TOTAL', style: 'tableHeader' },
+            centro(total.obrero.hogares, 'tableHeader'),
+            centro(total.diaconizas.hogares, 'tableHeader'),
+            centro(total.obrero.oots, 'tableHeader'),
+            centro(total.diaconizas.oots, 'tableHeader'),
+            centro(total.obrero.hospital, 'tableHeader'),
+            centro(total.diaconizas.hospital, 'tableHeader'),
+            centro(total.obrero.remota, 'tableHeader'),
+            centro(total.diaconizas.remota, 'tableHeader'),
+            { text: '', style: 'tableHeader' },
+          ],
+          [
+            { text: 'TOTAL GENERAL', style: 'tableHeader' },
+            { text: total.general.hogares.toString(), style: 'tableHeader', alignment: 'center', colSpan: 2 },
+            {},
+            { text: total.general.oots.toString(), style: 'tableHeader', alignment: 'center', colSpan: 2 },
+            {},
+            { text: total.general.hospital.toString(), style: 'tableHeader', alignment: 'center', colSpan: 2 },
+            {},
+            { text: total.general.remota.toString(), style: 'tableHeader', alignment: 'center', colSpan: 2 },
+            {},
+            { text: 'Obrero + Diaconizas', style: 'tableHeader' },
+          ],
+        ],
+      },
+      layout: 'lightHorizontalLines',
+      margin: [0, 0, 0, 10],
+    };
+  }
+
+  /**
+   * Crea la tabla con el resumen consolidado de totales del trimestre para el PDF
+   */
+  private crearTablaResumen(): any {
+    return {
+      table: {
+        headerRows: 1,
+        dontBreakRows: true,
+        widths: ['auto', '*', 'auto'],
+        body: [
+          [
+            { text: 'Sección', style: 'tableHeader' },
+            { text: 'Concepto', style: 'tableHeader' },
+            { text: 'Total', style: 'tableHeader', alignment: 'right' },
+          ],
+          ...this.resumenTrimestre.map((fila) => [
+            { text: fila.seccion, style: 'tableCell' },
+            { text: fila.concepto, style: 'tableCell' },
+            { text: fila.total, style: 'tableCell', alignment: 'right', bold: true },
           ]),
         ],
       },
@@ -990,6 +1091,56 @@ export class VerInformeComponent implements OnInit {
 
   obtenerEtiquetaTipoAsunto(tipo?: string | null): string {
     return obtenerEtiquetaTipoAsunto(tipo);
+  }
+
+  /** Totales de visitas: del Obrero encargado, de las diaconizas y general. */
+  get totalesVisitas() {
+    return totalizarVisitas(this.visitas);
+  }
+
+  /** Suma de la asistencia de las actividades eclesiásticas. */
+  get totalAsistencia(): number {
+    return this.calcularTotal(this.actividadesEclesiasticas, 'asistencia');
+  }
+
+  /** Promedio de asistencia por actividad (0 si no hay actividades). */
+  get promedioAsistencia(): number {
+    const cantidad = this.actividadesEclesiasticas.length;
+    return cantidad ? this.totalAsistencia / cantidad : 0;
+  }
+
+  /** Suma de lo recaudado en las actividades económicas. */
+  get totalRecaudado(): number {
+    return this.calcularTotal(this.actividadesEconomicas, 'cantidadRecaudada');
+  }
+
+  formatoMonto(valor: number): string {
+    return `$${Number(valor || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  /** Resumen consolidado del trimestre: un total por cada sección numérica. */
+  get resumenTrimestre(): { seccion: string; concepto: string; total: string }[] {
+    const v = this.totalesVisitas;
+    const desglose = (o: number, d: number) => `Obrero ${o} + Diaconizas ${d}`;
+    const sobresRestrictos = this.calcularTotal(this.diezmos, 'sobresRestrictos');
+    const sobresNoRestrictos = this.calcularTotal(this.diezmos, 'sobresNoRestrictos');
+    const restrictos = this.calcularTotal(this.diezmos, 'restrictos');
+    const noRestrictos = this.calcularTotal(this.diezmos, 'noRestrictos');
+    return [
+      { seccion: 'Actividades eclesiásticas', concepto: 'Actividades realizadas', total: `${this.actividadesEclesiasticas.length}` },
+      { seccion: 'Actividades eclesiásticas', concepto: 'Asistencia total', total: `${this.totalAsistencia}` },
+      { seccion: 'Actividades eclesiásticas', concepto: 'Asistencia promedio por actividad', total: this.promedioAsistencia.toFixed(1) },
+      { seccion: 'Visitas realizadas', concepto: `Visitas a hogares (${desglose(v.obrero.hogares, v.diaconizas.hogares)})`, total: `${v.general.hogares}` },
+      { seccion: 'Visitas realizadas', concepto: `Referidas a la OOTS (${desglose(v.obrero.oots, v.diaconizas.oots)})`, total: `${v.general.oots}` },
+      { seccion: 'Visitas realizadas', concepto: `Visitas a hospitales (${desglose(v.obrero.hospital, v.diaconizas.hospital)})`, total: `${v.general.hospital}` },
+      { seccion: 'Visitas realizadas', concepto: `Casos vía remota (${desglose(v.obrero.remota, v.diaconizas.remota)})`, total: `${v.general.remota}` },
+      { seccion: 'Actividades económicas', concepto: 'Total recaudado', total: this.formatoMonto(this.totalRecaudado) },
+      { seccion: 'Diezmos', concepto: 'Sobres restrictos', total: `${sobresRestrictos}` },
+      { seccion: 'Diezmos', concepto: 'Sobres no restrictos', total: `${sobresNoRestrictos}` },
+      { seccion: 'Diezmos', concepto: 'Restrictos', total: this.formatoMonto(restrictos) },
+      { seccion: 'Diezmos', concepto: 'No restrictos', total: this.formatoMonto(noRestrictos) },
+      { seccion: 'Diezmos', concepto: 'Total de diezmos', total: this.formatoMonto(restrictos + noRestrictos) },
+    ];
   }
 
   /**

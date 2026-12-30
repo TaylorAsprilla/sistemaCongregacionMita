@@ -14,6 +14,7 @@
     "src/app/pages/ayudantes/censo-ayudante/censo-ayudante.component.spec.ts",
     "src/app/services/ayudante/ayudante.service.spec.ts",
     "src/app/services/usuarios-por-congregacion/usuarios-por-congregacion.service.spec.ts",
+    "src/app/components/ver-censo/ver-censo-eliminados.spec.ts",
     "src/**/*.d.ts"
   ]
 }

@@ -92,6 +92,11 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
   @Input() resumen: ResumenCenso | null = null;
   /** Muestra la pestaña de eliminados. Solo la activa la página del censo general para el ADMINISTRADOR. */
   @Input() mostrarEliminados: boolean = false;
+  /**
+   * Los eliminados son solo de consulta: se oculta quién eliminó (dato de auditoría que solo ve el
+   * ADMINISTRADOR) y no se ofrece reactivar. La activan las páginas de los obreros.
+   */
+  @Input() eliminadosSoloConsulta: boolean = false;
   /** La página está pidiendo la lista al servidor. */
   @Input() cargandoLista: boolean = false;
 
@@ -132,7 +137,7 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
     },
   ];
 
-  /** Pestañas visibles: la de eliminados solo existe cuando la página la habilita (ADMINISTRADOR). */
+  /** Pestañas visibles: la de eliminados solo existe cuando la página la habilita (ADMINISTRADOR u obreros). */
   get pestanas() {
     return this.mostrarEliminados ? this.pestanasConEliminados : this.pestanasBase;
   }
@@ -377,7 +382,21 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
 
   /** Columnas de la tabla: transcendidos y eliminados añaden la fecha y quién cambió el estado. */
   get columnasTabla(): number {
-    return this.enSeccionConsulta ? 9 : 7;
+    if (!this.enSeccionConsulta) {
+      return 7;
+    }
+    return this.mostrarColumnaQuienCambio ? 9 : 8;
+  }
+
+  /** La columna «Eliminado por» no se muestra cuando los eliminados son solo de consulta (obreros). */
+  get mostrarColumnaQuienCambio(): boolean {
+    return this.enSeccionConsulta && !(this.enEliminados && this.eliminadosSoloConsulta);
+  }
+
+  /** Reactivar no se ofrece sobre eliminados cuando la página los muestra solo de consulta. */
+  puedeReactivar(usuario: UsuariosPorCongregacionInterface): boolean {
+    const eliminado = this.enEliminados || usuario?.estado === ESTADO_CENSO.ELIMINADO;
+    return !(eliminado && this.eliminadosSoloConsulta);
   }
 
   /** Encabezado de la columna de quien cambió el estado según la sección visible. */
@@ -880,9 +899,13 @@ export class VerCensoComponent implements OnInit, OnChanges, OnDestroy {
       ...(enEliminados
         ? {
             'Fecha en que se eliminó': this.formatearFechaTranscendio(usuario.fechaEliminacion),
-            'Eliminado por': usuario.eliminadoPor?.nombre || 'Sin registro',
-            'Número Mita de quien eliminó': usuario.eliminadoPor?.id ?? 'Sin registro',
-            'Celular de quien eliminó': usuario.eliminadoPor?.numeroCelular || 'Sin registro',
+            ...(this.eliminadosSoloConsulta
+              ? {}
+              : {
+                  'Eliminado por': usuario.eliminadoPor?.nombre || 'Sin registro',
+                  'Número Mita de quien eliminó': usuario.eliminadoPor?.id ?? 'Sin registro',
+                  'Celular de quien eliminó': usuario.eliminadoPor?.numeroCelular || 'Sin registro',
+                }),
           }
         : {}),
       Nombre: `${usuario.primerNombre} ${usuario.segundoNombre || ''} ${usuario.primerApellido} ${

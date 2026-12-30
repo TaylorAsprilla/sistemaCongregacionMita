@@ -87,6 +87,12 @@ El `tsconfig.informes.spec.json` delimita la compilación de pruebas del flujo d
 - Los editores de sección vuelven a la página correcta con `InformeService.rutaPaginaInforme` (real o práctica según el informe activo).
 - **ADMINISTRADOR:** botón *Borrar todos los informes de práctica* en la página de práctica, y el interruptor *Incluir informes de práctica* en el Dashboard de Supervisión (no se recuerda entre visitas). También existe la variable `INFORMES_PRUEBA_EN_ESTADISTICAS` del backend, que los incluye para todos; apagarla al terminar la capacitación.
 
+### Visitas por Obrero y diaconizas, totales y censo de eliminados
+
+- **Visitas realizadas:** cada mes registra los cuatro contadores (hogares, OOTS, hospitales, vía remota) por separado para el **Obrero encargado** y para las **diaconizas**. Los registros anteriores cuentan como del Obrero y quedan con 0 en diaconizas. **Migración:** requiere `023-visita-diaconizas.sql` del backend; aplicarla **antes** de desplegar el backend y este frontend. El Dashboard de Supervisión suma ambos contadores.
+- **Ver informe y PDF:** fila TOTAL en actividades eclesiásticas (asistencia total y promedio), visitas (Obrero, diaconizas y total general) y actividades económicas, más el cuadro *Resumen del trimestre* al final. Es solo cálculo en el cliente.
+- **Censo de los obreros:** además de *Transcendieron*, ven la pestaña *Eliminados* de su propio ámbito (la sesión lo define en el backend). Es solo de consulta: no muestra quién eliminó ni ofrece *Reactivar*; eso sigue siendo exclusivo del ADMINISTRADOR en el censo general. El censo del ayudante no cambia.
+
 ## Rol principal del usuario conectado
 
 El menú del encabezado enlaza Perfil y Cambiar contraseña mediante rutas absolutas

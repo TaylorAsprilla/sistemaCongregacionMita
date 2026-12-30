@@ -2,7 +2,7 @@ import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormBuilder, UntypedFormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { VisitaModel } from 'src/app/core/models/visita.model';
+import { VisitaModel, visitasDeDiaconizas, visitasDelObrero } from 'src/app/core/models/visita.model';
 import { VisitaService } from 'src/app/services/visita/visita.service';
 import { InformeService } from 'src/app/services/informe/informe.service';
 import { MESES, MesItem, getNombreMes, obtenerMesesTrimestreActual } from 'src/app/core/constants/meses.constant';
@@ -60,6 +60,10 @@ export class InformeVisitasComponent implements OnInit {
       referidasOots: ['', [Validators.required]],
       visitaHospital: ['', [Validators.required]],
       visitaRemota: ['', []],
+      visitasHogaresDiaconizas: [0, [Validators.min(0)]],
+      referidasOotsDiaconizas: [0, [Validators.min(0)]],
+      visitaHospitalDiaconizas: [0, [Validators.min(0)]],
+      visitaRemotaDiaconizas: [0, [Validators.min(0)]],
       observaciones: ['', []],
       informe_id: [informeId, [Validators.required]],
     });
@@ -88,6 +92,10 @@ export class InformeVisitasComponent implements OnInit {
       referidasOots: visita.referidasOots,
       visitaHospital: visita.visitaHospital,
       visitaRemota: visita.visitaRemota,
+      visitasHogaresDiaconizas: visita.visitasHogaresDiaconizas ?? 0,
+      referidasOotsDiaconizas: visita.referidasOotsDiaconizas ?? 0,
+      visitaHospitalDiaconizas: visita.visitaHospitalDiaconizas ?? 0,
+      visitaRemotaDiaconizas: visita.visitaRemotaDiaconizas ?? 0,
       observaciones: visita.observaciones,
       informe_id: visita.informe_id,
     });
@@ -128,9 +136,18 @@ export class InformeVisitasComponent implements OnInit {
   cancelarEdicion(): void {
     this.editando = false;
     this.visitaSeleccionada = null;
-    this.visitaForm.reset();
-    const informeId = this.informeService.informeActivoId;
-    this.visitaForm.patchValue({ informe_id: informeId });
+    this.reiniciarFormulario();
+  }
+
+  /** Limpia el formulario: los contadores de diaconizas vuelven a 0 y se conserva el informe activo. */
+  private reiniciarFormulario(): void {
+    this.visitaForm.reset({
+      visitasHogaresDiaconizas: 0,
+      referidasOotsDiaconizas: 0,
+      visitaHospitalDiaconizas: 0,
+      visitaRemotaDiaconizas: 0,
+      informe_id: this.informeService.informeActivoId,
+    });
   }
 
   guardarVisita(): void {
@@ -171,15 +188,18 @@ export class InformeVisitasComponent implements OnInit {
           next: () => {
             Swal.fire('Informe de visitas', 'Se registró el informe de visitas correctamente', 'success');
             this.cargarVisitas();
-            this.visitaForm.reset();
-            const informeId = this.informeService.informeActivoId;
-            this.visitaForm.patchValue({ informe_id: informeId });
+            this.reiniciarFormulario();
           },
           error: (error) => {
             this.mostrarErrores('Informe de visitas', error, 'Error al guardar el informe de visitas');
           },
         });
     }
+  }
+
+  /** Total de un mes: Obrero encargado + diaconizas. */
+  totalMes(visita: VisitaModel, campo: 'hogares' | 'oots' | 'hospital' | 'remota'): number {
+    return visitasDelObrero(visita)[campo] + visitasDeDiaconizas(visita)[campo];
   }
 
   getNombreMes(mes: number): string {
