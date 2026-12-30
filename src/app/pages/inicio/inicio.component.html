@@ -11,6 +11,12 @@
         ></app-seccion-home>
       </div>
     }
+    <!-- Aviso a los obreros que aún no han generado el informe del trimestre -->
+    <ng-container
+      *appPermisos="[ROLES.OBRERO_PAIS, ROLES.OBRERO_CIUDAD, ROLES.OBRERO_CONGREGACION, ROLES.OBRERO_CAMPO]"
+    >
+      <app-generar-informe-home></app-generar-informe-home>
+    </ng-container>
   </div>
 </div>
 
